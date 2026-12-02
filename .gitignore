@@ -44,3 +44,6 @@ next-env.d.ts
 
 # PGlite browser assets (copied from node_modules on install/build)
 /public/pglite/
+
+# UI QA screenshots (generated)
+qa/

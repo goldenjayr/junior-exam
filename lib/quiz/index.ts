@@ -15,6 +15,7 @@ import { renderingQuestions } from "./bank/rendering.ts";
 import { uiuxQuestions } from "./bank/uiux.ts";
 import { aiQuestions } from "./bank/ai.ts";
 import { agenticQuestions } from "./bank/agentic.ts";
+import { explainDiagrams } from "./explain-diagrams.ts";
 import type { QuizQuestion, QuizTopic } from "./types.ts";
 
 export const quizTopics = [
@@ -55,7 +56,10 @@ export const quizQuestions: QuizQuestion[] = [
   ...uiuxQuestions,
   ...aiQuestions,
   ...agenticQuestions,
-];
+].map((q) => {
+  const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
+  return explainIllustration ? { ...q, explainIllustration } : q;
+});
 
 const byId = new Map(quizQuestions.map((q) => [q.id, q]));
 

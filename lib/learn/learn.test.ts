@@ -52,3 +52,14 @@ test("new learn quiz topics are registered with ids 381–422", () => {
   assert.equal(Math.max(...ids), 422);
   assert.equal(new Set(quizQuestions.map((q) => q.id)).size, quizQuestions.length, "quiz ids unique");
 });
+
+test("lesson diagrams point at real lessons and known diagram keys", async () => {
+  const { lessonDiagramKeys, lessonDiagram } = await import("./diagrams.ts");
+  const { quizDiagramKeys } = await import("../quiz/diagram-keys.ts");
+  for (const key of lessonDiagramKeys) {
+    const [track, lesson] = key.split("/");
+    assert.ok(getLesson(track, lesson), `no lesson ${key}`);
+    const d = lessonDiagram(track, lesson);
+    assert.ok(d?.kind === "svg" && (quizDiagramKeys as readonly string[]).includes(d.diagram), key);
+  }
+});
