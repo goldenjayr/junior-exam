@@ -72,8 +72,8 @@ questions and 5 presets. Cross-linked with the builder.
 
 1. **Email doesn't send locally** — Gmail rejected the credentials in `.env`
    ("Username and Password not accepted"). Regenerate the app password.
-2. **SQL exams can freeze the tab** (e.g. endless recursive CTE): PGlite runs on the main
-   thread. Fix = move it to a worker with terminate-on-timeout (~100 lines).
+2. ~~**SQL exams can freeze the tab**~~ — fixed: PGlite runs in `public/sql-worker.js` and
+   a query past 8s is terminated.
 3. **Everything is client-side.** Cheat, timers, and grading can still be tampered with by a
    determined candidate. Real fix: signed links + server-side start times + server grading.
    The emails now flag cheat mode and re-score designs, which closes the cheap routes.
@@ -93,4 +93,3 @@ questions and 5 presets. Cross-linked with the builder.
    between "boxes connected" and real interview-grade design.
 4. **Sandbox mode + share link** for the builder — free-form designs your team can review
    together, not only graded challenges.
-5. **PGlite in a worker** (limit 2).
