@@ -25,7 +25,7 @@ export default function FeedbackBurst({
           <span className="whitespace-pre-wrap font-mono">{correctAnswer}</span>
         </p>
       )}
-      {explanation && <p className="mt-1 leading-relaxed opacity-90">{explanation}</p>}
+      {explanation && <p className="mt-1 max-w-[60ch] leading-relaxed text-pretty opacity-90">{explanation}</p>}
     </div>
   );
 }

@@ -15,86 +15,94 @@ export const javascriptQuestions: QuizQuestion[] = [
     ],
     correctId: "c",
     explanation:
-      "`const` is block-scoped and forbids reassignment of the binding (the value may still be mutated if it is an object).",
+      "`const` is block-scoped and forbids reassigning the binding (an object it holds can still be mutated). `let` is block-scoped too but can be reassigned, and `var` is function-scoped.",
   },
   {
     id: 2,
     type: "single",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "What does `typeof null` return in JavaScript?",
+    prompt:
+      "An agent wrote this guard. What happens when it is called with `null`?\n\n```js\nfunction getId(input) {\n  if (typeof input === \"object\") {\n    return input.id;\n  }\n  return undefined;\n}\n\ngetId(null);\n```",
     options: [
-      { id: "a", label: '"null"' },
-      { id: "b", label: '"object"' },
-      { id: "c", label: '"undefined"' },
-      { id: "d", label: '"boolean"' },
+      { id: "a", label: "It returns undefined" },
+      { id: "b", label: "It throws a TypeError" },
+      { id: "c", label: "It returns null" },
+      { id: "d", label: "It returns the string \"object\"" },
     ],
     correctId: "b",
     explanation:
-      "A long-standing language quirk: `typeof null` is `\"object\"`. Prefer strict equality checks for null.",
+      "`typeof null` is `\"object\"`, so the guard lets `null` through and `null.id` throws a TypeError. The check needs `input !== null` (or `input?.id`) to reach the `return undefined` branch.",
   },
   {
     id: 3,
     type: "single",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "What is the result of `[] == false`?",
+    prompt:
+      "What is logged?\n\n```js\nconst tags = [];\nif (tags == false) console.log(\"A\");\nif (tags) console.log(\"B\");\n```",
     options: [
-      { id: "a", label: "true" },
-      { id: "b", label: "false" },
-      { id: "c", label: "TypeError" },
-      { id: "d", label: "undefined" },
+      { id: "a", label: "A and B" },
+      { id: "b", label: "Only A" },
+      { id: "c", label: "Only B" },
+      { id: "d", label: "Nothing" },
     ],
     correctId: "a",
-    hint: "Think about ToPrimitive and ToNumber coercion under ==.",
+    hint: "`==` coerces both sides to numbers here; `if (x)` only checks truthiness.",
     explanation:
-      "With `==`, both sides are coerced: `[]` becomes `\"\"` then `0`, and `false` becomes `0`, so they compare equal. Prefer `===`.",
+      "With `==`, `[]` becomes `\"\"` and then `0`, and `false` becomes `0`, so the first check passes. In `if (tags)` any object, even an empty array, is truthy, so `B` logs too; check `tags.length === 0` instead.",
   },
   {
     id: 4,
     type: "single",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Which method creates a new array with the results of calling a function on every element?",
+    prompt:
+      "What is `names` after this runs?\n\n```js\nconst users = [{ name: \"Ada\" }, { name: \"Grace\" }];\nconst names = users.map((u) => {\n  u.name.toUpperCase();\n});\n```",
     options: [
-      { id: "a", label: "forEach" },
-      { id: "b", label: "map" },
-      { id: "c", label: "filter" },
-      { id: "d", label: "reduce" },
+      { id: "a", label: "[\"ADA\", \"GRACE\"]" },
+      { id: "b", label: "[undefined, undefined]" },
+      { id: "c", label: "undefined" },
+      { id: "d", label: "The original two user objects" },
     ],
     correctId: "b",
-    explanation: "`map` returns a new array of transformed values; `forEach` returns undefined.",
+    explanation:
+      "An arrow function with a `{ }` body needs an explicit `return`, so each callback returns `undefined`. `map` still builds a new array of the same length, so you get `[undefined, undefined]`, not `undefined`.",
   },
   {
     id: 5,
     type: "single",
     topic: "javascript",
     difficulty: "hard",
-    prompt: "What is printed?\n\n```js\nconsole.log(typeof (() => {}));\n```",
+    prompt:
+      "What happens when this runs?\n\n```js\nclass Cart {\n  constructor() {\n    this.items = [];\n  }\n  addAll(list) {\n    list.forEach(function (item) {\n      this.items.push(item);\n    });\n  }\n}\n\nnew Cart().addAll([\"apple\"]);\n```",
     options: [
-      { id: "a", label: '"object"' },
-      { id: "b", label: '"function"' },
-      { id: "c", label: '"arrow"' },
-      { id: "d", label: '"undefined"' },
+      { id: "a", label: "The cart's items become [\"apple\"]" },
+      { id: "b", label: "It throws a TypeError reading items" },
+      { id: "c", label: "It pushes onto a global items array" },
+      { id: "d", label: "It silently does nothing" },
     ],
     correctId: "b",
-    explanation: "Functions (including arrow functions) have typeof `\"function\"`.",
+    explanation:
+      "Class bodies are strict mode, and a plain `function` callback gets its own `this`, which is `undefined` here, so `this.items` throws. An arrow callback would inherit the method's `this` and work; nothing falls back to a global object in strict mode.",
   },
   {
     id: 6,
     type: "multi",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Which of the following are falsy values in JavaScript? (select all)",
+    prompt: "Which of these values are falsy? (select all)",
     options: [
       { id: "a", label: "0" },
       { id: "b", label: '"" (empty string)' },
       { id: "c", label: "[]" },
       { id: "d", label: "null" },
       { id: "e", label: "{}" },
+      { id: "f", label: '"0" (the string zero)' },
     ],
     correctIds: ["a", "b", "d"],
-    explanation: "Falsy: false, 0, -0, 0n, \"\", null, undefined, NaN. Empty arrays and objects are truthy.",
+    explanation:
+      "The falsy values are false, 0, -0, 0n, \"\", null, undefined, and NaN. Empty arrays, empty objects, and the non-empty string \"0\" are all truthy.",
   },
   {
     id: 7,
@@ -108,9 +116,11 @@ export const javascriptQuestions: QuizQuestion[] = [
       { id: "c", label: "splice" },
       { id: "d", label: "slice" },
       { id: "e", label: "sort" },
+      { id: "f", label: "toSorted" },
     ],
     correctIds: ["a", "c", "e"],
-    explanation: "`push`, `splice`, and `sort` mutate in place. `map` and `slice` return new arrays.",
+    explanation:
+      "`push`, `splice`, and `sort` change the array in place. `map`, `slice`, and `toSorted` return new arrays and leave the original alone.",
   },
   {
     id: 8,
@@ -121,30 +131,32 @@ export const javascriptQuestions: QuizQuestion[] = [
     options: [
       { id: "a", label: "A Promise can settle only once (fulfill or reject)" },
       { id: "b", label: ".then always returns a new Promise" },
-      { id: "c", label: "await can only be used at the top level of a module or inside async functions" },
+      { id: "c", label: "await works only in async functions or at the top level of a module" },
       { id: "d", label: "Promise.all rejects only after every promise rejects" },
     ],
     correctIds: ["a", "b", "c"],
-    explanation: "`Promise.all` rejects on the first rejection; it does not wait for all to fail.",
+    explanation:
+      "A settled Promise never changes state, `.then` always returns a fresh Promise, and `await` is limited to async functions and module top level. `Promise.all` rejects as soon as the first input rejects; to wait for every outcome, use `Promise.allSettled`.",
   },
   {
     id: 9,
     type: "boolean",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "JavaScript's main execution model is single-threaded with an event loop.",
+    prompt: "JavaScript runs your code on a single thread, and async callbacks are scheduled by an event loop.",
     correct: true,
     explanation:
-      "JS runs on one call stack; async work is scheduled via the event loop (and Web APIs / libuv in Node).",
+      "Your code runs on one call stack; timers and I/O are handled by the host, and their callbacks are queued back onto that thread by the event loop. Web Workers and worker_threads exist, but each runs in its own separate context.",
   },
   {
     id: 10,
     type: "boolean",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "`==` and `===` always produce the same result for any pair of values.",
-    correct: false,
-    explanation: "`==` performs type coercion; `===` does not. Example: `0 == \"0\"` is true, `0 === \"0\"` is false.",
+    prompt: "`value == null` is true when `value` is `null` or `undefined`, and false when it is `0`, `\"\"`, or `false`.",
+    correct: true,
+    explanation:
+      "Under `==`, `null` and `undefined` are loosely equal to each other and to nothing else, so `value == null` is a compact nullish check. It does not catch `0`, `\"\"`, or `false`, unlike a falsy check such as `!value`.",
   },
   {
     id: 11,
@@ -154,27 +166,30 @@ export const javascriptQuestions: QuizQuestion[] = [
     prompt: "`const` prevents mutation of object properties.",
     correct: false,
     explanation:
-      "`const` only prevents rebinding the variable. Object properties and array elements can still change unless frozen.",
+      "`const` only prevents rebinding the variable. Object properties and array elements can still change unless you freeze the object.",
   },
   {
     id: 12,
     type: "fill",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "What keyword is used to declare a function that always returns a Promise and allows `await` inside?",
+    prompt: "What keyword declares a function that always returns a Promise and allows `await` inside?",
     accept: ["async"],
     placeholder: "one keyword",
-    explanation: "`async function` (or async arrow) enables `await` and wraps the return value in a Promise.",
+    explanation:
+      "`async function` (or an async arrow) wraps the return value in a Promise and enables `await`. Using `await` inside a plain function is a SyntaxError.",
   },
   {
     id: 13,
     type: "fill",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Complete: `JSON.____(obj)` converts a JavaScript value to a JSON string.",
-    accept: ["stringify"],
-    placeholder: "method name",
-    explanation: "`JSON.stringify` serializes; `JSON.parse` deserializes.",
+    prompt:
+      "Fill in the built-in global function that deep-copies a value in one call, including nested objects, Dates, and Maps:\n\n```js\nconst copy = ____(original);\n```",
+    accept: ["structuredClone"],
+    placeholder: "function name",
+    explanation:
+      "`structuredClone` makes a deep copy and preserves Dates, Maps, Sets, and cycles. Spread copies only one level, and a `JSON.parse(JSON.stringify(x))` round-trip turns Dates into strings and drops Maps.",
   },
   {
     id: 14,
@@ -184,43 +199,46 @@ export const javascriptQuestions: QuizQuestion[] = [
     prompt: "After `let x;` runs with no initializer, what is the value of `x`? (one word)",
     accept: ["undefined"],
     explanation:
-      "`let x;` initializes `x` to `undefined`. Accessing `x` *before* that declaration runs throws a TDZ `ReferenceError`.",
+      "`let x;` initializes `x` to `undefined`. Reading `x` *before* that line runs throws a TDZ `ReferenceError` instead.",
   },
   {
     id: 15,
     type: "order",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Order these from earliest to latest in the event loop:",
+    prompt:
+      "Order the logged labels from earliest to latest.\n\n```js\nasync function run() {\n  console.log(\"A\");\n  await null;\n  console.log(\"B\");\n}\n\nrun();\nconsole.log(\"C\");\n```",
     items: [
-      { id: "sync", label: "Synchronous code on the call stack" },
-      { id: "promise", label: "Promise.then callback (microtask)" },
-      { id: "timeout", label: "setTimeout(fn, 0) callback (macrotask)" },
+      { id: "A", label: '"A"' },
+      { id: "B", label: '"B"' },
+      { id: "C", label: '"C"' },
     ],
-    correctOrder: ["sync", "promise", "timeout"],
+    correctOrder: ["A", "C", "B"],
     explanation:
-      "The current stack runs first; then the microtask queue (Promises) drains before the next macrotask (timer).",
+      "An async function runs synchronously until its first `await`, so `A` logs immediately. The rest of `run` resumes as a microtask, after the current script logs `C`.",
   },
   {
     id: 16,
     type: "order",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Order the typical steps to handle a successful async fetch of JSON:",
+    prompt: "Order the steps to safely load JSON with `fetch`:",
     items: [
-      { id: "fetch", label: "fetch(url)" },
-      { id: "res", label: "await response.json()" },
-      { id: "use", label: "use the parsed data" },
+      { id: "fetch", label: "const res = await fetch(url)" },
+      { id: "ok", label: "if (!res.ok) throw new Error(res.statusText)" },
+      { id: "parse", label: "const data = await res.json()" },
+      { id: "use", label: "render(data)" },
     ],
-    correctOrder: ["fetch", "res", "use"],
-    explanation: "Get a Response, parse the body, then work with the data.",
+    correctOrder: ["fetch", "ok", "parse", "use"],
+    explanation:
+      "`fetch` only rejects on network failures; a 404 or 500 still resolves, so check `res.ok` before treating the body as data. Parsing first can throw a confusing SyntaxError on an HTML error page and hide the real status.",
   },
   {
     id: 17,
     type: "snippet",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Which snippet correctly checks if a value is a non-null object (not an array)?",
+    prompt: "Which snippet correctly checks that `value` is a non-null object that is not an array?",
     snippets: [
       {
         id: "a",
@@ -237,14 +255,14 @@ export const javascriptQuestions: QuizQuestion[] = [
     ],
     correctId: "a",
     explanation:
-      "`typeof null` is object and arrays are objects; exclude both for a plain non-null, non-array object check.",
+      "`typeof` reports `\"object\"` for both `null` and arrays, so both must be excluded explicitly. The `instanceof` version misses objects created with `Object.create(null)` and wrongly rejects any object that has a `length` property.",
   },
   {
     id: 18,
     type: "snippet",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Which snippet correctly deep-clones a plain JSON-safe object (no functions/dates/maps)?",
+    prompt: "Which snippet deep-clones a plain JSON-safe object (no functions, Dates, or Maps)?",
     snippets: [
       { id: "a", code: `const copy = { ...obj };` },
       { id: "b", code: `const copy = JSON.parse(JSON.stringify(obj));` },
@@ -252,7 +270,7 @@ export const javascriptQuestions: QuizQuestion[] = [
     ],
     correctId: "b",
     explanation:
-      "Spread is shallow. Assignment shares the reference. JSON round-trip deep-clones JSON-safe data (with known limitations).",
+      "A JSON round-trip deep-copies data that is pure JSON. Spread is shallow, so nested objects are still shared, and plain assignment copies only the reference.",
   },
   {
     id: 19,
@@ -273,13 +291,15 @@ export const javascriptQuestions: QuizQuestion[] = [
       { id: "r4", label: "boolean" },
     ],
     pairs: { map: "r1", filter: "r2", find: "r3", includes: "r4" },
+    explanation:
+      "`map` transforms every element, `filter` keeps the matches, `find` returns the first match (or `undefined`), and `includes` only answers yes or no. Mixing up `find` and `filter` is a common bug: one returns an element, the other an array.",
   },
   {
     id: 20,
     type: "match",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Match each operator / construct to its primary use.",
+    prompt: "Match each operator or construct to its primary use.",
     left: [
       { id: "spread", label: "... (spread)" },
       { id: "rest", label: "... (rest params)" },
@@ -293,65 +313,82 @@ export const javascriptQuestions: QuizQuestion[] = [
       { id: "r4", label: "default when left is null or undefined" },
     ],
     pairs: { spread: "r1", rest: "r2", opt: "r3", nullish: "r4" },
+    explanation:
+      "The same `...` syntax spreads values out in calls and literals, and collects them in parameter lists. `??` falls back only on `null`/`undefined`, unlike `||`, which also replaces `0` and `\"\"`.",
   },
   {
     id: 21,
     type: "hotspot",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Click the line that throws at runtime.",
-    code: `const user = { name: "Ada" };
-user.age = 30;
-user = { name: "Grace" };
-console.log(user.name);`,
+    prompt:
+      "An agent wrote this to save every item before logging. In practice, \"all saved\" prints before any save finishes. Click the line that causes it.",
+    code: `async function saveAll(items) {
+  items.forEach(async (item) => {
+    await save(item);
+  });
+  console.log("all saved");
+}`,
     regions: [
-      { id: "r1", label: "Line 1: const declaration", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: mutate property", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: reassign const", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: log", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 1: async function header", startLine: 1, endLine: 1 },
+      { id: "r2", label: "Line 2: forEach with async callback", startLine: 2, endLine: 2 },
+      { id: "r3", label: "Line 3: await save(item)", startLine: 3, endLine: 3 },
+      { id: "r5", label: "Line 5: log", startLine: 5, endLine: 5 },
     ],
-    correctRegionId: "r3",
-    explanation: "Property mutation on a const object is fine; reassigning the binding is not.",
+    correctRegionId: "r2",
+    explanation:
+      "`forEach` ignores the Promises its async callback returns, so `saveAll` never waits for them. The `await` on line 3 only pauses each callback; use `for...of` with `await` or `await Promise.all(items.map(save))`.",
   },
   {
     id: 22,
     type: "hotspot",
     topic: "javascript",
     difficulty: "hard",
-    prompt: "Click the line that causes a Temporal Dead Zone ReferenceError.",
-    code: `console.log(a);
-let a = 1;
-var b = 2;
-console.log(b);`,
+    prompt:
+      "`fetchUser` returns a Promise that sometimes rejects. Callers of `loadUser` still get that rejection instead of `null`. Click the line that lets it escape the try/catch.",
+    code: `async function loadUser(id) {
+  try {
+    return fetchUser(id);
+  } catch (err) {
+    console.error(err);
+    return null;
+  }
+}`,
     regions: [
-      { id: "r1", label: "Line 1: log a before init", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: let a", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: var b", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: log b", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 1: async function header", startLine: 1, endLine: 1 },
+      { id: "r3", label: "Line 3: return fetchUser(id)", startLine: 3, endLine: 3 },
+      { id: "r4", label: "Line 4: catch (err)", startLine: 4, endLine: 4 },
+      { id: "r6", label: "Line 6: return null", startLine: 6, endLine: 6 },
     ],
-    correctRegionId: "r1",
-    explanation: "`let`/`const` are in the TDZ until initialized; accessing `a` on line 1 throws.",
+    correctRegionId: "r3",
+    explanation:
+      "Returning the Promise without `await` hands it straight to the caller, so the function leaves the `try` before the Promise rejects and `catch` never runs. `return await fetchUser(id)` keeps the rejection inside the `try`.",
   },
   {
     id: 23,
     type: "output",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "What is logged?",
-    code: `console.log(typeof NaN);`,
-    accept: ['"number"', "number"],
-    explanation: "`NaN` is of type number (Not-a-Number is still a numeric type).",
+    prompt: "What is logged? (two values, space-separated)",
+    code: `const n = Number("abc");
+console.log(n === NaN, Number.isNaN(n));`,
+    accept: ["false true", "false, true", "false,true"],
+    explanation:
+      "`Number(\"abc\")` is `NaN`, and `NaN` is not equal to anything, even itself, so `n === NaN` is always false. Use `Number.isNaN` to detect it.",
   },
   {
     id: 24,
     type: "output",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "What is logged?",
-    code: `const arr = [1, 2, 3];
-console.log(arr.slice(0, 2).join("-"));`,
-    accept: ["1-2"],
-    explanation: "`slice(0, 2)` yields `[1, 2]`; `join(\"-\")` produces `\"1-2\"`.",
+    prompt: "What is logged? (three values, space-separated)",
+    code: `const arr = [1, 2, 3, 4];
+const a = arr.slice(1, 3);
+const b = arr.splice(1, 2);
+console.log(a.join(""), b.join(""), arr.join(""));`,
+    accept: ["23 23 14", "23, 23, 14", "23,23,14"],
+    explanation:
+      "`slice(1, 3)` copies indexes 1 and 2 without touching `arr`. `splice(1, 2)` removes those same two elements from `arr` and returns them, so `arr` ends up as `[1, 4]`.",
   },
   {
     id: 25,
@@ -360,90 +397,104 @@ console.log(arr.slice(0, 2).join("-"));`,
     difficulty: "hard",
     prompt: "What is logged?",
     code: `console.log([1, 2, 3].map(parseInt));`,
-    accept: ["1,NaN,NaN", "1, NaN, NaN", "[1, NaN, NaN]", "[1,NaN,NaN]"],
+    accept: [
+      "[ 1, NaN, NaN ]",
+      "[1, NaN, NaN]",
+      "[1,NaN,NaN]",
+      "1,NaN,NaN",
+      "1, NaN, NaN",
+    ],
     hint: "map passes (value, index, array). parseInt takes (string, radix).",
     explanation:
-      "`parseInt(\"1\", 0)`, `parseInt(\"2\", 1)` (invalid radix → NaN), `parseInt(\"3\", 2)` (invalid binary digit → NaN).",
+      "`map` passes the index as `parseInt`'s radix: `parseInt(1, 0)` treats radix 0 as 10 and gives 1, `parseInt(2, 1)` has an invalid radix, and `parseInt(3, 2)` has no valid binary digit. Write `.map((s) => parseInt(s, 10))` or `.map(Number)`.",
   },
   {
     id: 26,
     type: "single",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "What does `Array.isArray([])` return?",
+    prompt: "Which check reliably tells you that `value` is an array?",
     options: [
-      { id: "a", label: "true" },
-      { id: "b", label: "false" },
-      { id: "c", label: '"array"' },
-      { id: "d", label: "undefined" },
+      { id: "a", label: "Array.isArray(value)" },
+      { id: "b", label: "typeof value === \"array\"" },
+      { id: "c", label: "value instanceof Object" },
+      { id: "d", label: "value.length !== undefined" },
     ],
     correctId: "a",
-    explanation: "`Array.isArray` is the reliable way to detect arrays (`typeof []` is `\"object\"`).",
+    explanation:
+      "`Array.isArray` is the dedicated check. `typeof []` is `\"object\"`, so the `\"array\"` check is never true; `instanceof Object` also matches plain objects; and strings and many objects have a `length` too.",
   },
   {
     id: 27,
     type: "single",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "What is the difference between `null` and `undefined`?",
+    prompt:
+      "What is logged?\n\n```js\nfunction greet(name = \"guest\") {\n  return `hi ${name}`;\n}\n\nconsole.log(greet(undefined), greet(null));\n```",
     options: [
-      { id: "a", label: "They are identical in all cases" },
-      { id: "b", label: "undefined means not assigned/missing; null is an intentional empty value" },
-      { id: "c", label: "null is only for numbers" },
-      { id: "d", label: "undefined is an object; null is a function" },
+      { id: "a", label: "hi guest hi guest" },
+      { id: "b", label: "hi guest hi null" },
+      { id: "c", label: "hi undefined hi null" },
+      { id: "d", label: "hi null hi guest" },
     ],
     correctId: "b",
     explanation:
-      "`undefined` is the default for missing values; `null` is explicitly set to mean “no value”.",
+      "Default parameters apply only when the argument is `undefined` (missing). `null` is an intentional value, so it is passed through and interpolated as `\"null\"`.",
   },
   {
     id: 28,
     type: "multi",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Which create a new array without mutating the original? (select all)",
+    prompt: "Which create a new array without mutating the original `arr`? (select all)",
     options: [
       { id: "a", label: "[...arr, item]" },
       { id: "b", label: "arr.concat(item)" },
       { id: "c", label: "arr.push(item)" },
       { id: "d", label: "arr.filter(fn)" },
+      { id: "e", label: "arr.reverse()" },
     ],
     correctIds: ["a", "b", "d"],
-    explanation: "`push` mutates and returns the new length. Spread, `concat`, and `filter` return new arrays.",
+    explanation:
+      "Spread, `concat`, and `filter` return new arrays. `push` mutates and returns the new length, and `reverse` reverses `arr` in place and returns that same array (use `toReversed` for a copy).",
   },
   {
     id: 29,
     type: "boolean",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Template literals use backticks and can embed expressions with `${...}`.",
+    prompt:
+      "True or false: this logs `User: [object Object]`.\n\n```js\nconst user = { id: 1 };\nconsole.log(`User: ${user}`);\n```",
     correct: true,
-    explanation: "Example: `` `Hello ${name}` ``.",
+    explanation:
+      "Template literals convert each embedded value to a string, and a plain object's default string form is `[object Object]`. Log `user.id` or `JSON.stringify(user)` instead.",
   },
   {
     id: 30,
     type: "output",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "What is logged?",
-    code: `const a = { x: 1 };
+    prompt: "What is logged? (two values, space-separated)",
+    code: `const a = { x: 1, inner: { y: 1 } };
 const b = { ...a, x: 2 };
-console.log(a.x, b.x);`,
+b.inner.y = 2;
+console.log(a.x, a.inner.y);`,
     accept: ["1 2", "1, 2", "1,2"],
-    explanation: "Object spread copies enumerable own properties; updating `b.x` does not change `a`.",
+    explanation:
+      "Spread is a shallow copy: `b.x` is its own property, so `a.x` stays 1. `b.inner` points at the same nested object as `a.inner`, so changing `b.inner.y` also changes `a.inner.y`.",
   },
   {
     id: 301,
     type: "output",
     topic: "javascript",
-    difficulty: "easy",
+    difficulty: "medium",
     prompt: "What is logged (three values, space-separated)?",
     code: `for (var i = 0; i < 3; i++) {
   setTimeout(() => console.log(i), 0);
 }`,
     accept: ["3 3 3", "3, 3, 3", "3,3,3"],
     explanation:
-      "`var` is function-scoped; all three timeouts see the final `i` after the loop finishes.",
+      "`var` creates one function-scoped `i` shared by every callback, and the timers fire after the loop has set it to 3. With `let`, each iteration gets its own binding and logs `0 1 2`.",
   },
   {
     id: 302,
@@ -462,13 +513,13 @@ const g = obj.get;
 console.log(g());`,
     accept: ["undefined"],
     explanation:
-      "Extracting the method loses the receiver. Calling `g()` unbound makes `this` falsy under the guard, so the expression yields `undefined` instead of `1`.",
+      "Copying the method into `g` loses its receiver, and a plain call in strict mode sets `this` to `undefined`, so the guard short-circuits to `undefined`. Getting `1` would need `obj.get()` or `obj.get.bind(obj)`.",
   },
   {
     id: 303,
     type: "order",
     topic: "javascript",
-    difficulty: "medium",
+    difficulty: "easy",
     prompt: "Order these from earliest to latest in the event loop:",
     items: [
       { id: "sync", label: "Synchronous console.log on the call stack" },
@@ -477,7 +528,7 @@ console.log(g());`,
     ],
     correctOrder: ["sync", "promise", "timeout"],
     explanation:
-      "The current stack runs first; then the microtask queue drains before the next macrotask.",
+      "The current script runs to completion first, then the microtask queue drains completely, and only then does the next macrotask run. A 0 ms timer does not mean immediately; it still waits behind every microtask.",
   },
   {
     id: 304,
@@ -492,25 +543,26 @@ console.log(user.name);`,
     regions: [
       { id: "r1", label: "Line 1: const declaration", startLine: 1, endLine: 1 },
       { id: "r2", label: "Line 2: mutate property", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: reassign const", startLine: 3, endLine: 3 },
+      { id: "r3", label: "Line 3: reassign user", startLine: 3, endLine: 3 },
       { id: "r4", label: "Line 4: log", startLine: 4, endLine: 4 },
     ],
     correctRegionId: "r3",
     explanation:
-      "Property mutation on a const object is fine; reassigning the binding throws.",
+      "Adding a property to the object a `const` holds is allowed, so line 2 is fine. Reassigning the `const` binding itself throws `TypeError: Assignment to constant variable`.",
   },
   {
     id: 305,
     type: "output",
     topic: "javascript",
-    difficulty: "medium",
+    difficulty: "easy",
     prompt: "What is logged?",
     code: `const a = { x: 1 };
 const b = a;
 b.x = 2;
 console.log(a.x);`,
     accept: ["2"],
-    explanation: "`b` aliases `a`; mutating `b.x` mutates the same object.",
+    explanation:
+      "`const b = a` copies the reference, not the object, so `a` and `b` point at the same object. Changing `b.x` therefore changes `a.x`.",
   },
   {
     id: 306,
@@ -527,39 +579,40 @@ console.log(a.x);`,
     ],
     correctOrder: ["S", "M1", "M2", "T"],
     explanation:
-      "Nested microtasks still run before the next macrotask (`setTimeout`).",
+      "Returning a Promise from `.then` delays `M2` by a few extra microtask ticks, but all of them still run before the event loop takes the next macrotask. So the timer's `T` comes last even though it was scheduled before `M2` ran.",
   },
   {
     id: 307,
     type: "hotspot",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Click the line that causes a Temporal Dead Zone ReferenceError.",
+    prompt: "Click the line that throws a ReferenceError.",
     code: `console.log(a);
 let a = 1;
 var b = 2;
 console.log(b);`,
     regions: [
-      { id: "r1", label: "Line 1: log a before init", startLine: 1, endLine: 1 },
+      { id: "r1", label: "Line 1: log a", startLine: 1, endLine: 1 },
       { id: "r2", label: "Line 2: let a", startLine: 2, endLine: 2 },
       { id: "r3", label: "Line 3: var b", startLine: 3, endLine: 3 },
       { id: "r4", label: "Line 4: log b", startLine: 4, endLine: 4 },
     ],
     correctRegionId: "r1",
     explanation:
-      "`let`/`const` are in the TDZ until initialized; accessing `a` on line 1 throws.",
+      "`let` bindings are hoisted but stay in the temporal dead zone until their declaration runs, so reading `a` on line 1 throws. The declaration on line 2 is fine; a `var` would have logged `undefined` instead.",
   },
   {
     id: 308,
     type: "output",
     topic: "javascript",
-    difficulty: "hard",
+    difficulty: "medium",
     prompt: "What is logged (three values, space-separated)?",
     code: `setTimeout(() => console.log("A"), 0);
 Promise.resolve().then(() => console.log("B"));
 console.log("C");`,
     accept: ["C B A", "C, B, A", "C,B,A"],
-    explanation: "Sync `C` first; microtask `B` before macrotask `A`.",
+    explanation:
+      "Synchronous `C` runs first, then the microtask `B`, then the timer `A`. Scheduling the timer first doesn't matter, because microtasks always drain before the next macrotask.",
   },
   {
     id: 309,
@@ -579,21 +632,23 @@ console.log(sorted);`,
     ],
     correctRegionId: "r2",
     explanation:
-      "`sort` mutates in place and returns the same array reference; prefer `toSorted` or a copy for immutability.",
+      "`sort` reorders `nums` in place and returns that same array, so `sorted === nums`. Naming the result `sorted` makes it look like a copy; use `nums.toSorted()` or `[...nums].sort()` to keep the original.",
   },
   {
     id: 310,
     type: "order",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Order the typical steps to handle a successful async fetch of JSON:",
+    prompt:
+      'Only three of the four labels are logged. Order those three from earliest to latest.\n\n```js\nPromise.reject(new Error("x"))\n  .then(() => console.log("then"))\n  .catch(() => console.log("catch"))\n  .finally(() => console.log("finally"));\nconsole.log("sync");\n```',
     items: [
-      { id: "fetch", label: "fetch(url)" },
-      { id: "res", label: "await response.json()" },
-      { id: "use", label: "use the parsed data" },
+      { id: "sync", label: '"sync"' },
+      { id: "catch", label: '"catch"' },
+      { id: "finally", label: '"finally"' },
     ],
-    correctOrder: ["fetch", "res", "use"],
-    explanation: "Get a Response, parse the body, then work with the data.",
+    correctOrder: ["sync", "catch", "finally"],
+    explanation:
+      "Promise callbacks never run synchronously, so `sync` logs first. The rejection skips the `.then` handler, is handled by `.catch`, and `.finally` runs after that.",
   },
   {
     id: 311,
@@ -611,7 +666,7 @@ console.log(sorted);`,
     ],
     correctOrder: ["1", "5", "3", "4", "2"],
     explanation:
-      "Sync logs run first (`1`, `5`). Microtasks (`queueMicrotask` then `Promise.then`) drain next, in the order they were queued. `setTimeout` is a macrotask and runs last.",
+      "Sync logs run first (`1`, `5`). `queueMicrotask` and `Promise.then` share one microtask queue, so `3` and `4` run in the order they were queued; the `setTimeout` macrotask runs last.",
   },
   {
     id: 312,
@@ -630,7 +685,7 @@ console.log(sorted);`,
     ],
     correctOrder: ["A", "F", "C", "E", "B", "D"],
     explanation:
-      "Sync: `A` then `F`. Microtasks: `C`, then chained `E` (still before any timer). Macrotasks: `B` was queued first, then `D` from inside the promise callback — so `B` then `D`.",
+      "Sync: `A` then `F`. Microtasks: `C`, then the chained `E` (still before any timer). Timers run in the order they were scheduled: `B` from the script, then `D`, which was scheduled later inside the callback.",
   },
   {
     id: 313,
@@ -648,7 +703,7 @@ console.log(sorted);`,
     ],
     correctOrder: ["S", "P1", "P2", "T1", "T2"],
     explanation:
-      "Sync `S` first. Nested microtask `P2` still runs before any macrotask. Timer `T1` was queued before `T2`, so macrotasks run `T1` then `T2`.",
+      "Sync `S` runs first. `P2` is queued while the microtask queue is still draining, so it runs before any timer. `T1` was scheduled before `T2`, so it fires first.",
   },
   {
     id: 314,
@@ -662,20 +717,20 @@ console.log(name);
 console.log("done");`,
     regions: [
       { id: "r1", label: "Line 1: const user = null", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: user.name", startLine: 2, endLine: 2 },
+      { id: "r2", label: "Line 2: read user.name", startLine: 2, endLine: 2 },
       { id: "r3", label: "Line 3: log name", startLine: 3, endLine: 3 },
       { id: "r4", label: "Line 4: log done", startLine: 4, endLine: 4 },
     ],
     correctRegionId: "r2",
     explanation:
-      "Reading a property of `null` throws `TypeError`. Use optional chaining (`user?.name`) when the value may be nullish.",
+      "Assigning `null` is fine, but reading a property of `null` throws a `TypeError`. Use optional chaining (`user?.name`) when the value may be nullish.",
   },
   {
     id: 315,
     type: "hotspot",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Click the line that throws at runtime.",
+    prompt: "This file runs as an ES module (strict mode). Click the line that throws at runtime.",
     code: `const config = Object.freeze({ theme: "dark" });
 config.theme = "light";
 console.log(config.theme);
@@ -688,7 +743,7 @@ const copy = { ...config };`,
     ],
     correctRegionId: "r2",
     explanation:
-      "In strict mode (modules default), assigning to a frozen property throws. Spread still works because it reads, not writes.",
+      "In strict mode, writing to a frozen property throws a TypeError (in sloppy scripts it fails silently). Spreading only reads properties, so line 4 is fine and produces an unfrozen copy.",
   },
   {
     id: 316,
@@ -708,14 +763,14 @@ console.log(label);`,
     ],
     correctRegionId: "r3",
     explanation:
-      "Calling `undefined` as a function throws `TypeError`. Guard with `handlers.onSave?.()` or check the type first.",
+      "Storing `undefined` in a property is fine, but calling it throws `TypeError: handlers.onSave is not a function`. Guard with `handlers.onSave?.()` or check the type first.",
   },
   {
     id: 317,
     type: "hotspot",
     topic: "javascript",
     difficulty: "medium",
-    prompt: "Click the line that is invalid (await outside an async function).",
+    prompt: "This file fails to parse. Click the line that causes the SyntaxError.",
     code: `function load() {
   const res = await fetch("/api");
   return res.json();
@@ -730,13 +785,13 @@ load();`,
     ],
     correctRegionId: "r2",
     explanation:
-      "`await` is only legal in async functions (or at module top level). Mark `load` as `async function load()`.",
+      "`await` is only legal inside async functions or at module top level, and `load` is a plain function. Returning `res.json()` is fine; the fix is `async function load()`.",
   },
   {
     id: 318,
     type: "hotspot",
     topic: "javascript",
-    difficulty: "hard",
+    difficulty: "medium",
     prompt: "Click the line that throws at runtime.",
     code: `const rows = null;
 for (const row of rows) {
@@ -752,6 +807,6 @@ console.log("done");`,
     ],
     correctRegionId: "r2",
     explanation:
-      "`for...of` requires an iterable. `null` is not iterable, so the loop header throws before the body runs.",
+      "`for...of` asks its target for an iterator, and `null` has none, so the loop header throws `rows is not iterable` before the body ever runs. Default with `rows ?? []` when data may be missing.",
   },
 ];

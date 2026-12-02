@@ -6,199 +6,229 @@ export const prismaQuestions: QuizQuestion[] = [
     type: "single",
     topic: "prisma",
     difficulty: "easy",
-    prompt: "Which datasource provider value configures Prisma for PostgreSQL?",
+    prompt:
+      "In `next dev`, the database starts rejecting connections with \"too many clients\" after a few dozen hot reloads. The code has `export const prisma = new PrismaClient(...)` in `lib/db.ts`. What is the standard fix?",
     options: [
-      { id: "a", label: '`provider = "postgresql"`' },
-      { id: "b", label: '`provider = "postgres"`' },
-      { id: "c", label: '`provider = "pg"`' },
-      { id: "d", label: '`provider = "sql"`' },
+      { id: "a", label: "Call `prisma.$disconnect()` at the end of every request" },
+      { id: "b", label: "Create a new `PrismaClient` inside each request handler instead" },
+      { id: "c", label: "Cache one client on `globalThis` in development and reuse it" },
+      { id: "d", label: "Raise PostgreSQL's `max_connections` until the errors stop" },
     ],
-    correctId: "a",
-    explanation: 'Prisma uses `provider = "postgresql"` for a PostgreSQL datasource.',
+    correctId: "c",
+    explanation:
+      "Each hot reload re-runs the module and creates another client with its own connection pool, so pools pile up. Storing a single instance on `globalThis` in development keeps one pool. Disconnecting or creating a client per request adds connection churn, and raising `max_connections` only hides the leak.",
   },
   {
     id: 242,
     type: "single",
     topic: "prisma",
     difficulty: "easy",
-    prompt: "What does `@id` mark on a Prisma model field?",
+    prompt:
+      "An agent models shareable invoice links as `/invoices/{id}`, with `id Int @id @default(autoincrement())`. What is the main risk a reviewer should flag?",
     options: [
-      { id: "a", label: "The model's primary key" },
-      { id: "b", label: "A field that may contain duplicates" },
-      { id: "c", label: "A relation field only" },
-      { id: "d", label: "A field hidden from Prisma Client" },
+      { id: "a", label: "IDs are sequential, so anyone can guess other invoices' URLs" },
+      { id: "b", label: "`findUnique` cannot look up a record by an autoincrement id" },
+      { id: "c", label: "Autoincrement ids can repeat after rows are deleted" },
+      { id: "d", label: "Other models cannot reference an autoincrement id" },
     ],
     correctId: "a",
-    explanation: "`@id` identifies the primary-key field for the model.",
+    explanation:
+      "Sequential ids make enumeration trivial (try 1041, 1042, ...) and reveal business volume. The real fix is an authorization check on every read; random ids (UUID/cuid) only make guessing harder. Postgres sequences never reuse values, and autoincrement ids work fine with `findUnique` and relations.",
   },
   {
     id: 243,
     type: "single",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Which scalar type is appropriate for a required email address in a Prisma model?",
+    prompt: "Which Prisma field type should store an order total in dollars and cents?",
     options: [
-      { id: "a", label: "String" },
-      { id: "b", label: "Boolean" },
-      { id: "c", label: "DateTime" },
-      { id: "d", label: "Json[]" },
+      { id: "a", label: "`total Float`" },
+      { id: "b", label: "`total Decimal @db.Decimal(12, 2)`" },
+      { id: "c", label: "`total String`" },
+      { id: "d", label: "`total Json`" },
     ],
-    correctId: "a",
-    explanation: "Email addresses are text values, so `String` is the appropriate scalar type.",
+    correctId: "b",
+    explanation:
+      "`Float` is binary floating point, so values like 0.1 + 0.2 pick up rounding errors that break totals and reconciliation. `Decimal` stores exact base-10 values (storing integer cents in an `Int` is the other common choice). String and Json lose numeric comparison and arithmetic in SQL.",
   },
   {
     id: 244,
     type: "single",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "When querying one user by its unique email, which Prisma Client method fits?",
+    prompt:
+      "A route handler does this:\n\n```ts\nconst user = await prisma.user.findUnique({ where: { id } });\nreturn Response.json({ email: user.email });\n```\n\nWhat should a reviewer flag?",
     options: [
-      { id: "a", label: "prisma.user.findUnique({ where: { email } })" },
-      { id: "b", label: "prisma.user.findMany({ where: { email } })" },
-      { id: "c", label: "prisma.user.create({ where: { email } })" },
-      { id: "d", label: "prisma.user.groupBy({ email })" },
+      { id: "a", label: "`findUnique` throws when nothing matches, so the call needs try/catch" },
+      { id: "b", label: "`findUnique` resolves to null when nothing matches; handle that case" },
+      { id: "c", label: "`findUnique` returns an array, so the code should read `user[0].email`" },
+      { id: "d", label: "`findUnique` can't filter by `id`; it needs `findFirst`" },
     ],
-    correctId: "a",
-    explanation: "`findUnique` looks up a single record through a unique field such as `email`.",
+    correctId: "b",
+    explanation:
+      "`findUnique` resolves to `null` for a missing record, so `user.email` throws a TypeError, which becomes a 500 instead of a 404. Check for null, or use `findUniqueOrThrow` and map its error to a 404. Only the `...OrThrow` variants throw.",
   },
   {
     id: 245,
     type: "single",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Which option loads a post's related author with a Prisma query?",
+    prompt:
+      "An agent wrote:\n\n```ts\nconst posts = await prisma.post.findMany({ take: 100 });\nconst authors = [];\nfor (const post of posts) {\n  authors.push(\n    await prisma.user.findUnique({ where: { id: post.authorId } })\n  );\n}\n```\n\nHow many database queries run, and what is the fix?",
     options: [
-      { id: "a", label: "`include: { author: true }`" },
-      { id: "b", label: "`where: { author: true }`" },
-      { id: "c", label: "`data: { author: true }`" },
-      { id: "d", label: "`orderBy: { author: true }`" },
+      { id: "a", label: "1 query, because Prisma merges the loop into the first query" },
+      { id: "b", label: "101 queries; add `include: { author: true }` to the `findMany`" },
+      { id: "c", label: "2 queries, because Prisma batches every `findUnique` call" },
+      { id: "d", label: "101 queries; wrap the loop in `prisma.$transaction` to batch it" },
     ],
-    correctId: "a",
-    explanation: "`include` requests related records in the returned result.",
+    correctId: "b",
+    explanation:
+      "This is the N+1 pattern: 1 query for the posts, plus one awaited lookup per post. Prisma batches `findUnique` calls only when they start in the same tick, and awaiting each call in a loop prevents that. `include` (or a single `findMany` with `id: { in: ids }`) loads the authors in one extra query; a transaction makes the queries atomic but does not reduce their number.",
   },
   {
     id: 246,
     type: "single",
     topic: "prisma",
-    difficulty: "hard",
-    prompt: "What is the main purpose of `prisma migrate dev` during development?",
+    difficulty: "medium",
+    prompt: "Which command should the production deploy pipeline run to apply schema changes?",
     options: [
-      { id: "a", label: "Create and apply development migrations from schema changes" },
-      { id: "b", label: "Run production migrations without migration files" },
-      { id: "c", label: "Generate only TypeScript types, without changing the database" },
-      { id: "d", label: "Delete all tables before every query" },
+      { id: "a", label: "`prisma migrate dev`" },
+      { id: "b", label: "`prisma migrate deploy`" },
+      { id: "c", label: "`prisma db push`" },
+      { id: "d", label: "`prisma migrate reset`" },
     ],
-    correctId: "a",
-    explanation: "`migrate dev` creates and applies migrations in development as the schema evolves.",
+    correctId: "b",
+    explanation:
+      "`migrate deploy` applies only the committed, reviewed migration files that haven't run yet, and never resets the database. `migrate dev` is for development: it creates new migrations, uses a shadow database, and can offer to reset when it detects drift. `db push` keeps no history, and `migrate reset` drops all data.",
   },
   {
     id: 247,
     type: "multi",
     topic: "prisma",
-    difficulty: "medium",
-    prompt: "Which field declarations add constraints or defaults? (select all)",
+    difficulty: "hard",
+    prompt:
+      "On PostgreSQL, which of these attributes become part of the database schema itself, so they still apply when another service inserts rows with raw SQL? (select all)",
     options: [
-      { id: "a", label: "`id Int @id`" },
-      { id: "b", label: "`email String @unique`" },
-      { id: "c", label: "`published Boolean @default(false)`" },
-      { id: "d", label: "`name String @include`" },
+      { id: "a", label: "`email String @unique`" },
+      { id: "b", label: "`author User @relation(fields: [authorId], references: [id])`" },
+      { id: "c", label: "`updatedAt DateTime @updatedAt`" },
+      { id: "d", label: "`id String @id @default(uuid())`" },
+      { id: "e", label: "`createdAt DateTime @default(now())`" },
     ],
-    correctIds: ["a", "b", "c"],
-    explanation: "`@id`, `@unique`, and `@default(...)` are schema attributes; `include` is a query option.",
+    correctIds: ["a", "b", "e"],
+    explanation:
+      "`@unique` becomes a unique index, `@relation` becomes a foreign-key constraint, and `@default(now())` becomes a column DEFAULT. Prisma Client itself fills in `@updatedAt` and `@default(uuid())`, so raw SQL inserts get neither. Use `@default(dbgenerated(\"gen_random_uuid()\"))` if the database should generate ids.",
   },
   {
     id: 248,
     type: "multi",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Which statements about Prisma query options are true? (select all)",
+    prompt:
+      "An API route returns this result directly as JSON:\n\n```ts\nreturn Response.json(\n  await prisma.user.findMany({ include: { posts: true } })\n);\n```\n\nWhich statements are true? (select all)",
     options: [
-      { id: "a", label: "`where` filters records" },
-      { id: "b", label: "`select` chooses returned scalar fields" },
-      { id: "c", label: "`include` can load related records" },
-      { id: "d", label: "`select` inserts a new record" },
+      { id: "a", label: "Every scalar field on `User`, including `passwordHash`, is sent to the client" },
+      { id: "b", label: "Listing fields with `select` also protects against columns added later" },
+      { id: "c", label: "`include` and `select` can be combined at the top level of one query" },
+      { id: "d", label: "`include` returns only the related posts, not the user's own fields" },
     ],
-    correctIds: ["a", "b", "c"],
-    explanation: "`where`, `select`, and `include` shape reads; creation uses `create` with `data`.",
+    correctIds: ["a", "b"],
+    explanation:
+      "`include` returns all of the model's scalar fields plus the relation, so secrets leak and any new column leaks automatically. An explicit `select` (or `omit`) is an allow-list. Prisma rejects `select` and `include` at the same level; nest `select` inside the relation instead.",
   },
   {
     id: 249,
     type: "multi",
     topic: "prisma",
     difficulty: "hard",
-    prompt: "Which statements about relations are true? (select all)",
+    prompt:
+      "Schema: `User { posts Post[] }` and `Post { authorId Int, author User @relation(fields: [authorId], references: [id]) }` with no `onDelete` set. Which statements are true? (select all)",
     options: [
-      { id: "a", label: "A 1-n relation commonly has a foreign-key scalar on the 'one' record" },
-      { id: "b", label: "`User.posts Post[]` can represent a user's many posts" },
-      { id: "c", label: "Two list relation fields can model an implicit many-to-many relation" },
-      { id: "d", label: "Relations prevent Prisma Client from querying either model separately" },
+      { id: "a", label: "The foreign-key scalar for this 1-n relation lives on `User`" },
+      { id: "b", label: "`User.posts` is a virtual field with no column in the `User` table" },
+      { id: "c", label: "`Post.tags Tag[]` plus `Tag.posts Post[]` forms an implicit many-to-many" },
+      { id: "d", label: "Deleting a user who has posts also deletes those posts by default" },
     ],
     correctIds: ["b", "c"],
-    explanation: "For User–Post, the foreign key belongs on the many side (`Post.authorId`); two list fields can model implicit n-n.",
+    explanation:
+      "The FK (`authorId`) sits on the many side, and `User.posts` exists only in Prisma Client. For a required relation the default `onDelete` is Restrict, so deleting a user who still has posts fails rather than cascading. Two list fields create an implicit many-to-many relation with a hidden join table.",
   },
   {
     id: 250,
     type: "boolean",
     topic: "prisma",
-    difficulty: "easy",
-    prompt: "`@unique` prevents two records from storing the same non-null value for that field.",
+    difficulty: "medium",
+    prompt:
+      "On PostgreSQL, with `email String? @unique`, two users can both have `email = null`.",
     correct: true,
-    explanation: "`@unique` enforces uniqueness for non-null values; on PostgreSQL, multiple NULLs are allowed for optional unique fields.",
+    explanation:
+      "A unique index in PostgreSQL treats NULLs as distinct by default, so it rejects duplicate values but allows many NULLs. If \"at most one user without an email\" matters, enforce it separately; don't assume `@unique` covers it.",
   },
   {
     id: 251,
     type: "boolean",
     topic: "prisma",
-    difficulty: "medium",
-    prompt: "`findMany` returns an array (not a single object), even when its `where` clause filters by a unique field.",
-    correct: true,
-    explanation: "`findMany` always resolves to an array (0 or 1 elements for a unique filter); use `findUnique` when you want a single object or null.",
+    difficulty: "hard",
+    prompt:
+      "Calling an external payment API inside `prisma.$transaction(async (tx) => { ... })` is fine as long as the call is awaited.",
+    correct: false,
+    explanation:
+      "An interactive transaction holds a database connection, and any row locks it took, for as long as the callback runs, and it is rolled back if it exceeds its timeout. A slow or retried HTTP call can exhaust the pool or leave you with a charge whose DB write rolled back. Do the external call outside the transaction and make it idempotent.",
   },
   {
     id: 252,
     type: "boolean",
     topic: "prisma",
-    difficulty: "hard",
-    prompt: "`prisma db push` is designed to create migration history files for each schema change.",
+    difficulty: "medium",
+    prompt:
+      "`prisma db push` is the right way to apply schema changes in production, because it records each change in the migration history.",
     correct: false,
-    explanation: "`db push` synchronizes the schema without creating migration files; use migrations when migration history is needed.",
+    explanation:
+      "`db push` syncs the database to the schema without writing migration files, so nothing is reviewed or recorded, and it can drop data when changes are destructive. It suits prototyping. Production should apply committed migrations with `prisma migrate deploy`.",
   },
   {
     id: 253,
     type: "fill",
     topic: "prisma",
-    difficulty: "easy",
-    prompt: "Complete the field attribute that makes email unique: `email String @____`",
+    difficulty: "medium",
+    prompt:
+      "Post slugs must be unique within each workspace, but two workspaces may both use `hello-world`. Complete the model-level attribute:\n\n```prisma\n@@____([workspaceId, slug])\n```",
     accept: ["unique"],
     placeholder: "attribute name",
-    explanation: "`@unique` makes values in this field unique.",
+    explanation:
+      "`@@unique([workspaceId, slug])` creates a composite unique index, and Prisma Client can then look posts up with `findUnique({ where: { workspaceId_slug: { ... } } })`. Putting `@unique` on `slug` alone would wrongly make slugs unique across all workspaces.",
   },
   {
     id: 254,
     type: "fill",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Complete the query option that filters active users: `prisma.user.findMany({ ____: { active: true } })`",
-    accept: ["where"],
-    placeholder: "query arg",
-    explanation: "`where` supplies the filtering conditions for a Prisma query.",
+    prompt:
+      "An infinite feed should continue after the last post the client saw, without using a growing offset. Fill in the option name:\n\n```ts\nprisma.post.findMany({\n  take: 20,\n  skip: 1,\n  ____: { id: lastSeenId },\n  orderBy: { id: \"desc\" },\n})\n```",
+    accept: ["cursor"],
+    placeholder: "query option",
+    explanation:
+      "`cursor` starts the page at a known row (and `skip: 1` excludes that row), so each page is an index seek instead of skipping N rows. It also stays stable when new posts arrive, unlike `skip: page * 20`.",
   },
   {
     id: 255,
     type: "fill",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Which Client method inserts one record? `prisma.user.____({ data: { email: 'a@example.com' } })`",
-    accept: ["create"],
+    prompt:
+      "Create the user if the email is new, otherwise update their name, in a single call:\n\n```ts\nprisma.user.____({\n  where: { email },\n  update: { name },\n  create: { email, name },\n})\n```",
+    accept: ["upsert"],
     placeholder: "Client method",
-    explanation: "`create` inserts one record using the values in `data`.",
+    explanation:
+      "`upsert` takes `where`, `update`, and `create`, and its `where` must use a unique field. Writing find-then-create by hand has a race: two concurrent requests can both see \"not found\" and both try to insert.",
   },
   {
     id: 256,
     type: "order",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Order the usual Prisma 7 steps after adding a model field that needs a tracked development migration:",
+    prompt:
+      "Prisma 7: order the steps after adding a field that needs a tracked development migration.",
     items: [
       { id: "schema", label: "Update schema.prisma" },
       { id: "migrate", label: "Run prisma migrate dev" },
@@ -206,190 +236,243 @@ export const prismaQuestions: QuizQuestion[] = [
       { id: "client", label: "Use the updated generated Client" },
     ],
     correctOrder: ["schema", "migrate", "generate", "client"],
-    explanation: "Define the schema change, apply it with migrate dev, explicitly run prisma generate (no longer automatic in Prisma 7), then use the updated Client.",
+    explanation:
+      "Edit the schema, create and apply the migration with `migrate dev`, then run `prisma generate` explicitly, because Prisma 7's `migrate dev` no longer does it. Until then, the Client's types won't include the new field.",
   },
   {
     id: 257,
     type: "order",
     topic: "prisma",
-    difficulty: "medium",
-    prompt: "Order the parts of a Prisma Client update call:",
+    difficulty: "hard",
+    prompt:
+      "Renaming `User.name` to `User.fullName` in schema.prisma makes Migrate generate a DROP COLUMN plus ADD COLUMN, which loses data. Order the zero-downtime expand-and-contract steps instead:",
     items: [
-      { id: "model", label: "Choose `prisma.user.update`" },
-      { id: "where", label: "Identify the record with `where`" },
-      { id: "data", label: "Provide changed values in `data`" },
+      { id: "add", label: "Migration: add a nullable `fullName` column" },
+      { id: "dual", label: "Deploy code that writes both `name` and `fullName`" },
+      { id: "backfill", label: "Backfill `fullName` from `name` for existing rows" },
+      { id: "switch", label: "Deploy code that reads and writes only `fullName`" },
+      { id: "drop", label: "Migration: drop the `name` column" },
     ],
-    correctOrder: ["model", "where", "data"],
-    explanation: "Choose a model operation, target the record with `where`, then supply changes through `data`.",
+    correctOrder: ["add", "dual", "backfill", "switch", "drop"],
+    explanation:
+      "The column must exist before code writes to it, and dual writes must be live before the backfill, or rows created during the backfill are missed. Readers move over only after the data is complete, and `name` is dropped last, once no deployed version still uses it.",
   },
   {
     id: 258,
     type: "snippet",
     topic: "prisma",
-    difficulty: "easy",
-    prompt: "Which model correctly gives `User` an integer primary key and unique email?",
+    difficulty: "medium",
+    prompt:
+      "Which `Post` model makes the database guarantee every post has a real author AND keeps `findMany({ where: { authorId } })` fast on a large table?",
     snippets: [
       {
         id: "a",
-        code: `model User {
-  id    Int    @id
-  email String @unique
+        code: `model Post {
+  id       Int  @id @default(autoincrement())
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id])
 }`,
       },
       {
         id: "b",
-        code: `model User {
-  id    Int    @unique
-  email String @id
+        code: `model Post {
+  id       Int  @id @default(autoincrement())
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id])
+
+  @@index([authorId])
 }`,
       },
       {
         id: "c",
-        code: `model User {
-  id    Integer @primary
-  email Text    @unique
+        code: `model Post {
+  id       Int @id @default(autoincrement())
+  authorId Int
+
+  @@index([authorId])
 }`,
       },
     ],
-    correctId: "a",
-    explanation: "`Int @id` defines the primary key and `String @unique` makes email unique.",
+    correctId: "b",
+    explanation:
+      "The `@relation` creates the foreign-key constraint, but PostgreSQL doesn't index the referencing column, so `@@index([authorId])` is needed for fast lookups. The model without the index is correct but scans; the one with only a plain `authorId Int` has an index but no FK, so it accepts ids of users that don't exist.",
   },
   {
     id: 259,
     type: "snippet",
     topic: "prisma",
     difficulty: "hard",
-    prompt: "Which query returns published posts and includes each post's author?",
+    prompt:
+      "Which code moves 100 credits from account A to account B so that either both updates are saved or neither is?",
     snippets: [
       {
         id: "a",
-        code: `await prisma.post.findMany({
-  where: { published: true },
-  include: { author: true },
+        code: `await prisma.account.update({
+  where: { id: a }, data: { credits: { decrement: 100 } },
+});
+await prisma.account.update({
+  where: { id: b }, data: { credits: { increment: 100 } },
 });`,
       },
       {
         id: "b",
-        code: `await prisma.post.findUnique({
-  where: { published: true },
-  author: true,
-});`,
+        code: `await prisma.$transaction([
+  prisma.account.update({
+    where: { id: a }, data: { credits: { decrement: 100 } },
+  }),
+  prisma.account.update({
+    where: { id: b }, data: { credits: { increment: 100 } },
+  }),
+]);`,
       },
       {
         id: "c",
-        code: `await prisma.post.create({
-  where: { published: true },
-  include: { author: true },
-});`,
+        code: `await Promise.all([
+  prisma.account.update({
+    where: { id: a }, data: { credits: { decrement: 100 } },
+  }),
+  prisma.account.update({
+    where: { id: b }, data: { credits: { increment: 100 } },
+  }),
+]);`,
       },
     ],
-    correctId: "a",
-    explanation: "`findMany` reads matching posts, `where` filters them, and `include` loads authors.",
+    correctId: "b",
+    explanation:
+      "`$transaction([...])` runs both writes in one database transaction, so if either fails, both roll back. Sequential awaits and `Promise.all` each run separate auto-committed queries, so a failure in between leaves credits destroyed or duplicated.",
   },
   {
     id: 260,
     type: "match",
     topic: "prisma",
-    difficulty: "easy",
-    prompt: "Match each Prisma Client method to its usual job.",
+    difficulty: "medium",
+    prompt: "No row matches the `where` filter. Match each call to what happens.",
     left: [
-      { id: "create", label: "create" },
-      { id: "update", label: "update" },
-      { id: "delete", label: "delete" },
+      { id: "findUnique", label: "findUnique" },
+      { id: "findUniqueOrThrow", label: "findUniqueOrThrow" },
       { id: "findMany", label: "findMany" },
+      { id: "updateMany", label: "updateMany" },
     ],
     right: [
-      { id: "r1", label: "insert a record" },
-      { id: "r2", label: "modify a matching record" },
-      { id: "r3", label: "remove a matching record" },
-      { id: "r4", label: "return a list of records" },
+      { id: "r1", label: "resolves to null" },
+      { id: "r2", label: "rejects with a not-found error" },
+      { id: "r3", label: "resolves to []" },
+      { id: "r4", label: "resolves to { count: 0 }" },
     ],
-    pairs: { create: "r1", update: "r2", delete: "r3", findMany: "r4" },
+    pairs: { findUnique: "r1", findUniqueOrThrow: "r2", findMany: "r3", updateMany: "r4" },
+    explanation:
+      "Knowing which calls return an empty value and which throw tells you where null checks and error mapping belong. Note that single-record `update` and `delete` also throw when nothing matches, while their `...Many` versions just report a count of 0.",
   },
   {
     id: 261,
     type: "match",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Match each schema feature to its effect.",
+    prompt: "Match each schema attribute to its effect.",
     left: [
-      { id: "id", label: "@id" },
-      { id: "unique", label: "@unique" },
-      { id: "default", label: "@default(false)" },
-      { id: "list", label: "Post[]" },
+      { id: "index", label: "@@index([authorId])" },
+      { id: "unique", label: "@@unique([orgId, slug])" },
+      { id: "updated", label: "@updatedAt" },
+      { id: "map", label: "@map(\"created_at\")" },
     ],
     right: [
-      { id: "r1", label: "marks a primary key" },
-      { id: "r2", label: "requires distinct field values" },
-      { id: "r3", label: "sets a value when none is provided" },
-      { id: "r4", label: "represents many related posts" },
+      { id: "r1", label: "speeds up queries filtering by authorId" },
+      { id: "r2", label: "makes each slug unique within an org" },
+      { id: "r3", label: "Prisma Client sets the timestamp on every update" },
+      { id: "r4", label: "maps the field to a differently named column" },
     ],
-    pairs: { id: "r1", unique: "r2", default: "r3", list: "r4" },
+    pairs: { index: "r1", unique: "r2", updated: "r3", map: "r4" },
+    explanation:
+      "`@@index` and `@@unique` create database indexes (the second also enforces uniqueness), `@updatedAt` is filled in by Prisma Client rather than the database, and `@map` keeps camelCase in code while the column stays snake_case.",
   },
   {
     id: 262,
     type: "hotspot",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "Click the line that declares the foreign key scalar for the Post-to-User relation.",
+    prompt:
+      "Product rule: a slug only needs to be unique per author; two authors may both publish `hello-world`. Click the line that enforces the wrong rule.",
     code: `model Post {
-  id       Int  @id
+  id       Int    @id @default(autoincrement())
+  slug     String @unique
+  title    String
   authorId Int
-  author   User @relation(fields: [authorId], references: [id])
+  author   User   @relation(fields: [authorId], references: [id])
+  @@index([authorId])
 }`,
     regions: [
-      { id: "r1", label: "Line 1: model declaration", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: primary key", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: foreign key scalar", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: relation field", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 2: id", startLine: 2, endLine: 2 },
+      { id: "r2", label: "Line 3: slug", startLine: 3, endLine: 3 },
+      { id: "r3", label: "Line 4: title", startLine: 4, endLine: 4 },
+      { id: "r4", label: "Line 5: authorId", startLine: 5, endLine: 5 },
+      { id: "r5", label: "Line 6: author relation", startLine: 6, endLine: 6 },
+      { id: "r6", label: "Line 7: index", startLine: 7, endLine: 7 },
     ],
-    correctRegionId: "r3",
-    explanation: "`authorId` stores the foreign-key value; the `author` field defines the relation.",
+    correctRegionId: "r2",
+    explanation:
+      "`@unique` on `slug` makes it unique across all posts, so the second author's `hello-world` fails. Remove it and add `@@unique([authorId, slug])`. That composite index also covers lookups by `authorId`, which makes the separate `@@index` redundant.",
   },
   {
     id: 263,
     type: "hotspot",
     topic: "prisma",
-    difficulty: "hard",
-    prompt: "Click the line that configures cascading deletes from a user to related posts.",
-    code: `model Post {
-  id       Int  @id
-  authorId Int
-  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+    difficulty: "medium",
+    prompt:
+      "Finance must keep invoices for 7 years, but deleting a `User` silently deletes all of their invoices. Click the line responsible.",
+    code: `model Invoice {
+  id         Int      @id @default(autoincrement())
+  amount     Decimal  @db.Decimal(12, 2)
+  customerId Int
+  customer   User     @relation(fields: [customerId], references: [id], onDelete: Cascade)
+  createdAt  DateTime @default(now())
+  @@index([customerId])
 }`,
     regions: [
-      { id: "r1", label: "Line 1: model declaration", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: primary key", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: foreign key scalar", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: relation with cascade", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 2: id", startLine: 2, endLine: 2 },
+      { id: "r2", label: "Line 3: amount", startLine: 3, endLine: 3 },
+      { id: "r3", label: "Line 4: customerId", startLine: 4, endLine: 4 },
+      { id: "r4", label: "Line 5: customer relation", startLine: 5, endLine: 5 },
+      { id: "r5", label: "Line 6: createdAt", startLine: 6, endLine: 6 },
+      { id: "r6", label: "Line 7: index", startLine: 7, endLine: 7 },
     ],
     correctRegionId: "r4",
-    explanation: "`onDelete: Cascade` on the relation configures the referential action for a deleted parent.",
+    explanation:
+      "`onDelete: Cascade` tells the database to delete invoices with their user. Use `Restrict` (the default for a required relation) so the delete fails, or soft-delete users instead. Agents often add Cascade to make a foreign-key error go away, so check every cascade against data-retention rules.",
   },
   {
     id: 264,
     type: "output",
     topic: "prisma",
-    difficulty: "easy",
-    prompt: "What number is logged?",
-    code: `const users = await prisma.user.findMany({
-  select: { id: true },
+    difficulty: "medium",
+    prompt:
+      "The `user` table has 3 rows, and exactly one has `email = 'a@x.com'`. The `email` query parameter is missing from the request. What number is logged?",
+    code: `const email = searchParams.get("email") ?? undefined;
+const users = await prisma.user.findMany({
+  where: { email },
 });
-console.log(users.length); // the query returned 3 users`,
+console.log(users.length);`,
     accept: ["3"],
-    explanation: "The returned list has three records, so its `length` is 3.",
+    explanation:
+      "By default Prisma treats a key set to `undefined` as \"no filter\", so `where: { email: undefined }` matches every row. The same thing in a `deleteMany` or `updateMany` touches the whole table, so validate inputs before building filters.",
   },
   {
     id: 265,
     type: "output",
     topic: "prisma",
     difficulty: "medium",
-    prompt: "What number is logged?",
-    code: `const result = await prisma.post.deleteMany({
-  where: { published: false },
+    prompt:
+      "The `user` table already has rows with emails 'a@x.com' and 'b@x.com' (`email` is `@unique`). What number is logged?",
+    code: `const result = await prisma.user.createMany({
+  data: [
+    { email: "a@x.com" },
+    { email: "c@x.com" },
+    { email: "d@x.com" },
+  ],
+  skipDuplicates: true,
 });
-console.log(result.count); // 2 records matched`,
+console.log(result.count);`,
     accept: ["2"],
-    explanation: "`deleteMany` returns a count of affected records; here two records matched.",
+    explanation:
+      "`skipDuplicates` adds ON CONFLICT DO NOTHING, so the existing 'a@x.com' row is skipped and `count` reports only the rows actually inserted (c and d). Without it, the whole `createMany` would fail with a unique-constraint error.",
   },
 ];

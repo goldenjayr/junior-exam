@@ -10,14 +10,14 @@ export const renderingQuestions: QuizQuestion[] = [
     prompt:
       "A marketing landing page changes about once a month and must load as fast as possible worldwide. Best default?",
     options: [
-      { id: "b", label: "SSR on every request" },
-      { id: "a", label: "SSG — prerender at build and serve from a CDN" },
-      { id: "c", label: "CSR — ship an empty HTML shell and fetch content in the browser" },
-      { id: "d", label: "A long-polling WebSocket" },
+      { id: "b", label: "SSR: render on every request so content is never stale" },
+      { id: "a", label: "SSG: prerender at build time and serve the HTML from a CDN" },
+      { id: "c", label: "CSR: send a minimal HTML shell and fetch content in the browser" },
+      { id: "d", label: "CSR plus a service worker that caches the content after the first visit" },
     ],
     correctId: "a",
     explanation:
-      "Content that rarely changes should be built once and cached at the edge. SSR adds server work per request for no benefit; CSR hurts first paint and SEO.",
+      "Content that changes monthly should be built once and served from edge caches, which is the fastest possible response. SSR is tempting for freshness, but it pays a server render on every request for content that almost never changes; CSR variants still make first-time visitors wait for JavaScript.",
   },
   {
     id: 382,
@@ -25,16 +25,16 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "medium",
     prompt:
-      "An e-commerce site has 50,000 product pages. Prices change a few times a day; a full rebuild takes 40 minutes. Which fits best?",
+      "An e-commerce site has 50,000 product pages that must be fast and indexable by search engines. Prices change a few times a day; a full rebuild takes 40 minutes. Which fits best?",
     options: [
-      { id: "c", label: "SSG everything and rebuild on every price change" },
-      { id: "d", label: "CSR everything so the HTML is always tiny" },
-      { id: "a", label: "ISR — prerender, then revalidate per page (time-based or on-demand)" },
-      { id: "b", label: "Put all products in one huge page" },
+      { id: "c", label: "SSG: rebuild the whole site whenever any price changes" },
+      { id: "d", label: "CSR: serve one shell and fetch product data in the browser" },
+      { id: "a", label: "ISR: prerender pages, then regenerate each on a timer or on demand" },
+      { id: "b", label: "SSR: render every product page on each request" },
     ],
     correctId: "a",
     explanation:
-      "ISR keeps the speed of static pages but regenerates individual pages after a revalidate window or when you call revalidateTag/revalidatePath — no full rebuild.",
+      "ISR (or 'use cache' with cacheLife/cacheTag under Cache Components) keeps pages static and fast while regenerating only the pages that changed. SSR also stays fresh, but it re-renders 50,000 pages on every visit for data that changes a few times a day; full SSG rebuilds can't keep up with the 40-minute build.",
   },
   {
     id: 383,
@@ -44,14 +44,14 @@ export const renderingQuestions: QuizQuestion[] = [
     prompt:
       "A dashboard shows the signed-in user's private bank balance. Which rendering approach is the right baseline?",
     options: [
-      { id: "b", label: "SSG — prerender each user's balance at build time" },
-      { id: "c", label: "Cache the HTML at the CDN for one hour for everyone" },
-      { id: "d", label: "Put the balance in a public static JSON file" },
-      { id: "a", label: "Dynamic (request-time) rendering, never shared-cached" },
+      { id: "b", label: "SSG: prerender each user's dashboard at build time" },
+      { id: "c", label: "SSR, with the HTML cached at the CDN for 60 seconds to cut load" },
+      { id: "d", label: "ISR with a 60-second revalidate so balances stay fresh" },
+      { id: "a", label: "Render at request time and keep it out of shared caches" },
     ],
     correctId: "a",
     explanation:
-      "Per-user, sensitive data must be rendered per request and must not land in a shared cache. Shared caching personal data is a data leak.",
+      "Per-user, sensitive data must be rendered per request and must never land in a cache that other users can hit. Caching SSR output at the CDN looks like a cheap speedup, but the next visitor could receive someone else's balance.",
   },
   {
     id: 384,
@@ -68,12 +68,12 @@ export const renderingQuestions: QuizQuestion[] = [
     right: [
       { id: "build", label: "Once, at build time" },
       { id: "request", label: "On every request, on the server" },
-      { id: "stale", label: "At build, then regenerated in the background after it goes stale" },
+      { id: "stale", label: "At build, then regenerated after it goes stale or is revalidated" },
       { id: "browser", label: "In the browser, after JavaScript loads" },
     ],
     pairs: { ssg: "build", ssr: "request", isr: "stale", csr: "browser" },
     explanation:
-      "The core question for every strategy is *when* and *where* HTML gets made — everything else (speed, freshness, cost) follows from that.",
+      "Every strategy is defined by when and where the HTML is made; speed, freshness and cost follow from that. SSR and ISR are easy to mix up because both run on the server, but ISR serves a cached copy and only re-renders when it is stale or revalidated.",
   },
   {
     id: 385,
@@ -81,42 +81,43 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "medium",
     prompt:
-      "In modern Next.js, one page can have a static shell that loads instantly while a dynamic section streams in afterwards.",
-    correct: true,
+      "With Cache Components enabled in Next.js 16, a page can await cookies() at the top level, outside any <Suspense> boundary, and Next.js will simply render the whole page dynamically.",
+    correct: false,
     explanation:
-      "Partial Prerendering / Cache Components move the static-vs-dynamic boundary from the route to the component. Wrap dynamic parts in <Suspense> and they stream into the prerendered shell.",
+      "With Cache Components, Next.js prerenders a static shell and requires runtime data like cookies() to sit inside <Suspense> (or uncached data to be marked 'use cache'); otherwise dev and build report an 'Uncached data was accessed outside of <Suspense>' error. Silently switching the whole route to dynamic was the older, route-level model.",
   },
   {
     id: 386,
     type: "single",
     topic: "rendering",
     difficulty: "medium",
-    prompt: "What does 'hydration' mean?",
+    prompt:
+      "A server-rendered page shows a 'Buy' button right away, but on slow phones clicking it does nothing for the first ~2 seconds, then it works. Most likely cause?",
     options: [
-      { id: "c", label: "Compressing images before upload" },
-      { id: "a", label: "React attaching event handlers and state to server-rendered HTML in the browser" },
-      { id: "d", label: "Filling a database with seed data" },
-      { id: "b", label: "Refreshing a CDN cache" },
+      { id: "c", label: "The CDN is still serving a stale copy of the page's HTML" },
+      { id: "a", label: "React hasn't finished loading JS and hydrating that part of the page" },
+      { id: "d", label: "The onClick runs on the server, so each click waits for a round trip" },
+      { id: "b", label: "The button is a Server Component, so it can't handle clicks yet" },
     ],
     correctId: "a",
     explanation:
-      "Server HTML is visible but inert until the JS loads and React hydrates it. Less client JS = faster interactivity, which is why Server Components help.",
+      "Server HTML is visible immediately but inert until the client JavaScript loads and React hydrates it by attaching event handlers. A Server Component button would never respond to clicks, not just for the first two seconds; shipping less client JS shortens this dead window.",
   },
   {
     id: 387,
     type: "multi",
     topic: "rendering",
     difficulty: "medium",
-    prompt: "Which are good reasons to make something a Server Component? (pick all)",
+    prompt: "Which are good reasons to make a component a Server Component? (select all that apply)",
     options: [
-      { id: "a", label: "It reads from the database or uses a secret key" },
-      { id: "b", label: "It needs onClick and useState" },
-      { id: "c", label: "It renders a large dependency (e.g. markdown parser) you don't want in the client bundle" },
-      { id: "d", label: "It reads window.localStorage" },
+      { id: "a", label: "It reads from the database or uses a secret API key" },
+      { id: "b", label: "It needs onClick and useState to toggle a menu open" },
+      { id: "c", label: "It uses a large library (e.g. a markdown parser) only to render" },
+      { id: "d", label: "It reads window.localStorage to restore saved settings" },
     ],
     correctIds: ["a", "c"],
     explanation:
-      "Server Components keep secrets and heavy libraries on the server. Interactivity (state, events) and browser APIs need a Client Component.",
+      "Server Components keep secrets and heavy render-only libraries on the server and out of the client bundle. State, event handlers and browser APIs like localStorage only exist in the browser, so those need a Client Component.",
   },
   {
     id: 388,
@@ -124,16 +125,16 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "hard",
     prompt:
-      "An editor publishes a blog post and expects it live within seconds, but the page uses time-based revalidation of 1 hour. Best fix?",
+      "Blog posts are cached with cacheTag('posts'). The Publish button calls a Server Action. The editor must see the new post on their very next page load, not a stale copy. What should the action call after saving?",
     options: [
-      { id: "b", label: "Lower revalidate to 1 second for every page" },
-      { id: "c", label: "Switch the blog to CSR" },
-      { id: "d", label: "Tell editors to wait an hour" },
-      { id: "a", label: "Keep the long window and call on-demand revalidation (revalidateTag/revalidatePath) from the publish action" },
+      { id: "b", label: "revalidateTag('posts', 'max')" },
+      { id: "c", label: "cacheLife('seconds') on every post page" },
+      { id: "d", label: "router.refresh() in the browser after the action" },
+      { id: "a", label: "updateTag('posts')" },
     ],
     correctId: "a",
     explanation:
-      "On-demand revalidation invalidates exactly what changed when it changes. A 1-second window re-renders constantly for no reason.",
+      "updateTag expires the tag immediately, so the next request waits for fresh data: built for read-your-own-writes in Server Actions. revalidateTag with 'max' is stale-while-revalidate, so the editor's next load can still get the old page; it is the right call for things like CMS webhooks in Route Handlers.",
   },
   {
     id: 389,
@@ -141,16 +142,16 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "medium",
     prompt:
-      "Why would you run logic at the edge (close to the user) instead of in a central Node server?",
+      "An API route runs 6 sequential queries against a Postgres database in one region. A teammate moves it to an edge runtime 'so it's faster for global users'. Most likely result?",
     options: [
-      { id: "a", label: "Low-latency, lightweight work like redirects, geo routing, or auth gating" },
-      { id: "b", label: "Heavy database transactions against a single-region DB" },
-      { id: "c", label: "Long-running video encoding" },
-      { id: "d", label: "Because edge runtimes support every Node API" },
+      { id: "b", label: "Faster: code that runs closer to the user always responds sooner" },
+      { id: "c", label: "Faster: the edge runtime runs the 6 queries in parallel for you" },
+      { id: "a", label: "Slower: each of the 6 queries now crosses to the database's region" },
+      { id: "d", label: "Same latency, but fewer cold starts, so slow requests disappear" },
     ],
     correctId: "a",
     explanation:
-      "Edge shines for fast, small decisions near the user. Work that talks to a single-region database a lot often gets *slower* at the edge because every query crosses the world.",
+      "Edge wins for small decisions that need no far-away data, such as redirects or geo routing. Being close to the user only saves one hop, while every chatty database query now pays the long trip, and many Node database drivers don't run on edge runtimes at all.",
   },
   {
     id: 390,
@@ -166,7 +167,7 @@ export const renderingQuestions: QuizQuestion[] = [
     ],
     correctOrder: ["browser", "cdn", "server", "db"],
     explanation:
-      "Each layer is a chance to answer without going further. When debugging 'stale data', walk this list and ask which layer served it.",
+      "Each layer is a chance to answer without going further, so when debugging stale data, walk the list and ask which layer served it. A common trap: revalidateTag/revalidatePath clear the Next.js server cache, but a CDN keeps serving its copy until its own TTL expires or you purge it.",
   },
   {
     id: 391,
@@ -176,7 +177,7 @@ export const renderingQuestions: QuizQuestion[] = [
     prompt: "Client-side rendering (CSR) alone is usually the best choice for SEO-critical public pages.",
     correct: false,
     explanation:
-      "Crawlers and link previews get an empty shell first. Prerender or server-render public, SEO-critical pages.",
+      "Crawlers and link-preview bots receive an empty shell first, and many never run the JavaScript that fills it. Even search engines that do render JS index it later and less reliably, so prerender or server-render public, SEO-critical pages.",
   },
   {
     id: 392,
@@ -184,15 +185,15 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "hard",
     prompt:
-      "A product page is static except for a 'Recommended for you' rail that is personalized and slow. Best structure?",
+      "A product page is the same for everyone except a 'Recommended for you' rail that is personalized (reads the session cookie) and slow. With Cache Components, best structure?",
     options: [
-      { id: "c", label: "Make the whole page dynamic so the rail can render" },
-      { id: "d", label: "Drop personalization" },
-      { id: "b", label: "Render the whole page in the browser" },
-      { id: "a", label: "Static shell + the rail inside <Suspense> as a dynamic, streamed section" },
+      { id: "c", label: "Render the whole page per request so the rail can read the cookie" },
+      { id: "d", label: "Mark the page 'use cache' and read the cookie inside the cached scope" },
+      { id: "b", label: "Wrap the entire page in one <Suspense> so everything streams together" },
+      { id: "a", label: "Prerender the page and stream the rail in its own <Suspense> boundary" },
     ],
     correctId: "a",
     explanation:
-      "Keep what is shared static and fast; isolate the slow personal part behind a Suspense boundary so it streams without blocking the page.",
+      "Keep the shared part in the prerendered shell and isolate the slow, personal rail behind its own Suspense boundary so it streams in without blocking the page. A 'use cache' scope cannot call cookies(), and caching personalized output would share it across users anyway.",
   },
 ];

@@ -6,230 +6,265 @@ export const postgresqlQuestions: QuizQuestion[] = [
     type: "single",
     topic: "postgresql",
     difficulty: "easy",
-    prompt: "Which clause filters rows before grouping?",
+    prompt:
+      "You need revenue per customer from paid orders only, keeping customers whose paid total is over 1000. Where does each condition go?\n\n```sql\nSELECT customer_id, SUM(total)\nFROM orders\n-- ?\nGROUP BY customer_id\n-- ?\n```",
     options: [
-      { id: "a", label: "WHERE" },
-      { id: "b", label: "HAVING" },
-      { id: "c", label: "LIMIT" },
-      { id: "d", label: "OFFSET" },
+      { id: "a", label: "`status = 'paid'` in WHERE; `SUM(total) > 1000` in HAVING" },
+      { id: "b", label: "Both conditions in HAVING, after the rows are grouped" },
+      { id: "c", label: "Both conditions in WHERE, before the rows are grouped" },
+      { id: "d", label: "`SUM(total) > 1000` in WHERE; `status = 'paid'` in HAVING" },
     ],
     correctId: "a",
-    explanation: "WHERE filters rows; HAVING filters groups after GROUP BY.",
+    explanation:
+      "WHERE filters rows before grouping, so only paid orders are summed; HAVING filters the groups by their aggregate. Aggregates are not allowed in WHERE, and a bare `status` in HAVING errors because it is neither grouped nor aggregated.",
   },
   {
     id: 212,
     type: "single",
     topic: "postgresql",
     difficulty: "easy",
-    prompt: "Which clause sorts query results?",
+    prompt:
+      "An agent's pagination query has `LIMIT 20 OFFSET 40` but no ORDER BY. In what order does PostgreSQL return the rows?",
     options: [
-      { id: "a", label: "GROUP BY" },
-      { id: "b", label: "ORDER BY" },
-      { id: "c", label: "RETURNING" },
-      { id: "d", label: "VALUES" },
+      { id: "a", label: "Insertion order, because rows are appended to the table" },
+      { id: "b", label: "Unspecified, and it may change from one run to the next" },
+      { id: "c", label: "Primary-key order, because the primary key has an index" },
+      { id: "d", label: "Most recently updated rows first" },
     ],
     correctId: "b",
-    explanation: "ORDER BY sorts rows, optionally with ASC or DESC for each expression.",
+    explanation:
+      "Without ORDER BY, SQL guarantees no order, so pages can overlap or skip rows. It often looks like insertion or key order on a small table, but that changes after updates, parallel scans, or a new plan.",
   },
   {
     id: 213,
     type: "single",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "What does an INNER JOIN return?",
+    prompt:
+      "This should list every user, with their paid orders when they have any:\n\n```sql\nSELECT u.id AS user_id, o.id AS order_id\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nWHERE o.status = 'paid';\n```\n\nWhat happens to users who have no paid orders?",
     options: [
-      { id: "a", label: "Every row from the left table, with optional right-side data" },
-      { id: "b", label: "Only rows with matching join values in both tables" },
-      { id: "c", label: "A Cartesian product regardless of the join condition" },
-      { id: "d", label: "Only rows whose joined columns are NULL" },
+      { id: "a", label: "They appear once, with `order_id` NULL" },
+      { id: "b", label: "They are dropped from the result" },
+      { id: "c", label: "The query errors, because WHERE cannot reference the right-hand table" },
+      { id: "d", label: "They appear once for every paid order in the table" },
     ],
     correctId: "b",
-    explanation: "An INNER JOIN excludes rows that have no match under its join condition.",
+    explanation:
+      "For unmatched users the LEFT JOIN fills `o.status` with NULL, and `NULL = 'paid'` is not true, so WHERE removes them and the query acts like an INNER JOIN. Move the condition into the ON clause (`ON o.user_id = u.id AND o.status = 'paid'`) to keep them.",
   },
   {
     id: 214,
     type: "single",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "What is the primary purpose of a primary key?",
+    prompt:
+      "An agent made `users.email` the primary key, and `orders`, `sessions` and `audit_log` reference it with foreign keys. What is the main problem a reviewer should raise?",
     options: [
-      { id: "a", label: "To uniquely identify each table row" },
-      { id: "b", label: "To automatically encrypt a column" },
-      { id: "c", label: "To allow duplicate values for faster inserts" },
-      { id: "d", label: "To sort all SELECT results by default" },
+      { id: "a", label: "PostgreSQL cannot build an index on a text primary key" },
+      { id: "b", label: "A text primary key lets two users share an email" },
+      { id: "c", label: "Emails change, and every referencing row must follow" },
+      { id: "d", label: "The email column will accept NULL values" },
     ],
-    correctId: "a",
-    explanation: "A primary key is unique and NOT NULL, so it identifies a row.",
+    correctId: "c",
+    explanation:
+      "A primary key should be stable; when a user changes their email, every foreign key that points at it has to be rewritten (or the change is blocked). Use a surrogate id as the key and keep email as a UNIQUE column. A primary key is always indexed, unique, and NOT NULL, so the other options are false.",
   },
   {
     id: 215,
     type: "single",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "What is the main purpose of a standard (non-unique) index on a column used in WHERE clauses?",
+    prompt:
+      "Table `orders` has millions of rows and one index on `(customer_id, created_at)`. Which query can use that index both to find the rows and to return them already sorted, with no separate sort step?",
     options: [
-      { id: "a", label: "To guarantee the query output order" },
-      { id: "b", label: "To help PostgreSQL locate matching rows without scanning every row" },
-      { id: "c", label: "To shrink the on-disk size of the indexed column values" },
-      { id: "d", label: "To automatically create a foreign key" },
+      { id: "a", label: "`WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 20`" },
+      { id: "b", label: "`WHERE created_at > now() - interval '1 hour' ORDER BY created_at`" },
+      { id: "c", label: "`WHERE status = 'paid' ORDER BY created_at DESC LIMIT 20`" },
+      { id: "d", label: "`WHERE customer_id::text = '42' ORDER BY created_at DESC LIMIT 20`" },
     ],
-    correctId: "b",
-    explanation: "A regular index speeds qualifying lookups; uniqueness requires a separate UNIQUE index or constraint.",
+    correctId: "a",
+    explanation:
+      "A B-tree on `(customer_id, created_at)` stores rows sorted by customer, then by time, so an equality match on the leading column can be read backward and stop after 20 rows. Filtering only on `created_at` skips the leading column, and casting `customer_id` to text no longer matches the indexed expression, so both fall back to a scan plus a sort.",
   },
   {
     id: 216,
     type: "single",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Which operator performs case-insensitive pattern matching in PostgreSQL?",
+    prompt:
+      "Login runs `WHERE email ILIKE $1` on a 10-million-row `users` table that has a plain B-tree index on `email`. Logins are slow. What is the best fix?",
     options: [
-      { id: "a", label: "LIKE" },
-      { id: "b", label: "ILIKE" },
-      { id: "c", label: "IN" },
-      { id: "d", label: "IS" },
+      { id: "a", label: "Switch to `LIKE`, which can always use a plain B-tree index" },
+      { id: "b", label: "Add a second plain B-tree index on `email`" },
+      { id: "c", label: "Query `lower(email) = lower($1)` and index `lower(email)`" },
+      { id: "d", label: "Raise `work_mem` so the scan fits in memory" },
     ],
-    correctId: "b",
-    explanation: "ILIKE is PostgreSQL's case-insensitive counterpart to LIKE.",
+    correctId: "c",
+    explanation:
+      "A plain B-tree index can't serve ILIKE, so every login scans the whole table. Matching on an indexed `lower(email)` expression (or using `citext`) turns it into an index lookup, and it also stops `%` or `_` typed by the user from acting as wildcards. LIKE is still case-sensitive, and a duplicate index changes nothing.",
   },
   {
     id: 217,
     type: "multi",
     topic: "postgresql",
-    difficulty: "medium",
-    prompt: "Which statements about NULL are true? (select all)",
+    difficulty: "hard",
+    prompt: "Which statements about NULL in PostgreSQL are true? (select all)",
     options: [
-      { id: "a", label: "Use IS NULL to test whether a value is NULL" },
-      { id: "b", label: "NULL = NULL evaluates to true" },
-      { id: "c", label: "A WHERE condition that evaluates to unknown does not keep the row" },
-      { id: "d", label: "NULL means the same thing as an empty string in every type" },
+      { id: "a", label: "`WHERE status <> 'archived'` also excludes rows whose status is NULL" },
+      { id: "b", label: "`NULL = NULL` evaluates to true" },
+      { id: "c", label: "`WHERE id NOT IN (SELECT parent_id FROM t)` returns no rows if any `parent_id` is NULL" },
+      { id: "d", label: "`COUNT(*)` skips rows in which every column is NULL" },
     ],
     correctIds: ["a", "c"],
-    explanation: "NULL represents unknown or absent data; comparisons with it are unknown, not true.",
+    explanation:
+      "Comparing with NULL gives unknown, and WHERE keeps only true rows, so `<>` silently drops NULLs and `NOT IN` against a list containing NULL can never be true. `NULL = NULL` is NULL, not true, and `COUNT(*)` counts every row. Use `IS DISTINCT FROM` or `NOT EXISTS` instead.",
   },
   {
     id: 218,
     type: "multi",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Which features can enforce relationships between tables? (select all)",
+    prompt:
+      "An agent adds `orders.customer_id integer REFERENCES customers(id)` with no other options. Which statements are true? (select all)",
     options: [
-      { id: "a", label: "A FOREIGN KEY constraint" },
-      { id: "b", label: "A primary or unique key referenced by the foreign key" },
-      { id: "c", label: "An ORDER BY clause" },
-      { id: "d", label: "ON DELETE rules such as CASCADE or RESTRICT" },
+      { id: "a", label: "PostgreSQL does not automatically create an index on `orders.customer_id`" },
+      { id: "b", label: "Inserting an order with a `customer_id` that doesn't exist fails" },
+      { id: "c", label: "Deleting a customer who has orders succeeds and leaves the orders orphaned" },
+      { id: "d", label: "`customers.id` must have a primary key or unique constraint" },
     ],
     correctIds: ["a", "b", "d"],
-    explanation: "Foreign keys reference a unique key and can define behavior when referenced rows change.",
+    explanation:
+      "The FK checks inserts and needs a unique target, but only the referenced side gets an index. Add one on `orders.customer_id` yourself, or joins and customer deletes will scan `orders`. The default action is NO ACTION, so deleting a referenced customer errors instead of leaving orphans.",
   },
   {
     id: 219,
     type: "multi",
     topic: "postgresql",
     difficulty: "hard",
-    prompt: "Which statements about JSONB operators are true? (select all)",
+    prompt: "Which statements about JSONB are true? (select all)",
     options: [
-      { id: "a", label: "`data -> 'name'` returns JSON/JSONB" },
-      { id: "b", label: "`data ->> 'name'` returns text" },
-      { id: "c", label: "`->>` is the operator for updating a JSONB key" },
-      { id: "d", label: "Both operators can access an object field by key" },
+      { id: "a", label: "`data -> 'name'` returns a `jsonb` value" },
+      { id: "b", label: "`data ->> 'name'` returns `text`" },
+      { id: "c", label: "`data ->> 'age' > '30'` compares the ages as numbers" },
+      { id: "d", label: "A GIN index on `data` can serve `data @> '{\"plan\": \"pro\"}'`" },
     ],
     correctIds: ["a", "b", "d"],
-    explanation: "`->` keeps the JSON value; `->>` extracts its text representation.",
+    explanation:
+      "`->` keeps the JSONB value, `->>` extracts text, and a GIN index supports the `@>` containment operator. Comparing `->>` results compares text, so '9' > '30' is true; cast first, as in `(data ->> 'age')::int > 30`.",
   },
   {
     id: 220,
     type: "boolean",
     topic: "postgresql",
-    difficulty: "easy",
-    prompt: "`LIMIT 10` restricts a query result to at most ten rows.",
-    correct: true,
-    explanation: "LIMIT caps the number of rows returned after ordering.",
+    difficulty: "medium",
+    prompt:
+      "Fetching page 5,001 with `ORDER BY created_at DESC LIMIT 20 OFFSET 100000` costs about the same as fetching the first page.",
+    correct: false,
+    explanation:
+      "OFFSET still produces and throws away the first 100,000 rows, so deep pages get slower and slower. Keyset pagination (`WHERE created_at < $last ORDER BY created_at DESC LIMIT 20`, with a tie-breaker column) costs the same on every page.",
   },
   {
     id: 221,
     type: "boolean",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "`COUNT(column_name)` counts NULL values in that column.",
+    prompt:
+      "`SELECT SUM(total) FROM orders WHERE customer_id = $1` returns 0 for a customer who has no orders.",
     correct: false,
-    explanation: "COUNT(column_name) counts only non-NULL values; COUNT(*) counts rows.",
+    explanation:
+      "SUM (like AVG, MIN, and MAX) returns NULL when no rows match; only COUNT returns 0. Use `COALESCE(SUM(total), 0)` so application code doesn't get a null where it expects a number.",
   },
   {
     id: 222,
     type: "boolean",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Changes made after BEGIN become permanent only when COMMIT succeeds.",
-    correct: true,
-    explanation: "COMMIT makes the transaction's changes durable; ROLLBACK discards them.",
+    prompt:
+      "In PostgreSQL, if one statement inside `BEGIN ... COMMIT` errors, the later statements still run, and COMMIT saves everything except the failed statement.",
+    correct: false,
+    explanation:
+      "After an error, PostgreSQL rejects every later command with \"current transaction is aborted\", and COMMIT then performs a ROLLBACK. To recover from one statement inside a transaction, use a SAVEPOINT.",
   },
   {
     id: 223,
     type: "fill",
     topic: "postgresql",
     difficulty: "easy",
-    prompt: "Complete the query to return only rows where `active` is true: `SELECT * FROM users ____ active = true;`",
-    accept: ["WHERE", "where"],
-    placeholder: "SQL clause",
-    explanation: "WHERE filters individual rows before any grouping.",
+    prompt:
+      "A webhook can be delivered twice. Complete the insert so a repeat delivery is silently skipped instead of raising a unique-violation error:\n\n```sql\nINSERT INTO processed_events (event_id) VALUES ($1)\nON CONFLICT (event_id) DO ____;\n```",
+    accept: ["NOTHING", "nothing", "nothing;", "DO NOTHING", "do nothing"],
+    placeholder: "SQL keyword",
+    explanation:
+      "`ON CONFLICT ... DO NOTHING` makes the insert idempotent: the first delivery inserts the row and repeats do nothing. `DO UPDATE` would instead overwrite the existing row.",
   },
   {
     id: 224,
     type: "fill",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Which command ends a transaction and keeps its changes? `____;`",
-    accept: ["COMMIT", "commit"],
+    prompt:
+      "An agent's migration runs `CREATE INDEX idx_orders_customer ON orders (customer_id);` on a busy production table. Plain CREATE INDEX blocks every write to `orders` until the build finishes. Fill in the keyword that builds the index without blocking writes:\n\n```sql\nCREATE INDEX ____ idx_orders_customer ON orders (customer_id);\n```",
+    accept: ["CONCURRENTLY", "concurrently"],
     placeholder: "SQL keyword",
-    explanation: "COMMIT persists the transaction's completed work.",
+    explanation:
+      "`CREATE INDEX CONCURRENTLY` lets inserts and updates continue while the index builds. It cannot run inside a transaction block, so migration tools must run it outside their usual wrapping transaction, and a failed build leaves an INVALID index to drop.",
   },
   {
     id: 225,
     type: "fill",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Add the clause that returns inserted columns: `INSERT INTO users (email) VALUES ('a@example.com') ____ id;`",
+    prompt:
+      "Get the new row's generated id from the INSERT itself, without a second query:\n\n```sql\nINSERT INTO users (email) VALUES ('a@example.com') ____ id;\n```",
     accept: ["RETURNING", "returning"],
     placeholder: "SQL clause",
-    explanation: "RETURNING lets INSERT, UPDATE, or DELETE return values from affected rows.",
+    explanation:
+      "RETURNING sends back values from the rows that INSERT, UPDATE, or DELETE touched. A follow-up `SELECT max(id)` is racy under concurrent inserts and costs another round trip.",
   },
   {
     id: 226,
     type: "order",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Order these common clauses in a SELECT query:",
+    prompt:
+      "Order the steps in the order PostgreSQL logically evaluates a SELECT (first → last). This order explains why a SELECT alias works in ORDER BY but not in WHERE.",
     items: [
-      { id: "select", label: "SELECT columns" },
-      { id: "from", label: "FROM table" },
-      { id: "where", label: "WHERE condition" },
-      { id: "order", label: "ORDER BY column" },
-      { id: "limit", label: "LIMIT count" },
+      { id: "from", label: "FROM / JOIN" },
+      { id: "where", label: "WHERE" },
+      { id: "group", label: "GROUP BY" },
+      { id: "having", label: "HAVING" },
+      { id: "select", label: "SELECT list (compute expressions and aliases)" },
+      { id: "order", label: "ORDER BY" },
+      { id: "limit", label: "LIMIT / OFFSET" },
     ],
-    correctOrder: ["select", "from", "where", "order", "limit"],
-    explanation: "This is the usual SQL clause order for a basic filtered, sorted, limited query.",
+    correctOrder: ["from", "where", "group", "having", "select", "order", "limit"],
+    explanation:
+      "Rows are gathered and filtered before grouping, and the SELECT list is computed after HAVING. That is why an alias doesn't exist yet in WHERE (\"column does not exist\") but can be used in ORDER BY. LIMIT runs last, on the sorted rows.",
   },
   {
     id: 227,
     type: "order",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Order a successful transaction that creates an account and a profile:",
+    prompt:
+      "Several workers pull jobs from a `jobs` table. Order the steps a worker takes to claim one job safely, so no two workers grab the same job:",
     items: [
       { id: "begin", label: "BEGIN" },
-      { id: "account", label: "INSERT the account" },
-      { id: "profile", label: "INSERT the related profile" },
+      { id: "lock", label: "SELECT id ... WHERE status = 'queued' LIMIT 1 FOR UPDATE SKIP LOCKED" },
+      { id: "mark", label: "UPDATE jobs SET status = 'running' WHERE id = <locked id>" },
       { id: "commit", label: "COMMIT" },
     ],
-    correctOrder: ["begin", "account", "profile", "commit"],
-    explanation: "The work is grouped between BEGIN and COMMIT so it succeeds or rolls back together.",
+    correctOrder: ["begin", "lock", "mark", "commit"],
+    explanation:
+      "The row lock taken by FOR UPDATE lasts until the transaction ends, so the job is marked running while it is still locked, and SKIP LOCKED makes other workers pass over it instead of waiting. Committing quickly releases the lock. Do the slow work after the commit, not while holding the transaction open.",
   },
   {
     id: 228,
     type: "snippet",
     topic: "postgresql",
-    difficulty: "easy",
-    prompt: "Which query correctly returns the five newest posts?",
+    difficulty: "medium",
+    prompt:
+      "Many posts share the same `created_at` (bulk imports). Which query returns the five newest posts deterministically, so the same five come back in the same order on every run?",
     snippets: [
       {
         id: "a",
@@ -242,141 +277,170 @@ LIMIT 5;`,
         id: "b",
         code: `SELECT *
 FROM posts
-LIMIT 5
-ORDER BY created_at DESC;`,
+ORDER BY created_at DESC, id DESC
+LIMIT 5;`,
       },
       {
         id: "c",
-        code: `SELECT newest(5)
-FROM posts;`,
+        code: `SELECT *
+FROM (SELECT * FROM posts LIMIT 5) p
+ORDER BY created_at DESC;`,
       },
     ],
-    correctId: "a",
-    explanation: "Sort by created_at descending, then limit the sorted rows to five.",
+    correctId: "b",
+    explanation:
+      "When `created_at` ties, rows with the same timestamp can come back in any order, so the cut at row 5 can change between runs; adding the unique `id` as a tie-breaker fixes that. The subquery version takes any five rows and only then sorts them.",
   },
   {
     id: 229,
     type: "snippet",
     topic: "postgresql",
     difficulty: "hard",
-    prompt: "Which query counts orders for each customer?",
+    prompt:
+      "Which query counts orders per customer, including customers with no orders (who should show 0)?",
     snippets: [
       {
         id: "a",
-        code: `SELECT customer_id, COUNT(*) AS order_count
-FROM orders
-GROUP BY customer_id;`,
+        code: `SELECT c.id, COUNT(*) AS order_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id;`,
       },
       {
         id: "b",
-        code: `SELECT customer_id, COUNT(*)
-FROM orders;`,
+        code: `SELECT c.id, COUNT(o.id) AS order_count
+FROM customers c
+LEFT JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id;`,
       },
       {
         id: "c",
-        code: `SELECT GROUP BY customer_id, COUNT(*)
-FROM orders;`,
+        code: `SELECT c.id, COUNT(o.id) AS order_count
+FROM customers c
+JOIN orders o ON o.customer_id = c.id
+GROUP BY c.id;`,
       },
     ],
-    correctId: "a",
-    explanation: "Every selected non-aggregate column must be grouped when aggregating in this way.",
+    correctId: "b",
+    explanation:
+      "The LEFT JOIN keeps customers with no orders as one row of NULL order columns. `COUNT(o.id)` skips that NULL and gives 0, while `COUNT(*)` counts the row and reports 1. An inner JOIN drops those customers entirely.",
   },
   {
     id: 230,
     type: "match",
     topic: "postgresql",
     difficulty: "easy",
-    prompt: "Match each SQL term to its role.",
+    prompt:
+      "Match each requirement to the PostgreSQL feature that handles it in the database, so it holds even when code skips a check:",
     left: [
-      { id: "pk", label: "PRIMARY KEY" },
-      { id: "fk", label: "FOREIGN KEY" },
-      { id: "index", label: "INDEX" },
-      { id: "returning", label: "RETURNING" },
+      { id: "unique", label: "No two users may share an email" },
+      { id: "fk", label: "Every order must point at an existing customer" },
+      { id: "check", label: "A price can never be negative" },
+      { id: "index", label: "Looking up orders by customer must be fast" },
     ],
     right: [
-      { id: "r1", label: "uniquely identifies a row" },
-      { id: "r2", label: "references a key in another table" },
-      { id: "r3", label: "can speed qualifying lookups" },
-      { id: "r4", label: "returns affected-row values from a write" },
+      { id: "r1", label: "UNIQUE constraint" },
+      { id: "r2", label: "FOREIGN KEY constraint" },
+      { id: "r3", label: "CHECK constraint" },
+      { id: "r4", label: "B-tree index" },
     ],
-    pairs: { pk: "r1", fk: "r2", index: "r3", returning: "r4" },
+    pairs: { unique: "r1", fk: "r2", check: "r3", index: "r4" },
+    explanation:
+      "Constraints enforce rules for every writer: app code, scripts, and agent-written migrations alike. A check done only in application code can be skipped or lost in a race. A plain index adds speed but enforces nothing.",
   },
   {
     id: 231,
     type: "match",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Match each aggregate expression to what it counts.",
+    prompt:
+      "A table has three rows with emails 'a', 'a' and NULL. Match each expression to its result.",
     left: [
       { id: "all", label: "COUNT(*)" },
       { id: "email", label: "COUNT(email)" },
       { id: "distinct", label: "COUNT(DISTINCT email)" },
     ],
     right: [
-      { id: "r1", label: "all rows, including rows with NULL email" },
-      { id: "r2", label: "rows whose email is not NULL" },
-      { id: "r3", label: "distinct non-NULL email values" },
+      { id: "r1", label: "3" },
+      { id: "r2", label: "2" },
+      { id: "r3", label: "1" },
     ],
     pairs: { all: "r1", email: "r2", distinct: "r3" },
+    explanation:
+      "COUNT(*) counts rows (3), COUNT(email) counts only non-NULL values (2), and COUNT(DISTINCT email) counts distinct non-NULL values (1). Mixing these up is a common cause of wrong dashboard numbers.",
   },
   {
     id: 232,
     type: "hotspot",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "Click the line that correctly filters rows with no manager.",
-    code: `SELECT id, name
+    prompt:
+      "This query should list active employees who have no manager. It returns zero rows, even though such employees exist. Click the line with the bug.",
+    code: `SELECT id, name, hired_at
 FROM employees
-WHERE manager_id IS NULL
-ORDER BY name;`,
+WHERE active
+  AND manager_id = NULL
+ORDER BY hired_at DESC
+LIMIT 50;`,
     regions: [
-      { id: "r1", label: "Line 1: selected columns", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: source table", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: NULL filter", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: sorting", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 1: SELECT list", startLine: 1, endLine: 1 },
+      { id: "r2", label: "Line 2: FROM", startLine: 2, endLine: 2 },
+      { id: "r3", label: "Line 3: WHERE active", startLine: 3, endLine: 3 },
+      { id: "r4", label: "Line 4: manager condition", startLine: 4, endLine: 4 },
+      { id: "r5", label: "Line 5: ORDER BY", startLine: 5, endLine: 5 },
+      { id: "r6", label: "Line 6: LIMIT", startLine: 6, endLine: 6 },
     ],
-    correctRegionId: "r3",
-    explanation: "NULL must be tested with IS NULL rather than = NULL.",
+    correctRegionId: "r4",
+    explanation:
+      "`manager_id = NULL` evaluates to NULL (unknown) for every row, so WHERE keeps nothing; it must be `manager_id IS NULL`. `WHERE active` is valid shorthand for a boolean column.",
   },
   {
     id: 233,
     type: "hotspot",
     topic: "postgresql",
     difficulty: "hard",
-    prompt: "Click the line that extracts the JSONB `name` field as text.",
-    code: `SELECT
-  profile -> 'name' AS name_json,
-  profile ->> 'name' AS name_text
-FROM users;`,
+    prompt:
+      "This query fails with `operator does not exist`. Click the line that causes the error.",
+    code: `SELECT id, email
+FROM users
+WHERE profile ->> 'plan' = 'pro'
+  AND (profile -> 'seats') > 10
+ORDER BY id;`,
     regions: [
-      { id: "r1", label: "Line 1: SELECT", startLine: 1, endLine: 1 },
-      { id: "r2", label: "Line 2: JSON value extraction", startLine: 2, endLine: 2 },
-      { id: "r3", label: "Line 3: text extraction", startLine: 3, endLine: 3 },
-      { id: "r4", label: "Line 4: source table", startLine: 4, endLine: 4 },
+      { id: "r1", label: "Line 1: SELECT list", startLine: 1, endLine: 1 },
+      { id: "r2", label: "Line 2: FROM", startLine: 2, endLine: 2 },
+      { id: "r3", label: "Line 3: plan filter", startLine: 3, endLine: 3 },
+      { id: "r4", label: "Line 4: seats filter", startLine: 4, endLine: 4 },
+      { id: "r5", label: "Line 5: ORDER BY", startLine: 5, endLine: 5 },
     ],
-    correctRegionId: "r3",
-    explanation: "`->>` extracts a JSONB field as text, while `->` returns a JSONB value.",
+    correctRegionId: "r4",
+    explanation:
+      "`->` returns `jsonb`, and there is no `jsonb > integer` operator. Extract text and cast it: `(profile ->> 'seats')::int > 10`. Line 3 is fine because `->>` returns text, which compares with the text literal 'pro'.",
   },
   {
     id: 234,
     type: "output",
     topic: "postgresql",
-    difficulty: "easy",
-    prompt: "What value does this query return?",
-    code: `SELECT COUNT(*)
-FROM (VALUES (1), (2), (3)) AS numbers(n);`,
-    accept: ["3"],
-    explanation: "COUNT(*) counts every row in the three-row VALUES result.",
+    difficulty: "medium",
+    prompt: "An agent computes a completion percentage. What value does this query return?",
+    code: `SELECT 45 / 60 * 100 AS pct;`,
+    accept: ["0"],
+    explanation:
+      "Both operands are integers, so `45 / 60` uses integer division and gives 0, and `0 * 100` is 0. Make one side numeric first, as in `45 * 100.0 / 60` or `45::numeric / 60 * 100`.",
   },
   {
     id: 235,
     type: "output",
     topic: "postgresql",
     difficulty: "medium",
-    prompt: "What value does this query return?",
-    code: `SELECT COUNT(email)
-FROM (VALUES ('a@example.com'), (NULL), ('b@example.com')) AS users(email);`,
-    accept: ["2"],
-    explanation: "COUNT(email) counts only non-NULL values, so two emails are counted.",
+    prompt:
+      "An agent totals user credit but joins orders first. User 1 has two orders and user 2 has one. What value does this query return?",
+    code: `SELECT SUM(u.credit)
+FROM (VALUES (1, 100), (2, 50)) AS u(id, credit)
+JOIN (VALUES (1), (1), (2)) AS o(user_id)
+  ON o.user_id = u.id;`,
+    accept: ["250"],
+    explanation:
+      "The join produces one row per order, so user 1's 100 credit is counted twice: 100 + 100 + 50 = 250, not 150. Aggregate before joining, or don't join tables that add no needed columns.",
   },
 ];

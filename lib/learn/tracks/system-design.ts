@@ -65,7 +65,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Move welcome-email sending out of the signup request into a background job. Enqueue {userId} after the user row commits; the worker loads the user, sends the email, and is idempotent (skip if already sent). Retry with exponential backoff up to 5 times, then dead-letter. Done when signup responds without waiting for the email provider and a test proves a retried job sends only one email.",
       reviewChecklist: ["Is the job enqueued only after the DB transaction commits?", "Is the worker idempotent?", "Is there a dead-letter path and an alert on it?"],
       related: ["idempotency", "observability"],
-      quizIds: [347],
+      quizIds: [346, 347],
     },
     {
       slug: "idempotency",
@@ -79,7 +79,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Make POST /orders idempotent. Accept an Idempotency-Key header; in one transaction, insert the key with a unique constraint and create the order; on conflict return the original response. Keys expire after 24h. Done when a test that sends the same request twice concurrently creates exactly one order.",
       reviewChecklist: ["Is uniqueness enforced by the database, not an in-memory check?", "Is the concurrent case tested?"],
       related: ["queues-async", "consistency"],
-      quizIds: [347],
+      quizIds: [347, 223],
     },
     {
       slug: "data-scaling",
@@ -133,7 +133,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Add structured JSON logging with a per-request id propagated to downstream calls, record latency and status per route, and expose error rate and p95 latency. Never log tokens, passwords, or full request bodies. Done when one failing request can be traced end to end from its id.",
       reviewChecklist: ["Is there a correlation/request id?", "Are secrets and PII excluded from logs?", "Are alerts tied to user-facing symptoms?"],
       related: ["queues-async", "horizontal-scaling"],
-      quizIds: [342],
+      quizIds: [370, 373, 342],
     },
   ],
 };
