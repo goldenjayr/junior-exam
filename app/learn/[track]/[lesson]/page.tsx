@@ -4,6 +4,8 @@ import { notFound } from "next/navigation";
 import { tracks, getTrack, getLesson, lessonKey, practiceHref } from "@/lib/learn";
 import { CopyBrief } from "@/components/learn/CopyBrief";
 import { LearnedToggle } from "@/components/learn/progress";
+import QuizIllustration from "@/components/quiz/QuizIllustration";
+import { lessonDiagram } from "@/lib/learn/diagrams";
 
 type Params = Promise<{ track: string; lesson: string }>;
 
@@ -22,7 +24,7 @@ export async function generateMetadata({ params }: { params: Params }): Promise<
 function List({ title, items, tone }: { title: string; items: string[]; tone: string }) {
   return (
     <div className="rounded-2xl border border-border bg-card p-5">
-      <h3 className={`text-xs font-bold uppercase tracking-widest ${tone}`}>{title}</h3>
+      <h2 className={`text-sm font-bold ${tone}`}>{title}</h2>
       <ul className="mt-3 space-y-2 text-sm">
         {items.map((x) => (
           <li key={x} className="flex gap-2">
@@ -46,6 +48,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const idx = t.lessons.indexOf(l);
   const prev = t.lessons[idx - 1];
   const next = t.lessons[idx + 1];
+  const diagram = lessonDiagram(t.slug, l.slug);
   const related = (l.related ?? []).map((s) => getLesson(t.slug, s)).filter((x) => x !== undefined);
 
   return (
@@ -59,24 +62,31 @@ export default async function LessonPage({ params }: { params: Params }) {
           <Link href={`/learn/${t.slug}`} className="hover:text-foreground">
             {t.title}
           </Link>
+          <span aria-hidden>/</span>
+          <span>
+            {idx + 1} of {t.lessons.length}
+          </span>
         </nav>
 
-        <p className={`mt-6 text-xs font-bold uppercase tracking-widest ${t.accent}`}>
-          Concept {idx + 1} of {t.lessons.length}
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">{l.title}</h1>
-        <p className="mt-3 text-lg text-muted">{l.summary}</p>
+        <h1 className="mt-6 text-3xl font-bold text-balance sm:text-4xl">{l.title}</h1>
+        <p className="mt-3 max-w-prose text-lg text-pretty text-muted">{l.summary}</p>
 
         <section className="mt-8 space-y-4">
-          <p className="max-w-prose text-[17px] leading-relaxed">{l.idea}</p>
+          <p className="max-w-[60ch] text-[17px] leading-relaxed text-pretty">{l.idea}</p>
           <blockquote className="max-w-prose border-l-2 border-border-strong pl-4 text-muted italic">
             {l.mentalModel}
           </blockquote>
         </section>
 
+        {diagram && (
+          <div className="mt-8">
+            <QuizIllustration illustration={diagram} bleed />
+          </div>
+        )}
+
         <section className="mt-10 grid gap-4 sm:grid-cols-2">
-          <List title="Use when" items={l.useWhen} tone="text-emerald-600 dark:text-emerald-400" />
-          <List title="Avoid when" items={l.avoidWhen} tone="text-red-600 dark:text-red-400" />
+          <List title="Use when" items={l.useWhen} tone="text-emerald-700 dark:text-emerald-400" />
+          <List title="Avoid when" items={l.avoidWhen} tone="text-red-700 dark:text-red-400" />
           <div className="sm:col-span-2">
             <List title="Trade-offs" items={l.tradeoffs} tone="text-muted" />
           </div>
@@ -84,7 +94,7 @@ export default async function LessonPage({ params }: { params: Params }) {
 
         <section className="mt-12">
           <h2 className="text-xl font-bold">Brief your agent</h2>
-          <p className="mt-1 text-sm text-muted">
+          <p className="mt-1 text-sm text-pretty text-muted">
             A ready-to-adapt prompt for Claude Code, Codex, Cursor, or any coding agent. Swap in your
             own names and numbers.
           </p>
@@ -95,7 +105,7 @@ export default async function LessonPage({ params }: { params: Params }) {
 
         <section className="mt-10">
           <h2 className="text-xl font-bold">Review the output</h2>
-          <p className="mt-1 text-sm text-muted">You&apos;re the architect. Check these before you accept the work.</p>
+          <p className="mt-1 text-sm text-pretty text-muted">You&apos;re the architect. Check these before you accept the work.</p>
           <ul className="mt-4 space-y-2">
             {l.reviewChecklist.map((c) => (
               <li key={c} className="flex gap-3 rounded-xl border border-border bg-card px-4 py-3 text-sm">

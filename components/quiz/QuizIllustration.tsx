@@ -6,8 +6,11 @@ import { getQuizDiagram } from "@/lib/quiz/diagrams";
 
 export default function QuizIllustration({
   illustration,
+  bleed = false,
 }: {
   illustration: Illustration;
+  /** On phones, run edge to edge (parent has 24px side padding) so diagram text stays legible. */
+  bleed?: boolean;
 }) {
   if (illustration.kind === "image") {
     return (
@@ -29,8 +32,12 @@ export default function QuizIllustration({
 
   const Diagram = getQuizDiagram(illustration.diagram);
   return (
-    <figure className="mb-5 overflow-hidden rounded-xl border border-border bg-background">
-      <div className="p-3 sm:p-4">
+    <figure
+      className={`mb-5 overflow-hidden border-border bg-background ${
+        bleed ? "-mx-6 border-y sm:mx-0 sm:rounded-xl sm:border" : "rounded-xl border"
+      }`}
+    >
+      <div className={bleed ? "p-1.5 sm:p-4" : "p-3 sm:p-4"}>
         {Diagram ? (
           createElement(Diagram, {
             className: "mx-auto h-auto w-full max-w-xl",

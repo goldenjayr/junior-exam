@@ -42,14 +42,14 @@ export default function QuestionStage({
           Question {index + 1} / {total}
         </span>
         <span
-          className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold capitalize ${difficultyBadge[question.difficulty]}`}
+          className={`rounded-full px-2.5 py-0.5 text-[11px] font-bold capitalize ${difficultyBadge[question.difficulty]}`}
         >
           {question.difficulty}
         </span>
-        <span className="rounded-full bg-background px-2.5 py-0.5 text-[10px] font-bold capitalize text-subtle">
+        <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-bold capitalize text-subtle">
           {question.topic}
         </span>
-        <span className="rounded-full bg-background px-2.5 py-0.5 text-[10px] font-bold uppercase text-muted">
+        <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-bold uppercase text-muted">
           {question.type}
         </span>
       </div>

@@ -9,6 +9,7 @@ import { gradeAnswer, summarizeAnswer } from "@/lib/quiz/grade";
 import type { AnswerEntry, AnswerValue, QuizMode } from "@/lib/quiz/types";
 import QuestionStage from "@/components/quiz/QuestionStage";
 import QuizProgress from "@/components/quiz/QuizProgress";
+import QuizIllustration from "@/components/quiz/QuizIllustration";
 import FeedbackBurst from "@/components/quiz/FeedbackBurst";
 import TimeAttackBar from "@/components/TimeAttackBar";
 import FreezeOverlay from "@/components/FreezeOverlay";
@@ -281,7 +282,7 @@ function QuizPlayer() {
         onChange={(e) => setApplicantName(e.target.value)}
         placeholder="Your name"
         aria-label="Your name"
-        className="rounded-lg border border-border-strong bg-card px-3 py-2 text-sm outline-none focus:border-blue-400"
+        className="rounded-lg border border-border-strong bg-card px-3 py-2 text-sm outline-none placeholder:text-muted focus:border-blue-400"
       />
       <button
         type="button"
@@ -289,10 +290,10 @@ function QuizPlayer() {
         disabled={submitState === "sending" || submitState === "sent"}
         className={`rounded-lg px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95 disabled:cursor-not-allowed ${
           submitState === "sent"
-            ? "bg-green-700"
+            ? "bg-green-800"
             : submitState === "error"
               ? "bg-red-600 hover:bg-red-700"
-              : "bg-green-600 hover:bg-green-700"
+              : "bg-green-700 hover:bg-green-800"
         }`}
       >
         {submitState === "sending"
@@ -311,11 +312,8 @@ function QuizPlayer() {
       <div className="mx-auto max-w-3xl">
         <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
-              Knowledge Quiz
-            </p>
             <h1 className="text-3xl font-bold">
-              {mode === "practice" ? "Practice mode" : "Assessment"}
+              {mode === "practice" ? "Practice quiz" : "Quiz assessment"}
             </h1>
             <p className="mt-1 text-sm text-muted">
               {mode === "practice"
@@ -380,6 +378,11 @@ function QuizPlayer() {
                     {question.explanation}
                   </p>
                 )}
+                {question.explainIllustration && (
+                  <div className="mt-3">
+                    <QuizIllustration illustration={question.explainIllustration} />
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -393,6 +396,11 @@ function QuizPlayer() {
               entry.graded.correct ? undefined : formatCorrectAnswer(question)
             }
           />
+        )}
+        {mode === "practice" && entry?.locked && entry.graded && question.explainIllustration && (
+          <div className="mt-4">
+            <QuizIllustration illustration={question.explainIllustration} bleed />
+          </div>
         )}
 
         <div className="mt-6 flex flex-wrap items-center justify-between gap-3">

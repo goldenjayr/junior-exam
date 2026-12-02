@@ -46,7 +46,10 @@ type Base = {
   prompt: string;
   hint?: string;
   explanation?: string;
+  /** Shown with the question. Must not give the answer away (use blankFocus/blankLabels). */
   illustration?: QuizIllustration;
+  /** Shown only after answering, next to the explanation — free to show the answer. */
+  explainIllustration?: QuizIllustration;
 };
 
 export type Labeled = { id: string; label: string };
