@@ -23,6 +23,7 @@ export default function BooleanChoice({
             key={label}
             type="button"
             disabled={disabled}
+            aria-pressed={on}
             onClick={() => onChange({ type: "boolean", value: v })}
             className={`rounded-2xl border-2 px-4 py-8 text-lg font-bold transition-all active:scale-[0.98] disabled:cursor-not-allowed ${
               on

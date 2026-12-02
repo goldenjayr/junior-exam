@@ -28,6 +28,10 @@ export function formatValue(value: unknown): string {
 // Self-contained on purpose: runProblemSandboxed ships this whole function
 // into a Web Worker via toString(), so it must not reference module scope.
 export function runProblem(problem: Problem, code: string): RunResult {
+  // Capture the clock before candidate code runs, so overriding
+  // performance.now (on the object or its prototype) can't fake timings.
+  const now = performance.now.bind(performance);
+
   function deepEqual(a: unknown, b: unknown): boolean {
     if (Object.is(a, b)) return true;
     if (
@@ -96,10 +100,18 @@ export function runProblem(problem: Problem, code: string): RunResult {
 
   let fn: (...args: unknown[]) => unknown;
   try {
+    // Shadow postMessage/performance so candidate code can't post a fake
+    // result or patch the timer by bare name. `self.postMessage` is still
+    // reachable; runProblemSandboxed ignores messages without its nonce.
+    // ponytail: candidate code still shares the worker realm, so patching
+    // built-in prototypes (e.g. Array.prototype.every) can sway deepEqual.
+    // Upgrade path: return raw outputs and compare on the main thread.
     fn = new Function(
       "console",
+      "postMessage",
+      "performance",
       `"use strict";\n${code}\nif (typeof ${problem.fnName} !== "function") throw new Error("Function ${problem.fnName} was not defined.");\nreturn ${problem.fnName};`
-    )(sandboxConsole) as typeof fn;
+    )(sandboxConsole, undefined, Object.freeze({ now })) as typeof fn;
   } catch (error) {
     return {
       status: "error",
@@ -114,9 +126,9 @@ export function runProblem(problem: Problem, code: string): RunResult {
     const isPerf = typeof test.maxMs === "number";
     try {
       const args = structuredClone(test.args);
-      const start = performance.now();
+      const start = now();
       const actual = fn(...args);
-      const durationMs = performance.now() - start;
+      const durationMs = now() - start;
       const correct = deepEqual(actual, test.expected);
       if (isPerf) {
         const withinBudget = durationMs <= test.maxMs!;
@@ -188,15 +200,19 @@ export function runProblemSandboxed(
     return Promise.resolve(runProblem(problem, code));
 
   const ms = sandboxTimeoutMs(problem, timeoutMs);
-  const src = `const run = ${runProblem.toString()};
-onmessage = (e) => postMessage(run(e.data.problem, e.data.code));`;
+  const nonce = crypto.randomUUID();
+  // `post` is bound before any candidate code runs; the nonce never enters
+  // candidate scope, so a forged postMessage can't pose as the real result.
+  const src = `const post = postMessage.bind(self);
+const run = ${runProblem.toString()};
+onmessage = (e) => post({ nonce: e.data.nonce, result: run(e.data.problem, e.data.code) });`;
   const url = URL.createObjectURL(
     new Blob([src], { type: "application/javascript" })
   );
   const worker = new Worker(url);
 
   return new Promise<RunResult>((resolve) => {
-    worker.postMessage({ problem, code });
+    worker.postMessage({ problem, code, nonce });
     const timer = setTimeout(() => {
       worker.terminate();
       resolve({
@@ -207,9 +223,10 @@ onmessage = (e) => postMessage(run(e.data.problem, e.data.code));`;
       });
     }, ms);
     worker.onmessage = (e) => {
+      if (e.data?.nonce !== nonce) return; // forged by candidate code
       clearTimeout(timer);
       worker.terminate();
-      resolve(e.data as RunResult);
+      resolve(e.data.result as RunResult);
     };
     worker.onerror = (e) => {
       clearTimeout(timer);

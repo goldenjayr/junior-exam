@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Reorder } from "motion/react";
 import { shuffleOrderIds } from "@/lib/shuffle";
 import type { AnswerValue, Labeled } from "@/lib/quiz/types";
@@ -26,11 +26,8 @@ export default function OrderList({
     )
   );
 
-  useEffect(() => {
-    if (disabled || hasValue) return;
-    onChange({ type: "order", order: seed });
-  }, [disabled, hasValue, onChange, seed]);
-
+  // The shuffled seed is display-only: only a real move commits an answer, so
+  // an untouched order question stays unanswered (and isn't auto-locked).
   const order = hasValue ? value.order : seed;
   const byId = Object.fromEntries(items.map((i) => [i.id, i]));
 

@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import { problems, parseProblemIds, type Problem } from "@/lib/problems";
 import { formatValue, type RunResult } from "@/lib/runner";
@@ -39,9 +39,12 @@ function Exam() {
   const orderSessionKey = `exam:${pParam}:s=${shuffle ? 1 : 0}`;
 
   const examProblems = useMemo<Problem[]>(() => {
-    const ids = parseProblemIds(searchParams.get("p"));
+    const rawP = searchParams.get("p");
+    const ids = parseProblemIds(rawP);
     const byId = new Map(problems.map((p) => [p.id, p]));
-    const baseIds = ids.length ? ids : problems.map((p) => p.id);
+    // Only a missing `p` means "whole bank"; a `p` with no valid ids is an
+    // empty exam (rendered as the "no problems" state below).
+    const baseIds = rawP == null ? problems.map((p) => p.id) : ids;
     const orderedIds =
       typeof window === "undefined"
         ? baseIds
@@ -75,7 +78,7 @@ function Exam() {
   const [submitState, setSubmitState] = useState<
     "idle" | "sending" | "sent" | "error"
   >("idle");
-  const timerSessionId = `exam:${pParam}:${searchParams.get("t") ?? ""}`;
+  const timerSessionId = `exam:${pParam}`;
   const { remaining, frozen, elapsed, resetTimer } = useTimeAttack(
     limitSeconds,
     timerSessionId
@@ -106,21 +109,23 @@ function Exam() {
   }
 
   async function submitResults() {
-    const entries: [number, RunResult][] = await Promise.all(
-      examProblems.map(
-        async (p): Promise<[number, RunResult]> => [
-          p.id,
-          await runAny(p, answers[p.id] ?? p.starterCode),
-        ]
-      )
-    );
-    setResults(Object.fromEntries(entries));
-
-    // Email the report to the examiner.
+    if (submitState === "sending" || submitState === "sent") return;
+    // Mark sending before re-running tests so a second click can't double-submit.
     setSubmitState("sending");
-    const graded = new Map(entries);
     const timeUsed = elapsed ?? undefined;
     try {
+      const entries: [number, RunResult][] = await Promise.all(
+        examProblems.map(
+          async (p): Promise<[number, RunResult]> => [
+            p.id,
+            await runAny(p, answers[p.id] ?? p.starterCode),
+          ]
+        )
+      );
+      setResults(Object.fromEntries(entries));
+
+      // Email the report to the examiner.
+      const graded = new Map(entries);
       const res = await fetch("/api/submit", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -131,6 +136,9 @@ function Exam() {
           timedOut: frozen,
           timeLimitSeconds: limitSeconds ?? undefined,
           timeUsedSeconds: timeUsed,
+          // ponytail: the exam has no practice/assessment split, so `?cheat=1`
+          // stays candidate-controlled; we only flag it to the examiner.
+          cheatUsed: cheat,
           results: examProblems.map((p) => {
             const r = graded.get(p.id)!;
             const correctness = r.tests.filter((t) => t.test.maxMs == null);
@@ -209,7 +217,7 @@ function Exam() {
             <button
               type="button"
               onClick={submitResults}
-              disabled={submitState === "sending"}
+              disabled={submitState === "sending" || submitState === "sent"}
               className={`rounded-lg px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95 disabled:cursor-not-allowed ${
                 submitState === "sent"
                   ? "bg-green-700"
@@ -597,7 +605,7 @@ function Exam() {
             <button
               type="button"
               onClick={submitResults}
-              disabled={submitState === "sending"}
+              disabled={submitState === "sending" || submitState === "sent"}
               className={`rounded-lg px-4 py-2 text-sm font-bold text-white ${
                 submitState === "sent"
                   ? "bg-green-700"
@@ -621,16 +629,16 @@ function Exam() {
   );
 }
 
+const noop = () => () => {};
+
 export default function ExamPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-fg">
-          Loading exam…
-        </main>
-      }
-    >
-      <Exam />
-    </Suspense>
+  // ponytail: Exam reads session/localStorage while rendering, so it renders only in the
+  // browser. Prod already prerenders just the fallback; this keeps `next dev` from a hydration mismatch.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const fallback = (
+    <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-fg">
+      Loading exam…
+    </main>
   );
+  return mounted ? <Suspense fallback={fallback}><Exam /></Suspense> : fallback;
 }

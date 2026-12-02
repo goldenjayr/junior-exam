@@ -35,6 +35,39 @@ export default function SystemDesignLobbyPage() {
           </Link>
         </div>
 
+        <section className="mt-8 grid gap-4 rounded-2xl border border-border bg-card p-5 text-sm sm:grid-cols-3">
+          <div>
+            <p className="font-bold">1 · Build</p>
+            <p className="mt-1 text-muted">
+              Click or drag components. Select a node, then click the next one to add it
+              already connected. Undo with ⌘/Ctrl+Z.
+            </p>
+          </div>
+          <div>
+            <p className="font-bold">2 · Wire it right</p>
+            <p className="mt-1 text-muted">
+              Arrows show direction. Pick a type:{" "}
+              <span className="text-sky-600 dark:text-sky-400">request</span>,{" "}
+              <span className="text-amber-600 dark:text-amber-400">async</span>,{" "}
+              <span className="text-emerald-600 dark:text-emerald-400">data</span>,{" "}
+              <span className="text-violet-600 dark:text-violet-400">observe</span>.
+            </p>
+          </div>
+          <div>
+            <p className="font-bold">3 · Validate &amp; review</p>
+            <p className="mt-1 text-muted">
+              Fix failing requirements, read why each dimension scored low, then copy an AI
+              review prompt for a senior-architect critique.
+            </p>
+          </div>
+          <p className="text-xs text-muted sm:col-span-3">
+            New to the concepts?{" "}
+            <Link href="/learn/system-design" className="font-semibold text-cyan-600 underline-offset-2 hover:underline dark:text-cyan-400">
+              Learn caching, queues, scaling, and idempotency first →
+            </Link>
+          </p>
+        </section>
+
         <ul className="mt-10 grid gap-4 sm:grid-cols-2">
           {challenges.map((c) => (
             <li key={c.id}>

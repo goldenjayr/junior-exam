@@ -778,7 +778,7 @@ export const problems: Problem[] = [
     kind: "react",
     difficulty: "medium",
     instructions:
-      'Complete Counter so it renders "Count: <n>" and a <button> labeled "+" that increments the count on every click. Start at 0. Use the useState hook (available as React.useState).',
+      'Complete Counter so it renders "Count: <n>" followed by a <button> labeled "+" (in that order) that increments the count on every click. Start at 0. Use the useState hook (available as React.useState).',
     fnName: "Counter",
     starterCode: `function Counter() {
   // Return your JSX here — e.g. <p>Count: 0</p> plus a <button>
@@ -796,7 +796,7 @@ export const problems: Problem[] = [
     kind: "react",
     difficulty: "hard",
     instructions:
-      'Complete Toggle so it renders a <button> labeled "Toggle" and a message that switches between "Visible" and "Hidden" on each click. Start with "Visible". Use React.useState.',
+      'Complete Toggle so it renders a <button> labeled "Toggle" followed by a message (in that order) that switches between "Visible" and "Hidden" on each click. Start with "Visible". Use React.useState.',
     fnName: "Toggle",
     starterCode: `function Toggle() {
   // Return your JSX here

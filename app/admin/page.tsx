@@ -1,5 +1,5 @@
 "use client";
-import { useRef, useState } from "react";
+import { useRef, useState, useSyncExternalStore } from "react";
 import {
   problems,
   categories,
@@ -184,7 +184,7 @@ type SavedExam = { name: string; ids: number[] };
 const examinerIds = ["jayr", "jack", "iven", "andrei", "neil", "pragya"];
 const presetMinutes = [5, 10, 15, 30, 45, 60] as const;
 
-export default function AdminPage() {
+function AdminBuilder() {
   const [selected, setSelected] = useState<Set<number>>(new Set());
   const [copied, setCopied] = useState(false);
   const [query, setQuery] = useState("");
@@ -201,7 +201,6 @@ export default function AdminPage() {
   const [customMin, setCustomMin] = useState(45);
   const [shuffle, setShuffle] = useState(false);
   const [savedExams, setSavedExams] = useState<SavedExam[]>(() => {
-    if (typeof window === "undefined") return [];
     try {
       const stored = JSON.parse(localStorage.getItem("saved-exams") ?? "[]");
       const valid = new Set(problems.map((p) => p.id));
@@ -1089,6 +1088,21 @@ export default function AdminPage() {
           </aside>
         </div>
       </div>
+    </main>
+  );
+}
+
+const noop = () => () => {};
+
+export default function AdminPage() {
+  // ponytail: the builder reads localStorage (saved exams) in a state
+  // initializer, so it renders only in the browser — same gate as app/quiz.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  return mounted ? (
+    <AdminBuilder />
+  ) : (
+    <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-fg">
+      Loading…
     </main>
   );
 }

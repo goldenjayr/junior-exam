@@ -3,7 +3,10 @@ import { parseQuizPrompt } from "@/lib/quiz/prompt";
 
 export default function QuizPrompt({ prompt }: { prompt: string }) {
   const parts = parseQuizPrompt(prompt);
-  let textIndex = 0;
+  // The first non-empty text part renders as the heading.
+  const headingIndex = parts.findIndex(
+    (p) => p.type !== "code" && p.text.trim() !== ""
+  );
 
   return (
     <div className="space-y-4">
@@ -20,8 +23,7 @@ export default function QuizPrompt({ prompt }: { prompt: string }) {
         }
         const text = part.text.trim();
         if (!text) return null;
-        textIndex += 1;
-        if (textIndex === 1) {
+        if (i === headingIndex) {
           return (
             <h2
               key={i}

@@ -50,7 +50,7 @@ export function runValidation(
 
   const bottlenecks: string[] = [];
   const bestPractices: string[] = [];
-  const tips: string[] = [...challenge.starterTips];
+  const failTips: string[] = [];
 
   for (const rule of challenge.softRubric) {
     const result = runPredicate(rule.predicate, ctx, rule.params);
@@ -58,9 +58,12 @@ export function runValidation(
     entry.weight += rule.weight;
     entry.score += rule.weight * (result.passed ? 1 : 0);
     if (!result.passed) {
-      if (rule.tipOnFail) tips.push(rule.tipOnFail);
+      const tip = rule.tipOnFail ?? result.detail;
+      if (tip) {
+        failTips.push(tip);
+        entry.tip ??= tip;
+      }
       if (rule.bottleneckOnFail) bottlenecks.push(rule.bottleneckOnFail);
-      if (result.detail) tips.push(result.detail);
     } else if (rule.bestPracticeOnPass) {
       bestPractices.push(rule.bestPracticeOnPass);
     }
@@ -70,13 +73,15 @@ export function runValidation(
   const fan = runPredicate("maxFanIn", ctx, { max: 5 });
   if (!fan.passed && fan.detail) bottlenecks.push(fan.detail);
 
+  // An empty canvas earns nothing — some rules (e.g. fan-in) pass vacuously.
+  const empty = graph.nodes.length === 0;
   const dimensions = DIMENSION_ORDER.map((dimension) => {
     const entry = byDim.get(dimension)!;
-    const score = entry.weight === 0 ? 0.5 : entry.score / entry.weight;
+    const score = empty ? 0 : entry.weight === 0 ? 0.5 : entry.score / entry.weight;
     return {
       dimension,
       score,
-      tip: score < 0.67 ? tips.find(Boolean) : undefined,
+      tip: score < 0.67 ? entry.tip ?? "Add components and connections for this dimension." : undefined,
     };
   });
 
@@ -94,6 +99,7 @@ export function runValidation(
     softScore,
     bottlenecks: uniq([...bottlenecks, ...live.bottlenecks]),
     bestPractices: uniq([...bestPractices, ...live.bestPractices]),
-    tips: uniq([...tips, ...live.tips]).slice(0, 8),
+    // Tips about what actually failed come before generic starter tips.
+    tips: uniq([...failTips, ...live.tips, ...challenge.starterTips]).slice(0, 8),
   };
 }

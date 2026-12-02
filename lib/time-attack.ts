@@ -36,31 +36,39 @@ export function timeAttackStorageKey(sessionId: string): string {
 
 export type StoredClock = {
   startedAt: number;
-  limitSeconds: number;
 };
 
+/**
+ * Returns the stored start time for `sessionId`, creating it on first read.
+ * The limit is deliberately not part of the key or the check: remaining time
+ * is recomputed from the URL's limit, so editing `t` can't restart the clock.
+ */
 export function readStoredClock(
   storage: Storage,
   sessionId: string,
-  limitSeconds: number
+  nowMs: number = Date.now()
 ): StoredClock {
   const key = timeAttackStorageKey(sessionId);
   try {
     const raw = storage.getItem(key);
     if (raw) {
-      const parsed = JSON.parse(raw) as StoredClock;
+      const parsed = JSON.parse(raw) as Partial<StoredClock> | null;
       if (
         parsed &&
-        parsed.limitSeconds === limitSeconds &&
-        typeof parsed.startedAt === "number"
+        typeof parsed.startedAt === "number" &&
+        Number.isFinite(parsed.startedAt)
       ) {
-        return parsed;
+        return { startedAt: parsed.startedAt };
       }
     }
   } catch {
     /* ignore */
   }
-  const fresh = { startedAt: Date.now(), limitSeconds };
-  storage.setItem(key, JSON.stringify(fresh));
+  const fresh = { startedAt: nowMs };
+  try {
+    storage.setItem(key, JSON.stringify(fresh));
+  } catch {
+    /* ignore — clock still runs for this page load */
+  }
   return fresh;
 }

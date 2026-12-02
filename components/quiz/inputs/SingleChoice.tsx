@@ -22,6 +22,7 @@ export default function SingleChoice({
             key={o.id}
             type="button"
             disabled={disabled}
+            aria-pressed={on}
             onClick={() => onChange({ type: "single", id: o.id })}
             className={`rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all active:scale-[0.99] disabled:cursor-not-allowed ${
               on

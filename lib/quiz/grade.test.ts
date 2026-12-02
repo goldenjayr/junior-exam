@@ -2,7 +2,7 @@
 import assert from "node:assert";
 import test from "node:test";
 import { quizDiagramKeys } from "./diagram-keys.ts";
-import { gradeAnswer, normalizeText } from "./grade.ts";
+import { gradeAnswer, normalizeText, summarizeAnswer } from "./grade.ts";
 import { quizQuestions, quizTopics } from "./index.ts";
 import type { QuizQuestion } from "./types.ts";
 
@@ -313,6 +313,10 @@ test("architecture topic is part of QuizTopic union via bank registration shape"
     "architecture",
     "nextjs",
     "devops",
+    "rendering",
+    "uiux",
+    "ai",
+    "agentic",
   ] as const;
   assert.ok(allowed.includes("architecture"));
 });
@@ -381,4 +385,25 @@ test("platform single-choice answers are not stuck in the first option slot", ()
     `expected <= half of singles correct in slot 1, got ${firstSlotCorrect}/${singles.length}`
   );
   assert.ok(singles.length >= 20);
+});
+
+test("summarizeAnswer shows option labels, not ids", () => {
+  assert.strictEqual(summarizeAnswer(single, { type: "single", id: "b" }), "B");
+  assert.strictEqual(
+    summarizeAnswer(multi, { type: "multi", ids: ["a", "c"] }),
+    "A, C"
+  );
+  assert.strictEqual(summarizeAnswer(single, null), "(no answer)");
+  assert.strictEqual(
+    summarizeAnswer(single, { type: "single", id: "zz" }),
+    "zz",
+    "falls back to the id when no label exists"
+  );
+  if (order.type === "order") {
+    const ids = order.items.map((i) => i.id);
+    assert.strictEqual(
+      summarizeAnswer(order, { type: "order", order: ids }),
+      order.items.map((i) => i.label).join(" → ")
+    );
+  }
 });

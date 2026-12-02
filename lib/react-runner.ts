@@ -40,7 +40,8 @@ export function runReactProblem(problem: Problem, code: string): RunResult {
         root.render(
           React.createElement(
             Component,
-            (test.args[0] ?? {}) as Record<string, unknown>
+            // Clone so a component mutating props can't corrupt shared test data.
+            structuredClone(test.args[0] ?? {}) as Record<string, unknown>
           )
         )
       );

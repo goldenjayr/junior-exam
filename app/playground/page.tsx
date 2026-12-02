@@ -1,12 +1,17 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from "react";
 import Link from "next/link";
 import CodeEditor from "@/components/CodeEditor";
 import { ThemeSwitcher } from "@/components/theme/theme-switcher";
 import {
   CODE_THEMES,
-  DEFAULT_CODE_THEME,
   getCodeTheme,
   loadCodeThemeId,
   saveCodeThemeId,
@@ -25,55 +30,50 @@ import {
 } from "@/lib/playground";
 import { runPlayground } from "@/lib/playground-runner";
 
-export default function PlaygroundPage() {
-  const [lang, setLang] = useState<PlaygroundLanguage>("typescript");
-  const [code, setCode] = useState(STARTERS.typescript);
+// Initial editor state from a share link (#hash) or saved drafts. Runs in a
+// lazy initializer — Playground renders only in the browser (see gate below).
+function initialPlayground() {
+  const drafts = loadDrafts();
+  const share = decodeShare(window.location.hash);
+  if (share) {
+    return {
+      lang: share.lang,
+      code: share.code,
+      drafts: { ...drafts, [share.lang]: share.code },
+      fromShare: true,
+    };
+  }
+  const lang: PlaygroundLanguage = "typescript";
+  return { lang, code: codeFor(lang, drafts), drafts, fromShare: false };
+}
+
+function Playground() {
+  const [init] = useState(initialPlayground);
+  const [lang, setLang] = useState<PlaygroundLanguage>(init.lang);
+  const [code, setCode] = useState(init.code);
   const [result, setResult] = useState<PlaygroundResult | null>(null);
   const [running, setRunning] = useState(false);
   const [shareNote, setShareNote] = useState<string | null>(null);
   const [bootingPython, setBootingPython] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [codeThemeId, setCodeThemeId] =
-    useState<CodeThemeId>(DEFAULT_CODE_THEME);
-  const hydrated = useRef(false);
-  const draftsRef = useRef(loadDrafts());
-  const skipHashWrite = useRef(false);
+    useState<CodeThemeId>(loadCodeThemeId);
+  const draftsRef = useRef(init.drafts);
+  const skipHashWrite = useRef(init.fromShare);
   const menuRef = useRef<HTMLDivElement>(null);
 
   const codeTheme = getCodeTheme(codeThemeId);
 
   useEffect(() => {
-    setCodeThemeId(loadCodeThemeId());
-    const share = decodeShare(window.location.hash);
-    const drafts = loadDrafts();
-    draftsRef.current = drafts;
-    if (share) {
-      skipHashWrite.current = true;
-      setLang(share.lang);
-      setCode(share.code);
-      draftsRef.current = { ...drafts, [share.lang]: share.code };
-      saveDraft(share.lang, share.code);
-    } else {
-      const initial: PlaygroundLanguage = "typescript";
-      setLang(initial);
-      setCode(codeFor(initial, drafts));
-    }
-    hydrated.current = true;
-  }, []);
-
-  useEffect(() => {
-    if (!hydrated.current) return;
     saveDraft(lang, code);
     draftsRef.current = { ...draftsRef.current, [lang]: code };
   }, [lang, code]);
 
   useEffect(() => {
-    if (!hydrated.current) return;
     saveCodeThemeId(codeThemeId);
   }, [codeThemeId]);
 
   useEffect(() => {
-    if (!hydrated.current) return;
     if (skipHashWrite.current) {
       skipHashWrite.current = false;
       return;
@@ -450,5 +450,19 @@ export default function PlaygroundPage() {
         </aside>
       </div>
     </main>
+  );
+}
+
+const noop = () => () => {};
+
+export default function PlaygroundPage() {
+  // ponytail: initial state comes from location.hash + localStorage, so the
+  // editor renders only in the browser (same gate as app/quiz) instead of
+  // rendering defaults and overwriting them in an effect.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  return mounted ? (
+    <Playground />
+  ) : (
+    <main className="h-[100dvh] bg-background" aria-busy="true" />
   );
 }

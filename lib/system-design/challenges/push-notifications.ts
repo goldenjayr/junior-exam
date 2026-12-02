@@ -32,6 +32,13 @@ export const pushNotifications: Challenge = {
       params: { componentId: "notification-service" },
     },
     {
+      id: "notify-path",
+      label: "Client requests reach the notification service",
+      hint: "Connect client → (LB / gateway) → notification service.",
+      predicate: "pathExists",
+      params: { from: "client", to: "notification-service" },
+    },
+    {
       id: "queue",
       label: "Async delivery via message queue",
       hint: "Providers are slow — buffer with a queue.",

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -15,7 +15,8 @@ function PlayInner() {
   const mode = modeParam === "challenge" ? "challenge" : "practice";
   const examiner = params.get("e") ?? "jayr";
   const t = params.get("t");
-  const cheat = parseCheat(params.get("cheat"));
+  // Answers are a learning aid — never available in a timed/assessed challenge link.
+  const cheat = mode === "practice" && parseCheat(params.get("cheat"));
 
   const challenge = useMemo(() => getChallenge(challengeId), [challengeId]);
 
@@ -40,6 +41,7 @@ function PlayInner() {
 
   return (
     <BuilderShell
+      key={`${challenge.id}:${mode}:${t ?? ""}`}
       challenge={challenge}
       mode={mode}
       examiner={examiner}
@@ -49,16 +51,13 @@ function PlayInner() {
   );
 }
 
+const noop = () => () => {};
+
 export default function SystemDesignPlayPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="grid min-h-screen place-items-center text-muted">
-          Loading builder…
-        </div>
-      }
-    >
-      <PlayInner />
-    </Suspense>
+  // The builder reads drafts and timers from browser storage, so it renders client-only.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const fallback = (
+    <div className="grid min-h-screen place-items-center text-muted">Loading builder…</div>
   );
+  return mounted ? <Suspense fallback={fallback}><PlayInner /></Suspense> : fallback;
 }

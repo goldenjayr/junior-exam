@@ -6,21 +6,21 @@ export const nextjsQuestions: QuizQuestion[] = [
     type: "single",
     topic: "nextjs",
     difficulty: "easy",
-    prompt: "Where does Next.js middleware typically run in the request flow?",
+    prompt: "In Next.js 16, where does Proxy (proxy.ts, formerly middleware) run in the request flow?",
     options: [
       { id: "b", label: "Only inside PostgreSQL triggers" },
       { id: "c", label: "After the HTML has been painted for 5 minutes" },
       { id: "d", label: "Inside the user's GPU driver" },
-      { id: "a", label: "At the edge, before the matched route renders" },
+      { id: "a", label: "Before the matched route renders (Node.js runtime by default)" },
     ],
     correctId: "a",
-    explanation: "Middleware runs early (edge) for redirects, auth gates, headers, etc.",
+    explanation: "Next.js 16 renamed Middleware to Proxy. It runs before the route renders for redirects, rewrites, and headers, and defaults to the Node.js runtime.",
     illustration: {
       kind: "svg",
       diagram: "nextjs-layers",
       blankFocus: true,
       alt: "Browser, highlighted middle layer, server, and data layers",
-      caption: "Where does middleware typically run?",
+      caption: "Where does Proxy run?",
     },
   },
   {
@@ -64,7 +64,7 @@ export const nextjsQuestions: QuizQuestion[] = [
     illustration: {
       kind: "svg",
       diagram: "nextjs-layers",
-      alt: "Browser, edge, server, and data layers in a Next.js request",
+      alt: "Browser, proxy, server, and data layers in a Next.js request",
       caption: "Which layer typically hosts route handlers?",
     },
   },
@@ -77,7 +77,7 @@ export const nextjsQuestions: QuizQuestion[] = [
     options: [
       { id: "b", label: "They can only be read inside PostgreSQL" },
       { id: "c", label: "They are automatically encrypted with a user password" },
-      { id: "d", label: "They disable middleware" },
+      { id: "d", label: "They disable proxy.ts" },
       { id: "a", label: "They are exposed to the browser bundle" },
     ],
     correctId: "a",
@@ -107,7 +107,7 @@ export const nextjsQuestions: QuizQuestion[] = [
     left: [
       { id: "l1", label: "Server Component" },
       { id: "l2", label: "Client Component" },
-      { id: "l3", label: "Middleware" },
+      { id: "l3", label: "Proxy (proxy.ts)" },
       { id: "l4", label: "Route Handler" },
     ],
     right: [
@@ -127,12 +127,12 @@ export const nextjsQuestions: QuizQuestion[] = [
     prompt: "Order a typical App Router data path (first → last).",
     items: [
       { id: "browser", label: "Browser request" },
-      { id: "middleware", label: "Middleware (edge)" },
+      { id: "middleware", label: "Proxy (proxy.ts)" },
       { id: "rsc", label: "Server Component / route" },
       { id: "db", label: "Database / external API" },
     ],
     correctOrder: ["browser", "middleware", "rsc", "db"],
-    explanation: "Middleware can short-circuit; otherwise server code talks to data sources.",
+    explanation: "Proxy can short-circuit with a redirect or response; otherwise server code talks to data sources.",
     illustration: {
       kind: "svg",
       diagram: "nextjs-layers",
@@ -191,7 +191,7 @@ export const nextjsQuestions: QuizQuestion[] = [
     type: "single",
     topic: "nextjs",
     difficulty: "medium",
-    prompt: "Edge middleware is usually the best place for which kind of work?",
+    prompt: "Proxy (proxy.ts) is usually the best place for which kind of work?",
     options: [
       { id: "a", label: "Lightweight auth redirects, headers, and A/B routing" },
       { id: "b", label: "Multi-minute machine-learning training jobs" },
@@ -199,12 +199,12 @@ export const nextjsQuestions: QuizQuestion[] = [
       { id: "d", label: "Replacing your entire database with CSS" },
     ],
     correctId: "a",
-    explanation: "Keep middleware fast and simple; heavy work belongs in server routes/jobs.",
+    explanation: "Proxy runs before matched requests, so keep it fast and simple; heavy work belongs in server routes/jobs.",
     illustration: {
       kind: "svg",
       diagram: "request-path",
-      alt: "Edge hop before the application",
-      caption: "Edge work should stay light",
+      alt: "Proxy hop before the application",
+      caption: "Proxy work should stay light",
     },
   },
   {

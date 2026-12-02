@@ -1,5 +1,6 @@
 import { transform } from "sucrase";
 import type { PlaygroundLanguage, PlaygroundResult } from "./playground.ts";
+import { spawnPyodideWorker } from "./python-runner.ts";
 
 /**
  * Sync JS scratch run. Self-contained on purpose: sandboxed path ships this
@@ -131,12 +132,11 @@ export function runTypeScriptScratchSandboxed(
   return runJavaScriptScratchSandboxed(t.js, timeoutMs);
 }
 
-let playgroundWorker: Worker | null = null;
+let playgroundWorker: ReturnType<typeof spawnPyodideWorker> | null = null;
 let playgroundQueue: Promise<void> = Promise.resolve();
 
-function getPlaygroundPythonWorker(): Worker {
-  if (playgroundWorker) return playgroundWorker;
-  playgroundWorker = new Worker("/python-worker.js", { type: "module" });
+function getPlaygroundPythonWorker() {
+  playgroundWorker ??= spawnPyodideWorker();
   return playgroundWorker;
 }
 
@@ -152,10 +152,21 @@ export function runPythonScratch(
     });
   }
 
-  const run = playgroundQueue.then(
-    () =>
-      new Promise<PlaygroundResult>((resolve) => {
-        const worker = getPlaygroundPythonWorker();
+  const run = playgroundQueue.then(async () => {
+    const { worker, ready } = getPlaygroundPythonWorker();
+    try {
+      await ready;
+    } catch (error) {
+      worker.terminate();
+      playgroundWorker = null;
+      return {
+        status: "error",
+        logs: [],
+        error: error instanceof Error ? error.message : String(error),
+      } satisfies PlaygroundResult;
+    }
+    // The execution timeout starts only once Pyodide is loaded.
+    return new Promise<PlaygroundResult>((resolve) => {
         const timer = setTimeout(() => {
           worker.terminate();
           playgroundWorker = null;
@@ -167,6 +178,7 @@ export function runPythonScratch(
         }, timeoutMs);
 
         const onMessage = (e: MessageEvent) => {
+          if (e.data?.type === "ready") return;
           clearTimeout(timer);
           worker.removeEventListener("message", onMessage);
           worker.removeEventListener("error", onError);
@@ -197,8 +209,8 @@ export function runPythonScratch(
         worker.addEventListener("message", onMessage);
         worker.addEventListener("error", onError);
         worker.postMessage({ mode: "playground", code });
-      })
-  );
+    });
+  });
 
   playgroundQueue = run.then(
     () => undefined,
