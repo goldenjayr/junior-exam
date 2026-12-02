@@ -48,31 +48,99 @@ function isolationError(): Error {
   );
 }
 
-async function createPglite() {
-  // Node tests: package loader resolves wasm beside node_modules.
-  if (typeof window === "undefined") {
-    const { PGlite } = await import("@electric-sql/pglite");
-    return PGlite.create();
-  }
+type RawTest = { rows?: unknown[]; verifyRows?: unknown[]; error?: string };
+type SqlTest = Problem["tests"][number];
 
-  // Browser/production: Next/Turbopack mangles PGlite's Emscripten glue
-  // ("instantiateWasm is not a function"). Load the published ESM build
-  // from /public so import.meta.url resolves wasm/data correctly.
-  // Variable URL + webpackIgnore keeps the bundler from rewriting the import.
-  const pgliteUrl = `${window.location.origin}/pglite/index.js`;
-  const { PGlite } = await import(
-    /* webpackIgnore: true */
-    /* @vite-ignore */
-    pgliteUrl
-  );
-  return PGlite.create();
+/** Node (tests): run PGlite in-process; the package loader resolves its wasm. */
+async function execInProcess(tests: SqlTest[], code: string): Promise<RawTest[]> {
+  const { PGlite } = await import("@electric-sql/pglite");
+  const out: RawTest[] = [];
+  for (const t of tests) {
+    const db = await PGlite.create();
+    try {
+      if (t.setupSql) await db.exec(t.setupSql);
+      const rows = (await db.query(code)).rows ?? [];
+      const verifyRows = t.verifySql ? (await db.query(t.verifySql)).rows : undefined;
+      out.push({ rows, verifyRows });
+    } catch (error) {
+      out.push({ error: error instanceof Error ? error.message : String(error) });
+    } finally {
+      await db.close?.();
+    }
+  }
+  return out;
 }
 
-// ponytail: PGlite runs on the main thread with no timeout — a runaway query
-// (e.g. unbounded WITH RECURSIVE) freezes the exam tab until reload; saved
-// answers survive via localStorage. Upgrade path: run PGlite in a module
-// worker (public/sql-worker.js loading /pglite/index.js) and terminate it on
-// a timeout, like python-worker.js. Skipped: ~100 lines + wasm-in-worker risk.
+export const SQL_QUERY_TIMEOUT_MS = 8_000;
+// First run downloads PGlite's wasm (~10MB); creating each DB + setup gets its own budget.
+export const SQL_LOAD_TIMEOUT_MS = 60_000;
+export const SQL_TIMEOUT_ERROR = `Query took longer than ${SQL_QUERY_TIMEOUT_MS / 1000}s and was stopped. Check for an infinite loop (e.g. WITH RECURSIVE without a stop condition).`;
+
+/**
+ * Browser: run PGlite in public/sql-worker.js (which loads the /public ESM build —
+ * Turbopack mangles PGlite's Emscripten glue) and terminate it when a query runs
+ * past SQL_QUERY_TIMEOUT_MS, so a runaway query can't freeze the exam tab.
+ */
+function execInWorker(tests: SqlTest[], code: string): Promise<RawTest[]> {
+  return new Promise((resolve) => {
+    const out: RawTest[] = [];
+    const worker = new Worker("/sql-worker.js", { type: "module" });
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const finish = (error?: string) => {
+      clearTimeout(timer);
+      worker.terminate();
+      const first = out.length;
+      for (let i = first; i < tests.length; i++)
+        out.push({
+          error: !error ? "No result" : i === first ? error : "Not run: an earlier test was stopped.",
+        });
+      resolve(out);
+    };
+    const arm = (ms: number, error: string) => {
+      clearTimeout(timer);
+      timer = setTimeout(() => finish(error), ms);
+    };
+    const loadError = "Postgres took too long to start — check your network connection and try again.";
+    worker.onmessage = ({ data }) => {
+      if (data?.type === "query") arm(SQL_QUERY_TIMEOUT_MS, SQL_TIMEOUT_ERROR);
+      else if (data?.type === "result") {
+        out[data.index] = { rows: data.rows, verifyRows: data.verifyRows, error: data.error };
+        arm(SQL_LOAD_TIMEOUT_MS, loadError);
+      } else if (data?.type === "done") finish();
+    };
+    worker.onerror = (e) => finish(`Postgres failed to load: ${e.message || "worker error"}`);
+    arm(SQL_LOAD_TIMEOUT_MS, loadError);
+    worker.postMessage({
+      code,
+      tests: tests.map((t) => ({ setupSql: t.setupSql, verifySql: t.verifySql })),
+    });
+  });
+}
+
+function gradeTest(testCase: SqlTest, raw: RawTest): TestResult {
+  if (raw.error !== undefined || !raw.rows)
+    return { test: testCase, passed: false, error: raw.error ?? "No result" };
+  const actual = normalizeRows(raw.rows as Record<string, unknown>[]);
+  const resultPassed = deepEqual(actual, testCase.expected);
+  const verificationPassed =
+    !testCase.verifySql ||
+    deepEqual(
+      normalizeRows((raw.verifyRows ?? []) as Record<string, unknown>[]),
+      testCase.verifyExpected
+    );
+  const passed = resultPassed && verificationPassed;
+  return {
+    test: testCase,
+    passed,
+    actual,
+    error: passed
+      ? undefined
+      : resultPassed
+        ? "Verification rows did not match expected"
+        : "Result rows did not match expected",
+  };
+}
+
 export async function runSqlProblem(
   problem: Problem,
   code: string
@@ -90,49 +158,11 @@ export async function runSqlProblem(
     };
   }
 
-  const tests: TestResult[] = [];
-
-  for (const testCase of problem.tests) {
-    const db = await createPglite();
-    try {
-      if (testCase.setupSql) await db.exec(testCase.setupSql);
-      const result = await db.query(code);
-      const actual = normalizeRows(
-        (result.rows ?? []) as Record<string, unknown>[]
-      );
-      const resultPassed = deepEqual(actual, testCase.expected);
-      let verificationPassed = true;
-      if (testCase.verifySql) {
-        const verification = await db.query(testCase.verifySql);
-        const verificationActual = normalizeRows(
-          (verification.rows ?? []) as Record<string, unknown>[]
-        );
-        verificationPassed = deepEqual(
-          verificationActual,
-          testCase.verifyExpected
-        );
-      }
-      const passed = resultPassed && verificationPassed;
-      tests.push({
-        test: testCase,
-        passed,
-        actual,
-        error: passed
-          ? undefined
-          : resultPassed
-            ? "Verification rows did not match expected"
-            : "Result rows did not match expected",
-      });
-    } catch (error) {
-      tests.push({
-        test: testCase,
-        passed: false,
-        error: error instanceof Error ? error.message : String(error),
-      });
-    } finally {
-      await db.close?.();
-    }
-  }
+  const raw =
+    typeof window === "undefined"
+      ? await execInProcess(problem.tests, code)
+      : await execInWorker(problem.tests, code);
+  const tests = problem.tests.map((t, i) => gradeTest(t, raw[i] ?? { error: "No result" }));
 
   if (tests.some((t) => t.error && !t.passed && t.actual === undefined)) {
     const first = tests.find((t) => t.error);
