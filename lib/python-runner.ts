@@ -8,17 +8,60 @@ const JSON_RETURN_ERROR =
 
 let pyodidePromise: Promise<PyodideInterface> | undefined;
 let gradeQueue: Promise<void> = Promise.resolve();
-let worker: Worker | null = null;
+type PyodideWorker = { worker: Worker; ready: Promise<void> };
+
+let worker: PyodideWorker | null = null;
 let browserGradeQueue: Promise<void> = Promise.resolve();
 
-function getWorker(): Worker {
-  if (worker) return worker;
-  worker = new Worker("/python-worker.js", { type: "module" });
+// First run downloads Pyodide (~10MB) from the CDN; that gets its own, much
+// longer budget so a slow network isn't reported as an infinite loop.
+export const PYODIDE_LOAD_TIMEOUT_MS = 120_000;
+
+/** Spawns public/python-worker.js; `ready` settles on its ready/load-error message. */
+export function spawnPyodideWorker(): PyodideWorker {
+  const w = new Worker("/python-worker.js", { type: "module" });
+  const ready = new Promise<void>((resolve, reject) => {
+    const timer = setTimeout(
+      () =>
+        reject(
+          new Error(
+            "Python took too long to load — check your network connection and try again."
+          )
+        ),
+      PYODIDE_LOAD_TIMEOUT_MS
+    );
+    const cleanup = () => {
+      clearTimeout(timer);
+      w.removeEventListener("message", onMessage);
+      w.removeEventListener("error", onError);
+    };
+    const onMessage = (e: MessageEvent) => {
+      if (e.data?.type === "ready") {
+        cleanup();
+        resolve();
+      } else if (e.data?.type === "load-error") {
+        cleanup();
+        reject(new Error(`Python failed to load: ${e.data.error}`));
+      }
+    };
+    const onError = (e: ErrorEvent) => {
+      cleanup();
+      reject(new Error(e.message || "Python failed to load."));
+    };
+    w.addEventListener("message", onMessage);
+    w.addEventListener("error", onError);
+  });
+  ready.catch(() => {}); // surfaced by whoever awaits it
+  return { worker: w, ready };
+}
+
+function getWorker(): PyodideWorker {
+  worker ??= spawnPyodideWorker();
   return worker;
 }
 
 function resetWorker(): void {
-  worker?.terminate();
+  worker?.worker.terminate();
   worker = null;
 }
 
@@ -209,10 +252,21 @@ export async function runPythonProblem(
 ): Promise<RunResult> {
   if (typeof window !== "undefined") {
     const browserTimeoutMs = timeoutMs ?? 8000;
-    const run = browserGradeQueue.then(
-      () =>
-        new Promise<RunResult>((resolve) => {
-          const activeWorker = getWorker();
+    const run = browserGradeQueue.then(async () => {
+      const { worker: activeWorker, ready } = getWorker();
+      try {
+        await ready;
+      } catch (error) {
+        resetWorker();
+        return {
+          status: "error",
+          tests: [],
+          error: errorMessage(error),
+          efficiency: "na",
+        } satisfies RunResult;
+      }
+      // The execution timeout starts only once Pyodide is loaded.
+      return new Promise<RunResult>((resolve) => {
           const timeout = window.setTimeout(() => {
             resetWorker();
             resolve({
@@ -225,7 +279,8 @@ export async function runPythonProblem(
             });
           }, browserTimeoutMs);
 
-          activeWorker.onmessage = (event: MessageEvent<RunResult>) => {
+          activeWorker.onmessage = (event: MessageEvent) => {
+            if (event.data?.type === "ready") return;
             window.clearTimeout(timeout);
             resolve(event.data);
           };
@@ -240,8 +295,8 @@ export async function runPythonProblem(
             });
           };
           activeWorker.postMessage({ problem, code });
-        })
-    );
+      });
+    });
     browserGradeQueue = run.then(
       () => undefined,
       () => undefined

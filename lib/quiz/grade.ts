@@ -58,6 +58,11 @@ export function gradeAnswer(
   }
 }
 
+function labelOf(list: { id: string; label: string }[], id: string): string {
+  return list.find((x) => x.id === id)?.label ?? id;
+}
+
+/** Human-readable answer for the examiner email: labels, not option ids. */
 export function summarizeAnswer(
   q: QuizQuestion,
   answer: AnswerValue | null | undefined
@@ -65,22 +70,36 @@ export function summarizeAnswer(
   if (!answer) return "(no answer)";
   switch (answer.type) {
     case "single":
-    case "snippet":
-      return answer.id;
+      return q.type === "single" ? labelOf(q.options, answer.id) : answer.id;
+    case "snippet": {
+      if (q.type !== "snippet") return answer.id;
+      const code = q.snippets.find((s) => s.id === answer.id)?.code;
+      return code ? code.trim().replace(/\s+/g, " ").slice(0, 200) : answer.id;
+    }
     case "multi":
-      return answer.ids.join(", ");
+      return answer.ids
+        .map((id) => (q.type === "multi" ? labelOf(q.options, id) : id))
+        .join(", ");
     case "boolean":
       return answer.value ? "true" : "false";
     case "fill":
     case "output":
       return answer.text;
     case "order":
-      return answer.order.join(" → ");
+      return answer.order
+        .map((id) => (q.type === "order" ? labelOf(q.items, id) : id))
+        .join(" → ");
     case "match":
       return Object.entries(answer.pairs)
-        .map(([l, r]) => `${l}→${r}`)
+        .map(([l, r]) =>
+          q.type === "match"
+            ? `${labelOf(q.left, l)} → ${labelOf(q.right, r)}`
+            : `${l}→${r}`
+        )
         .join(", ");
     case "hotspot":
-      return answer.regionId;
+      return q.type === "hotspot"
+        ? labelOf(q.regions, answer.regionId)
+        : answer.regionId;
   }
 }

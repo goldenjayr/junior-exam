@@ -49,6 +49,20 @@ export const rateLimiterChallenge: Challenge = {
       predicate: "hasObservability",
       params: { minServices: 1 },
     },
+    {
+      id: "inline",
+      label: "Client requests pass through the limiter",
+      hint: "The limiter must sit on the request path (client → LB/gateway → limiter), not off to the side.",
+      predicate: "pathExists",
+      params: { from: "client", to: "rate-limiter" },
+    },
+    {
+      id: "counter-path",
+      label: "Limiter reads/writes counters in the cache",
+      hint: "Connect rate limiter → cache so counters are shared across instances.",
+      predicate: "pathExists",
+      params: { from: "rate-limiter", to: "cache" },
+    },
   ],
   softRubric: defaultSoftRubric([
     {

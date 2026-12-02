@@ -114,7 +114,7 @@ export const quizPresets: QuizPreset[] = [
   {
     name: "Next.js Architecture",
     description:
-      "RSC vs client, middleware, route handlers, env boundaries, and caching basics.",
+      "RSC vs client, proxy, route handlers, env boundaries, and caching basics.",
     ids: [349, 350, 351, 352, 353, 354, 356, 357, 358, 359, 360, 362],
     suggestedMinutes: 15,
   },
@@ -149,6 +149,41 @@ export const quizPresets: QuizPreset[] = [
       331, 349, 365, // platform
     ],
     suggestedMinutes: 25,
+  },
+  {
+    name: "Rendering Strategies",
+    description:
+      "SSG, SSR, ISR, CSR, streaming, Server Components, edge, and cache layers — scenario-based.",
+    ids: [381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392],
+    suggestedMinutes: 15,
+  },
+  {
+    name: "UI/UX Judgment",
+    description:
+      "Hierarchy, UI states, tokens, accessibility, motion, forms, and perceived performance.",
+    ids: [393, 394, 395, 396, 397, 398, 399, 400, 401, 402],
+    suggestedMinutes: 12,
+  },
+  {
+    name: "AI Engineering Basics",
+    description:
+      "Context windows, RAG, structured output, tool use, evals, prompt injection, and cost.",
+    ids: [403, 404, 405, 406, 407, 408, 409, 410, 411, 412],
+    suggestedMinutes: 12,
+  },
+  {
+    name: "Agentic Workflow",
+    description:
+      "Briefing agents, instruction files, small slices, definitions of done, and reviewing diffs.",
+    ids: [413, 414, 415, 416, 417, 418, 419, 420, 421, 422],
+    suggestedMinutes: 12,
+  },
+  {
+    name: "Architect Blitz",
+    description:
+      "Mixed rendering, system design, UI/UX, AI, and agentic workflow — the modern builder's screen.",
+    ids: [382, 385, 388, 392, 335, 340, 394, 398, 401, 404, 406, 408, 413, 418, 419],
+    suggestedMinutes: 20,
   },
   {
     name: "Time Attack 10",

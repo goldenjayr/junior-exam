@@ -11,7 +11,11 @@ export type QuizTopic =
   | "python"
   | "architecture"
   | "nextjs"
-  | "devops";
+  | "devops"
+  | "rendering"
+  | "uiux"
+  | "ai"
+  | "agentic";
 
 export type QuizDifficulty = "easy" | "medium" | "hard";
 

@@ -5,6 +5,17 @@ let pyodideReady = loadPyodide({
   indexURL: "https://cdn.jsdelivr.net/pyodide/v0.27.7/full/",
 });
 
+// Tell the page when the (slow, first-time) CDN download is done, so its
+// execution timeout only covers running code, not loading Pyodide.
+Promise.resolve(pyodideReady).then(
+  () => self.postMessage({ type: "ready" }),
+  (error) =>
+    self.postMessage({
+      type: "load-error",
+      error: error instanceof Error ? error.message : String(error),
+    })
+);
+
 const JSON_RETURN_ERROR =
   "Return value must be JSON-friendly (list, dict, str, int, float, bool, or None).";
 

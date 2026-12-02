@@ -40,7 +40,7 @@ export default function ArchitectureNode({
       <Handle
         type="target"
         position={Position.Left}
-        className="!h-2.5 !w-2.5 !border-border !bg-cyan-500"
+        className="!h-3.5 !w-3.5 !border-2 !border-card !bg-cyan-500"
       />
       <div className="flex items-center gap-2">
         <div
@@ -84,7 +84,7 @@ export default function ArchitectureNode({
       <Handle
         type="source"
         position={Position.Right}
-        className="!h-2.5 !w-2.5 !border-border !bg-cyan-500"
+        className="!h-3.5 !w-3.5 !border-2 !border-card !bg-cyan-500"
       />
     </div>
   );

@@ -15,7 +15,8 @@ import { parseTimeLimit } from "@/lib/time-attack";
 import TimeAttackBar from "@/components/TimeAttackBar";
 import FreezeOverlay from "@/components/FreezeOverlay";
 import ComponentPalette from "./ComponentPalette";
-import DesignCanvas from "./DesignCanvas";
+import DesignCanvas, { type CanvasAddFn } from "./DesignCanvas";
+import { aiReviewPrompt, markdownReport } from "@/lib/system-design/report";
 import ChallengeBrief from "./ChallengeBrief";
 import ValidatorPanel from "./ValidatorPanel";
 import FeedbackStrip from "./FeedbackStrip";
@@ -39,22 +40,22 @@ export default function BuilderShell({
 }) {
   const limitSeconds =
     mode === "challenge" ? parseTimeLimit(timeLimitParam) : null;
-  const sessionId = `sd:${challenge.id}:${mode}:${timeLimitParam ?? "off"}`;
+  const sessionId = `sd:${challenge.id}:${mode}`;
   const { remaining, frozen, elapsed } = useTimeAttack(limitSeconds, sessionId);
+  // Timed challenges keep a separate draft so a practice canvas (or a revealed answer)
+  // never pre-fills an assessment.
+  const draftId = mode === "challenge" ? `${challenge.id}:challenge` : challenge.id;
+  const addRef = useRef<CanvasAddFn | null>(null);
+  const [drawer, setDrawer] = useState<"palette" | "brief" | null>(null);
+  const [submitted, setSubmitted] = useState(false);
 
-  const [seed, setSeed] = useState<DesignGraph>(() => emptyGraph());
-  const [graph, setGraph] = useState<DesignGraph>(() => emptyGraph());
+  // Client-only component (the play page gates on mount and keys it by challenge+mode),
+  // so the saved draft can be read synchronously.
+  const [seed, setSeed] = useState<DesignGraph>(() => loadDraft(draftId) ?? emptyGraph());
+  const [graph, setGraph] = useState<DesignGraph>(seed);
   const [canvasKey, setCanvasKey] = useState(0);
-  const [deleteMode, setDeleteMode] = useState(false);
   const [result, setResult] = useState<ValidationResult | null>(null);
-  const hintBudget = useMemo(
-    () =>
-      Math.min(
-        3,
-        challenge.hardRequirements.filter((r) => Boolean(r.hint)).length
-      ),
-    [challenge.hardRequirements]
-  );
+  const hintBudget = Math.min(3, challenge.hardRequirements.length);
   const [hintsLeft, setHintsLeft] = useState(hintBudget);
   const [revealedHints, setRevealedHints] = useState<string[]>([]);
   const [showConstraints, setShowConstraints] = useState(false);
@@ -66,25 +67,7 @@ export default function BuilderShell({
     whyFor: (componentId: string) => string;
     levelLabel?: string;
   } | null>(null);
-  const skipInvalidateRef = useRef(false);
-
-  useEffect(() => {
-    const draft = loadDraft(challenge.id);
-    const g = draft ?? emptyGraph();
-    skipInvalidateRef.current = true;
-    setSeed(g);
-    setGraph(g);
-    setCanvasKey((k) => k + 1);
-    setResult(null);
-    setNodeAnnotate(null);
-    setRevealedHints([]);
-    setHintsLeft(
-      Math.min(
-        3,
-        challenge.hardRequirements.filter((r) => Boolean(r.hint)).length
-      )
-    );
-  }, [challenge.id, challenge.hardRequirements]);
+  const skipInvalidateRef = useRef(true);
 
   const onGraphChange = useCallback((g: DesignGraph) => {
     setGraph((prev) => {
@@ -110,10 +93,10 @@ export default function BuilderShell({
   // Autosave drafts (debounced lightly via effect)
   useEffect(() => {
     const id = window.setTimeout(() => {
-      saveDraft(challenge.id, graph);
+      saveDraft(draftId, graph);
     }, 400);
     return () => window.clearTimeout(id);
-  }, [challenge.id, graph]);
+  }, [draftId, graph]);
 
   function handleValidate() {
     const v = runValidation(graph, challenge);
@@ -127,7 +110,7 @@ export default function BuilderShell({
     setGraph(g);
     setResult(null);
     setCanvasKey((k) => k + 1);
-    clearDraft(challenge.id);
+    clearDraft(draftId);
     setNodeAnnotate(null);
   }
 
@@ -151,49 +134,29 @@ export default function BuilderShell({
       whyFor: (componentId) => whyForComponent(challenge.id, componentId),
       levelLabel: SOLUTION_LEVEL_LABELS[level],
     });
-    saveDraft(challenge.id, solution);
+    saveDraft(draftId, solution);
   }
 
   function handleSave() {
-    saveDraft(challenge.id, graph);
+    saveDraft(draftId, graph);
     setSavedFlash(true);
     window.setTimeout(() => setSavedFlash(false), 1500);
   }
 
-  function handleCopyReport() {
+  const currentResult = () => {
     const v = result ?? runValidation(graph, challenge);
     if (!result) setResult(v);
-    const lines = [
-      `# ${challenge.title}`,
-      `Hard: ${v.hardPassed}/${v.hardTotal}`,
-      `Soft score: ${v.softScore}`,
-      "",
-      "## Requirements",
-      ...v.hard.map(
-        (h) => `- [${h.passed ? "x" : " "}] ${h.label}${h.detail ? ` — ${h.detail}` : ""}`
-      ),
-      "",
-      "## Dimensions",
-      ...v.dimensions.map(
-        (d) => `- ${d.dimension}: ${Math.round(d.score * 100)}%`
-      ),
-      "",
-      "## Components",
-      [...new Set(graph.nodes.map((n) => n.componentId))].join(", ") || "(none)",
-      `Edges: ${graph.edges.length}`,
-    ];
-    if (v.bottlenecks.length) {
-      lines.push("", "## Bottlenecks", ...v.bottlenecks.map((b) => `- ${b}`));
-    }
-    void navigator.clipboard.writeText(lines.join("\n"));
-  }
+    return v;
+  };
 
+  // Hint ladder: prefer requirements the current design actually fails.
   function revealHint() {
     if (hintsLeft <= 0) return;
-    const next = challenge.hardRequirements.find(
-      (r) => r.hint && !revealedHints.includes(r.id)
-    );
-    if (!next?.hint) {
+    const v = runValidation(graph, challenge);
+    const failing = new Set(v.hard.filter((h) => !h.passed).map((h) => h.id));
+    const pool = challenge.hardRequirements.filter((r) => !revealedHints.includes(r.id));
+    const next = pool.find((r) => failing.has(r.id)) ?? pool[0];
+    if (!next) {
       setHintsLeft(0);
       return;
     }
@@ -207,6 +170,7 @@ export default function BuilderShell({
       v = runValidation(graph, challenge);
       setResult(v);
     }
+    if (submitted) return;
     const applicantName = name.trim() || "Applicant";
     setSubmitting(true);
     setSubmitMsg(null);
@@ -222,6 +186,7 @@ export default function BuilderShell({
           timeLimitSeconds: limitSeconds ?? undefined,
           timeUsedSeconds: elapsed ?? undefined,
           mode: mode === "practice" ? "practice" : "assessment",
+          cheatUsed: cheat,
           results: [
             {
               challengeId: challenge.id,
@@ -243,6 +208,8 @@ export default function BuilderShell({
                 ...new Set(graph.nodes.map((n) => n.componentId)),
               ],
               edgeCount: graph.edges.length,
+              // Full design so the examiner sees it and the server can re-score it.
+              graph,
             },
           ],
         }),
@@ -250,6 +217,7 @@ export default function BuilderShell({
       if (!res.ok) {
         setSubmitMsg("Submit failed — check email config or try again.");
       } else {
+        setSubmitted(true);
         setSubmitMsg("Design submitted to examiner.");
       }
     } catch {
@@ -302,31 +270,72 @@ export default function BuilderShell({
                 <span className="font-bold text-amber-700 dark:text-amber-300">
                   Hint:
                 </span>{" "}
-                {req?.hint}
+                {req?.hint ?? `Focus on “${req?.label}” — check which components and arrows it needs.`}
               </p>
             );
           })}
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1">
-        <ComponentPalette
-          allowedIds={challenge.allowedComponents}
-          suggestedIds={challenge.suggestedComponents}
-          disabled={frozen}
-        />
+      {/* Below lg the side panels become drawers so the canvas keeps the full width. */}
+      <div className="flex gap-2 border-b border-border bg-card px-3 py-2 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setDrawer(drawer === "palette" ? null : "palette")}
+          aria-expanded={drawer === "palette"}
+          className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover"
+        >
+          + Components
+        </button>
+        <button
+          type="button"
+          onClick={() => setDrawer(drawer === "brief" ? null : "brief")}
+          aria-expanded={drawer === "brief"}
+          className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover"
+        >
+          Brief &amp; validate
+          {result ? ` · ${result.hardPassed}/${result.hardTotal}` : ""}
+        </button>
+      </div>
+
+      <div className="relative flex min-h-0 flex-1">
+        {drawer && (
+          <button
+            type="button"
+            aria-label="Close panel"
+            onClick={() => setDrawer(null)}
+            className="absolute inset-0 z-30 bg-black/30 lg:hidden"
+          />
+        )}
+        <div
+          className={`${
+            drawer === "palette" ? "absolute inset-y-0 left-0 z-40 flex shadow-2xl" : "hidden"
+          } lg:static lg:z-auto lg:flex lg:shadow-none`}
+        >
+          <ComponentPalette
+            allowedIds={challenge.allowedComponents}
+            suggestedIds={challenge.suggestedComponents}
+            disabled={frozen}
+            onAdd={(id) => {
+              addRef.current?.(id);
+              setDrawer(null);
+            }}
+          />
+        </div>
         <DesignCanvas
           canvasKey={canvasKey}
           seed={seed}
-          graphNodeCount={graph.nodes.length}
-          deleteMode={deleteMode}
           frozen={frozen}
           onGraphChange={onGraphChange}
           onClear={handleClear}
-          onDeleteModeChange={setDeleteMode}
           nodeAnnotate={nodeAnnotate}
+          addRef={addRef}
         />
-        <aside className="flex min-h-0 w-80 shrink-0 flex-col overflow-hidden border-l border-border bg-card">
+        <aside
+          className={`${
+            drawer === "brief" ? "absolute inset-y-0 right-0 z-40 flex shadow-2xl" : "hidden"
+          } min-h-0 w-80 max-w-[90vw] shrink-0 flex-col overflow-hidden border-l border-border bg-card lg:static lg:z-auto lg:flex lg:shadow-none`}
+        >
           <div className="min-h-0 flex-1 overflow-y-auto">
             <ChallengeBrief
               challenge={challenge}
@@ -345,10 +354,17 @@ export default function BuilderShell({
             canSubmit={canSubmit}
             onSubmit={handleSubmit}
             submitting={submitting}
+            submitted={submitted}
             applicantName={name}
             onApplicantNameChange={setName}
-            showCopyReport={mode === "practice"}
-            onCopyReport={handleCopyReport}
+            copyActions={
+              mode === "practice"
+                ? [
+                    { label: "Copy report", text: () => markdownReport(challenge, graph, currentResult()) },
+                    { label: "Copy AI review prompt", text: () => aiReviewPrompt(challenge, graph, currentResult()) },
+                  ]
+                : []
+            }
           />
         </aside>
       </div>
@@ -359,6 +375,7 @@ export default function BuilderShell({
         result={result}
         onReset={handleClear}
         onSave={handleSave}
+        disabled={frozen}
       />
       {savedFlash && (
         <p className="pointer-events-none fixed bottom-20 right-6 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background">
@@ -382,11 +399,16 @@ export default function BuilderShell({
           <button
             type="button"
             onClick={handleSubmit}
-            disabled={submitting}
-            className="mt-3 w-full rounded-xl bg-cyan-600 px-3 py-2.5 text-sm font-semibold text-white"
+            disabled={submitting || submitted}
+            className="mt-3 w-full rounded-xl bg-cyan-600 px-3 py-2.5 text-sm font-semibold text-white disabled:opacity-60"
           >
-            Submit Design
+            {submitted ? "✓ Submitted" : submitting ? "Submitting…" : "Submit Design"}
           </button>
+          {submitMsg && (
+            <p role="status" className="mt-2 text-center text-xs text-muted">
+              {submitMsg}
+            </p>
+          )}
         </FreezeOverlay>
       )}
       </div>

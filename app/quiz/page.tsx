@@ -1,5 +1,5 @@
 "use client";
-import { Suspense, useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import {
   quizQuestions,
@@ -12,7 +12,7 @@ import QuizProgress from "@/components/quiz/QuizProgress";
 import FeedbackBurst from "@/components/quiz/FeedbackBurst";
 import TimeAttackBar from "@/components/TimeAttackBar";
 import FreezeOverlay from "@/components/FreezeOverlay";
-import { parseTimeLimit, timeAttackStorageKey } from "@/lib/time-attack";
+import { parseTimeLimit } from "@/lib/time-attack";
 import { useTimeAttack } from "@/lib/use-time-attack";
 import { parseShuffle, sessionItemOrder } from "@/lib/shuffle";
 import { parseCheat } from "@/lib/cheat";
@@ -52,7 +52,8 @@ function QuizPlayer() {
   const mode = parseMode(searchParams.get("mode"));
   const limitSeconds = parseTimeLimit(searchParams.get("t"));
   const shuffle = parseShuffle(searchParams.get("s"));
-  const cheat = parseCheat(searchParams.get("cheat"));
+  // Answer reveal is a practice aid; an assessment link ignores `?cheat=1`.
+  const cheat = mode === "practice" && parseCheat(searchParams.get("cheat"));
   const qParam = searchParams.get("q") ?? "";
   const [attempt, setAttempt] = useState(0);
   const orderSessionKey = `quiz:${qParam}:s=${shuffle ? 1 : 0}:a${attempt}`;
@@ -76,7 +77,7 @@ function QuizPlayer() {
   }, [searchParams, shuffle, orderSessionKey]);
 
   const storageKey = `quiz-answers:${qParam}:${mode}`;
-  const timerSessionId = `quiz:${qParam}:${searchParams.get("t") ?? ""}:a${attempt}`;
+  const timerSessionId = `quiz:${qParam}`;
 
   const [index, setIndex] = useState(0);
   const [showAnswer, setShowAnswer] = useState(false);
@@ -91,7 +92,7 @@ function QuizPlayer() {
   const [submitState, setSubmitState] = useState<
     "idle" | "sending" | "sent" | "error"
   >("idle");
-  const { remaining, frozen, elapsed } = useTimeAttack(
+  const { remaining, frozen, elapsed, resetTimer } = useTimeAttack(
     limitSeconds,
     timerSessionId
   );
@@ -142,6 +143,8 @@ function QuizPlayer() {
   }
 
   async function submitResults() {
+    if (submitState === "sending" || submitState === "sent") return;
+    setSubmitState("sending");
     // Snapshot + lock current answer synchronously for grading
     const snapshot: Record<number, AnswerEntry> = { ...answers };
     const current = sessionQuestions[index];
@@ -187,7 +190,6 @@ function QuizPlayer() {
       return next;
     });
 
-    setSubmitState("sending");
     const timeUsed = elapsed ?? undefined;
     try {
       const res = await fetch("/api/submit", {
@@ -201,6 +203,7 @@ function QuizPlayer() {
           timedOut: frozen,
           timeLimitSeconds: limitSeconds ?? undefined,
           timeUsedSeconds: timeUsed,
+          cheatUsed: cheat,
           results: graded,
         }),
       });
@@ -217,11 +220,11 @@ function QuizPlayer() {
       /* ignore */
     }
     try {
-      sessionStorage.removeItem(timeAttackStorageKey(timerSessionId));
       sessionStorage.removeItem(`item-order:${orderSessionKey}`);
     } catch {
       /* ignore */
     }
+    resetTimer();
     setAnswers({});
     setIndex(0);
     setShowAnswer(false);
@@ -283,7 +286,7 @@ function QuizPlayer() {
       <button
         type="button"
         onClick={submitResults}
-        disabled={submitState === "sending"}
+        disabled={submitState === "sending" || submitState === "sent"}
         className={`rounded-lg px-4 py-2 text-sm font-bold text-white transition-transform active:scale-95 disabled:cursor-not-allowed ${
           submitState === "sent"
             ? "bg-green-700"
@@ -449,16 +452,17 @@ function QuizPlayer() {
   );
 }
 
+const noop = () => () => {};
+
 export default function QuizPage() {
-  return (
-    <Suspense
-      fallback={
-        <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-fg">
-          Loading quiz…
-        </main>
-      }
-    >
-      <QuizPlayer />
-    </Suspense>
+  // ponytail: the player reads session/localStorage while rendering (shuffle, saved answers),
+  // so it renders only in the browser. Prod already prerenders just the fallback; this makes
+  // `next dev` match instead of throwing a hydration mismatch.
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  const fallback = (
+    <main className="grid min-h-screen place-items-center bg-background text-sm text-muted-fg">
+      Loading quiz…
+    </main>
   );
+  return mounted ? <Suspense fallback={fallback}><QuizPlayer /></Suspense> : fallback;
 }

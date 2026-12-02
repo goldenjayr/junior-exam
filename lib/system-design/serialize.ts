@@ -88,14 +88,54 @@ export function draftKey(challengeId: string): string {
   return `${DRAFT_PREFIX}${challengeId}`;
 }
 
+const EDGE_KINDS: readonly EdgeKind[] = ["request", "async", "data", "observe"];
+
+/** Drop anything malformed so a corrupted or hand-edited draft can't crash the canvas. */
+export function sanitizeGraph(raw: unknown): DesignGraph | null {
+  if (!raw || typeof raw !== "object") return null;
+  const { nodes, edges } = raw as { nodes?: unknown; edges?: unknown };
+  if (!Array.isArray(nodes) || !Array.isArray(edges)) return null;
+  const isNum = (v: unknown) => typeof v === "number" && Number.isFinite(v);
+  const cleanNodes: DesignNode[] = nodes
+    .filter(
+      (n): n is DesignNode =>
+        !!n &&
+        typeof n.id === "string" &&
+        typeof n.componentId === "string" &&
+        !!n.position &&
+        isNum(n.position.x) &&
+        isNum(n.position.y)
+    )
+    .map((n) => ({
+      id: n.id,
+      componentId: n.componentId,
+      position: { x: n.position.x, y: n.position.y },
+      ...(typeof n.label === "string" ? { label: n.label } : {}),
+    }));
+  const ids = new Set(cleanNodes.map((n) => n.id));
+  const cleanEdges: DesignEdge[] = edges
+    .filter(
+      (e): e is DesignEdge =>
+        !!e &&
+        typeof e.id === "string" &&
+        ids.has(e.source) &&
+        ids.has(e.target) &&
+        e.source !== e.target
+    )
+    .map((e) => ({
+      id: e.id,
+      source: e.source,
+      target: e.target,
+      kind: EDGE_KINDS.includes(e.kind) ? e.kind : "request",
+    }));
+  return { nodes: cleanNodes, edges: cleanEdges };
+}
+
 export function loadDraft(challengeId: string): DesignGraph | null {
   if (typeof window === "undefined") return null;
   try {
     const raw = localStorage.getItem(draftKey(challengeId));
-    if (!raw) return null;
-    const parsed = JSON.parse(raw) as DesignGraph;
-    if (!parsed?.nodes || !parsed?.edges) return null;
-    return parsed;
+    return raw ? sanitizeGraph(JSON.parse(raw)) : null;
   } catch {
     return null;
   }
@@ -103,10 +143,14 @@ export function loadDraft(challengeId: string): DesignGraph | null {
 
 export function saveDraft(challengeId: string, graph: DesignGraph): void {
   if (typeof window === "undefined") return;
-  localStorage.setItem(draftKey(challengeId), JSON.stringify(graph));
+  try {
+    localStorage.setItem(draftKey(challengeId), JSON.stringify(graph));
+  } catch {}
 }
 
 export function clearDraft(challengeId: string): void {
   if (typeof window === "undefined") return;
-  localStorage.removeItem(draftKey(challengeId));
+  try {
+    localStorage.removeItem(draftKey(challengeId));
+  } catch {}
 }

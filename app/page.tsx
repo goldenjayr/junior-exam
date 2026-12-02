@@ -2,6 +2,7 @@ import Link from "next/link";
 import { problems, categories } from "@/lib/problems";
 import { quizQuestions, quizTopics } from "@/lib/quiz/index";
 import { challenges } from "@/lib/system-design/challenges";
+import { tracks, lessonCount } from "@/lib/learn";
 
 export default function Home() {
   const testCount = problems.reduce((sum, p) => sum + p.tests.length, 0);
@@ -32,6 +33,20 @@ export default function Home() {
           style={{ animationDelay: "240ms" }}
           className="mt-10 grid gap-4 sm:grid-cols-2"
         >
+          <Link
+            href="/learn"
+            className="group rounded-2xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-emerald-400 hover:shadow-lg hover:shadow-emerald-500/15 sm:col-span-2"
+          >
+            <span className="text-2xl">🧭</span>
+            <h2 className="mt-3 text-lg font-bold group-hover:text-emerald-600 dark:group-hover:text-emerald-400">
+              Learn: Think Like the Architect →
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Rendering (SSG, ISR, streaming), system design, UI/UX craft, AI engineering, and
+              agentic workflow — each concept with a copyable agent brief, review checklist, and
+              practice quiz.
+            </p>
+          </Link>
           <Link
             href="/exam"
             className="group rounded-2xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-blue-400 hover:shadow-lg hover:shadow-[var(--accent-glow)]"
@@ -149,6 +164,7 @@ export default function Home() {
             [quizQuestions.length, "quiz items"],
             [quizTopics.length, "quiz topics"],
             [challenges.length, "design challenges"],
+            [lessonCount, `concepts in ${tracks.length} learn tracks`],
           ].map(([value, label]) => (
             <div key={label}>
               <dt className="text-2xl font-bold">{value}</dt>

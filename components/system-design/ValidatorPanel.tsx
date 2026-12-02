@@ -21,8 +21,8 @@ export default function ValidatorPanel({
   submitting,
   applicantName,
   onApplicantNameChange,
-  onCopyReport,
-  showCopyReport,
+  copyActions = [],
+  submitted,
 }: {
   result: ValidationResult | null;
   validating: boolean;
@@ -32,16 +32,20 @@ export default function ValidatorPanel({
   submitting?: boolean;
   applicantName?: string;
   onApplicantNameChange?: (name: string) => void;
-  onCopyReport?: () => void;
-  showCopyReport?: boolean;
+  /** Clipboard actions, e.g. markdown report or an AI review prompt. */
+  copyActions?: { label: string; text: () => string }[];
+  submitted?: boolean;
 }) {
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<string | null>(null);
 
-  async function handleCopy() {
-    if (!onCopyReport) return;
-    onCopyReport();
-    setCopied(true);
-    window.setTimeout(() => setCopied(false), 1500);
+  async function handleCopy(label: string, text: () => string) {
+    try {
+      await navigator.clipboard.writeText(text());
+      setCopied(label);
+    } catch {
+      setCopied(`${label}:failed`);
+    }
+    window.setTimeout(() => setCopied(null), 1800);
   }
 
   return (
@@ -53,16 +57,15 @@ export default function ValidatorPanel({
         Hard requirements must pass. Soft score reflects architecture quality.
       </p>
 
-      <ul className="mt-3 space-y-2">
+      <ul className="mt-3 max-h-56 space-y-2 overflow-y-auto">
         {(Object.keys(labels) as SoftDimension[]).map((dim) => {
           const score =
             result?.dimensions.find((d) => d.dimension === dim)?.score ?? null;
           const filled = score == null ? 0 : Math.round(score * 4);
+          const tip = result?.dimensions.find((d) => d.dimension === dim)?.tip;
           return (
-            <li
-              key={dim}
-              className="flex items-center justify-between gap-2 text-xs"
-            >
+            <li key={dim} className="text-xs">
+             <div className="flex items-center justify-between gap-2">
               <span>{labels[dim]}</span>
               <span
                 className="flex gap-0.5"
@@ -81,6 +84,8 @@ export default function ValidatorPanel({
                   />
                 ))}
               </span>
+             </div>
+             {tip && <p className="mt-0.5 text-[11px] leading-snug text-muted">↳ {tip}</p>}
             </li>
           );
         })}
@@ -120,24 +125,28 @@ export default function ValidatorPanel({
         >
           ▶ Run Validation
         </button>
-        {showCopyReport && (
-          <button
-            type="button"
-            onClick={handleCopy}
-            disabled={!result}
-            className="flex w-full items-center justify-center gap-2 rounded-xl border border-border px-3 py-2.5 text-sm font-semibold hover:bg-hover disabled:opacity-40"
-          >
-            {copied ? "Copied!" : "Copy report"}
-          </button>
+        {copyActions.length > 0 && (
+          <div className="grid grid-cols-2 gap-2">
+            {copyActions.map((a) => (
+              <button
+                key={a.label}
+                type="button"
+                onClick={() => handleCopy(a.label, a.text)}
+                className="rounded-xl border border-border px-2 py-2 text-xs font-semibold hover:bg-hover"
+              >
+                {copied === a.label ? "Copied ✓" : copied === `${a.label}:failed` ? "Copy failed" : a.label}
+              </button>
+            ))}
+          </div>
         )}
         {canSubmit && onSubmit && (
           <button
             type="button"
             onClick={onSubmit}
-            disabled={submitting}
+            disabled={submitting || submitted}
             className="flex w-full items-center justify-center gap-2 rounded-xl bg-cyan-600 px-3 py-2.5 text-sm font-semibold text-white hover:bg-cyan-500 disabled:opacity-60"
           >
-            ✈ Submit Design
+            {submitted ? "✓ Submitted" : submitting ? "Submitting…" : "✈ Submit Design"}
           </button>
         )}
       </div>

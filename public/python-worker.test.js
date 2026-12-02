@@ -161,3 +161,12 @@ test("worker destroys definition, function, argument, and result proxies", async
     globals: 1,
   });
 });
+
+test("worker announces readiness once Pyodide has loaded", async () => {
+  const worker = await createWorker(createPyodide(() => {}));
+  await new Promise((r) => setTimeout(r, 0));
+  assert.deepStrictEqual(
+    JSON.parse(JSON.stringify(worker.messages[0])),
+    { type: "ready" }
+  );
+});

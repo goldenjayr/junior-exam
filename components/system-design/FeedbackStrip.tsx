@@ -9,12 +9,14 @@ export default function FeedbackStrip({
   result,
   onReset,
   onSave,
+  disabled,
 }: {
   graph: DesignGraph;
   challenge: Challenge;
   result: ValidationResult | null;
   onReset: () => void;
   onSave: () => void;
+  disabled?: boolean;
 }) {
   const live = getLiveTips(graph, challenge);
   const tips = result?.tips?.length ? result.tips : live.tips;
@@ -26,7 +28,7 @@ export default function FeedbackStrip({
     : live.bottlenecks;
 
   return (
-    <footer className="relative z-10 flex shrink-0 flex-wrap items-start gap-3 border-t border-border bg-card px-4 py-3">
+    <footer className="relative z-10 hidden sm:flex shrink-0 flex-wrap items-start gap-3 border-t border-border bg-card px-4 py-3">
       <div className="min-w-0 flex-1 space-y-1 text-xs">
         {tips.slice(0, 2).map((t) => (
           <p key={t}>
@@ -54,14 +56,16 @@ export default function FeedbackStrip({
         <button
           type="button"
           onClick={onReset}
-          className="rounded-lg border border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover"
+          disabled={disabled}
+          className="rounded-lg border disabled:opacity-40 border-border px-3 py-1.5 text-xs font-semibold hover:bg-hover"
         >
           Reset canvas
         </button>
         <button
           type="button"
           onClick={onSave}
-          className="rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background"
+          disabled={disabled}
+          className="disabled:opacity-40 rounded-lg bg-foreground px-3 py-1.5 text-xs font-semibold text-background"
         >
           Save design
         </button>

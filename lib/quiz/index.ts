@@ -11,6 +11,10 @@ import { pythonQuestions } from "./bank/python.ts";
 import { reactQuestions } from "./bank/react.ts";
 import { tailwindQuestions } from "./bank/tailwind.ts";
 import { typescriptQuestions } from "./bank/typescript.ts";
+import { renderingQuestions } from "./bank/rendering.ts";
+import { uiuxQuestions } from "./bank/uiux.ts";
+import { aiQuestions } from "./bank/ai.ts";
+import { agenticQuestions } from "./bank/agentic.ts";
 import type { QuizQuestion, QuizTopic } from "./types.ts";
 
 export const quizTopics = [
@@ -27,6 +31,10 @@ export const quizTopics = [
   "architecture",
   "nextjs",
   "devops",
+  "rendering",
+  "uiux",
+  "ai",
+  "agentic",
 ] as const satisfies readonly QuizTopic[];
 
 export const quizQuestions: QuizQuestion[] = [
@@ -43,6 +51,10 @@ export const quizQuestions: QuizQuestion[] = [
   ...architectureQuestions,
   ...nextjsQuestions,
   ...devopsQuestions,
+  ...renderingQuestions,
+  ...uiuxQuestions,
+  ...aiQuestions,
+  ...agenticQuestions,
 ];
 
 const byId = new Map(quizQuestions.map((q) => [q.id, q]));

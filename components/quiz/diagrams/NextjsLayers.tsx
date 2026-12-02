@@ -43,10 +43,10 @@ export default function NextjsLayers({
       ) : (
         <>
           <text x="178" y="95" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-            Edge
+            Proxy
           </text>
           <text x="178" y="114" textAnchor="middle" className="fill-subtle" style={{ fontSize: 10, fontWeight: 600 }}>
-            middleware
+            proxy.ts
           </text>
         </>
       )}

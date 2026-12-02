@@ -8,8 +8,13 @@ import {
 } from "@/lib/time-attack";
 
 /**
- * Session countdown that survives refresh via sessionStorage.
+ * Countdown whose start time lives in localStorage, so a refresh or a new tab
+ * resumes it. `sessionId` must not include the time limit (see readStoredClock).
  * When limitSeconds is null, timer is disabled.
+ *
+ * ponytail: a clock left in localStorage by an earlier candidate on a shared
+ * machine is resumed (often already expired); "Reset all"/"Retake" clear it.
+ * A server-issued start time is the upgrade path if that matters.
  */
 export function useTimeAttack(
   limitSeconds: number | null,
@@ -29,7 +34,7 @@ export function useTimeAttack(
       clockRef.current = null;
       return;
     }
-    const clock = readStoredClock(sessionStorage, sessionId, limitSeconds);
+    const clock = readStoredClock(localStorage, sessionId);
     clockRef.current = clock;
 
     const tick = () => {
@@ -46,7 +51,7 @@ export function useTimeAttack(
 
   function resetTimer() {
     if (limitSeconds == null) return;
-    sessionStorage.removeItem(timeAttackStorageKey(sessionId));
+    localStorage.removeItem(timeAttackStorageKey(sessionId));
     setRemaining(limitSeconds);
     setEpoch((n) => n + 1);
   }

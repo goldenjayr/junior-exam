@@ -24,6 +24,17 @@ export default function TimeAttackBar({
   const r = 15;
   const c = 2 * Math.PI * r;
   const offset = c * (1 - pct);
+  // Announce only when crossing a threshold, not every tick.
+  const announcement =
+    remaining === 0
+      ? "Time's up"
+      : remaining <= 30
+        ? "30 seconds remaining"
+        : remaining <= 60
+          ? "1 minute remaining"
+          : remaining <= 300
+            ? "5 minutes remaining"
+            : "";
 
   return (
     <div
@@ -31,9 +42,11 @@ export default function TimeAttackBar({
         critical ? "animate-pulse" : ""
       }`}
       role="timer"
-      aria-live="polite"
       aria-label={`${formatClock(remaining)} remaining`}
     >
+      <span className="sr-only" aria-live="polite">
+        {announcement}
+      </span>
       <div className="flex items-center gap-2">
         <svg width="40" height="40" viewBox="0 0 36 36" className={color}>
           <circle

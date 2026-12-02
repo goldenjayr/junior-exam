@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, useState } from "react";
+import { useId, useRef, useSyncExternalStore } from "react";
 import { useTheme } from "next-themes";
 
 /** Geist order: system → light → dark */
@@ -12,6 +12,8 @@ const OPTIONS = [
 
 type ThemeValue = (typeof OPTIONS)[number]["value"];
 
+const noop = () => () => {};
+
 export function ThemeSwitcher({
   small = false,
   disabled = false,
@@ -20,13 +22,9 @@ export function ThemeSwitcher({
   disabled?: boolean;
 }) {
   const { theme, setTheme, forcedTheme } = useTheme();
-  const [mounted, setMounted] = useState(false);
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
   const groupId = useId();
   const groupRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
 
   const locked = disabled || Boolean(forcedTheme);
   const shell = small ? "h-6 gap-0.5 p-0.5" : "h-10 gap-1 p-1";

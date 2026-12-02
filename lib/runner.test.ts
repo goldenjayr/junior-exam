@@ -219,3 +219,45 @@ test("wrong answer fails even with maxMs cases", () => {
   assert.strictEqual(r.status, "failed");
   assert.strictEqual(r.efficiency, "slow");
 });
+
+test("candidate code can't fake timings by patching performance.now", () => {
+  const fixture = {
+    id: 9003,
+    title: "Perf Fixture Cheat",
+    category: "logic" as const,
+    difficulty: "easy" as const,
+    instructions: "sum numbers",
+    fnName: "sumNums",
+    starterCode: "function sumNums(ns) {}",
+    tests: [{ args: [[1, 2, 3]], expected: 6, maxMs: 5 }],
+  };
+  const cheat = `globalThis.performance.now = () => 0;
+function sumNums(ns) {
+  const end = Date.now() + 20;
+  while (Date.now() < end) {}
+  return ns.reduce((a, b) => a + b, 0);
+}`;
+  const original = performance.now;
+  try {
+    const r = runProblem(fixture, cheat);
+    assert.strictEqual(r.tests[0].performanceFailed, true);
+    assert.strictEqual(r.efficiency, "slow");
+  } finally {
+    performance.now = original;
+  }
+});
+
+test("candidate code sees no postMessage binding", () => {
+  const fixture = {
+    id: 9004,
+    title: "postMessage probe",
+    category: "logic" as const,
+    difficulty: "easy" as const,
+    instructions: "",
+    fnName: "probe",
+    starterCode: "",
+    tests: [{ args: [], expected: "undefined" }],
+  };
+  const r = runProblem(fixture, `function probe() { return typeof postMessage; }`);
+  assert.strictEqual(r.status, "passed");
+});

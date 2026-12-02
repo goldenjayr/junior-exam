@@ -58,6 +58,20 @@ export const fileStorage: Challenge = {
       params: { from: "cdn", to: "object-storage" },
     },
     {
+      id: "auth-path",
+      label: "Client requests are checked by auth",
+      hint: "Route client → (LB) → API gateway → auth service before granting file access.",
+      predicate: "pathExists",
+      params: { from: "client", to: "auth-service" },
+    },
+    {
+      id: "meta-path",
+      label: "API stores file metadata in the database",
+      hint: "Something on the request path must write metadata (owner, name, size) to the database.",
+      predicate: "pathExists",
+      params: { from: "client", to: "database" },
+    },
+    {
       id: "no-direct",
       label: "No direct client→DB",
       predicate: "noDirectClientToDb",

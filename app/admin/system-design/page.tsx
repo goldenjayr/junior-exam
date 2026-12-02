@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import { challenges } from "@/lib/system-design/challenges";
 import { clampMinutes, minutesToSeconds } from "@/lib/time-attack";
@@ -14,7 +14,16 @@ const difficultyBadge: Record<string, string> = {
   hard: "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-300",
 };
 
+const noop = () => () => {};
+
+// ponytail: saved links + share URLs come from localStorage/window, so render client-only
+// (same gate as /quiz and /exam) instead of mismatching the server HTML.
 export default function SystemDesignAdminPage() {
+  const mounted = useSyncExternalStore(noop, () => true, () => false);
+  return mounted ? <SystemDesignAdmin /> : <main className="min-h-screen bg-background" />;
+}
+
+function SystemDesignAdmin() {
   const [selected, setSelected] = useState(challenges[0]?.id ?? "");
   const [examiner, setExaminer] = useState(examinerIds[0]);
   const [mode, setMode] = useState<"practice" | "challenge">("challenge");
@@ -27,9 +36,9 @@ export default function SystemDesignAdminPage() {
   const [savedLinks, setSavedLinks] = useState<
     { name: string; path: string }[]
   >(() => {
-    if (typeof window === "undefined") return [];
     try {
-      return JSON.parse(localStorage.getItem("saved-sd-links") ?? "[]");
+      const parsed = JSON.parse(localStorage.getItem("saved-sd-links") ?? "[]");
+      return Array.isArray(parsed) ? parsed : [];
     } catch {
       return [];
     }

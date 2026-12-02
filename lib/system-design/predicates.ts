@@ -152,13 +152,16 @@ const noDirectClientToDb: PredicateFn = (ctx) => {
     return { passed: false, detail: "Empty design" };
   }
   const clients = new Set(nodesOfType(ctx, "client"));
-  const dbs = new Set(nodesOfType(ctx, "database"));
+  // Clients must go through a service: no direct edge into a database or cache.
+  const stores = new Set([...nodesOfType(ctx, "database"), ...nodesOfType(ctx, "cache")]);
   const bad = ctx.graph.edges.some(
-    (e) => clients.has(e.source) && dbs.has(e.target)
+    (e) => clients.has(e.source) && stores.has(e.target)
   );
   return {
     passed: !bad,
-    detail: bad ? "Client must not talk directly to the database" : undefined,
+    detail: bad
+      ? "Client must not talk directly to the database or cache — go through a service"
+      : undefined,
   };
 };
 
@@ -173,13 +176,25 @@ const hasCacheBeforeDb: PredicateFn = (ctx) => {
   }
   const cacheIds = new Set(caches);
   const dbIds = new Set(dbs);
-  // Require at least one cache → database edge (cache sits in front of DB)
-  const viaCache = ctx.graph.edges.some(
+  const clients = new Set(nodesOfType(ctx, "client"));
+  // Read-through: cache → database.
+  const readThrough = ctx.graph.edges.some(
     (e) => cacheIds.has(e.source) && dbIds.has(e.target)
   );
+  // Cache-aside: a service talks to the cache and can reach the database.
+  const cacheAside = ctx.graph.edges.some(
+    (e) =>
+      cacheIds.has(e.target) &&
+      !clients.has(e.source) &&
+      !cacheIds.has(e.source) &&
+      hasPath(ctx, [e.source], dbIds)
+  );
+  const ok = readThrough || cacheAside;
   return {
-    passed: viaCache,
-    detail: viaCache ? undefined : "Wire cache → database on the read path",
+    passed: ok,
+    detail: ok
+      ? undefined
+      : "Put the cache on the read path: service → cache (cache-aside) or cache → database",
   };
 };
 
@@ -206,17 +221,26 @@ const hasQueueForWritePath: PredicateFn = (ctx) => {
     };
   }
   const queueSet = new Set(queues);
+  const clients = nodesOfType(ctx, "client");
+  // The producer must be on the request path (reachable from a client), and not
+  // just a worker feeding its own queue.
   const ok = ctx.graph.edges.some((e) => {
     const srcType = ctx.componentIds.get(e.source);
     return (
       srcType != null &&
       producers.includes(srcType) &&
-      queueSet.has(e.target)
+      queueSet.has(e.target) &&
+      clients.length > 0 &&
+      hasPath(ctx, clients, new Set([e.source]))
     );
   });
   return {
     passed: ok,
-    detail: ok ? undefined : "Connect a service into the message queue",
+    detail: ok
+      ? undefined
+      : clients.length === 0
+        ? "Add a client whose requests reach the service that publishes to the queue"
+        : "Connect a client-facing service into the message queue",
   };
 };
 
@@ -256,7 +280,10 @@ const hasObservability: PredicateFn = (ctx, params) => {
 };
 
 const hasRedundancySignal: PredicateFn = (ctx) => {
-  const hasLb = nodesOfType(ctx, "load-balancer").length > 0;
+  // A load balancer only counts if it actually forwards traffic somewhere.
+  const hasLb = nodesOfType(ctx, "load-balancer").some(
+    (id) => (ctx.adjacency.get(id) ?? []).length > 0
+  );
   const computeTypes = [
     "chat-service",
     "feed-service",

@@ -29,6 +29,7 @@ export default function MultiChoice({
             key={o.id}
             type="button"
             disabled={disabled}
+            aria-pressed={on}
             onClick={() => toggle(o.id)}
             className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-left text-sm font-semibold transition-all disabled:cursor-not-allowed ${
               on
@@ -37,6 +38,7 @@ export default function MultiChoice({
             }`}
           >
             <span
+              aria-hidden
               className={`grid h-5 w-5 shrink-0 place-items-center rounded border text-[11px] ${
                 on
                   ? "border-blue-600 bg-blue-600 text-white"

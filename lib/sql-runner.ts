@@ -68,6 +68,11 @@ async function createPglite() {
   return PGlite.create();
 }
 
+// ponytail: PGlite runs on the main thread with no timeout — a runaway query
+// (e.g. unbounded WITH RECURSIVE) freezes the exam tab until reload; saved
+// answers survive via localStorage. Upgrade path: run PGlite in a module
+// worker (public/sql-worker.js loading /pglite/index.js) and terminate it on
+// a timeout, like python-worker.js. Skipped: ~100 lines + wasm-in-worker risk.
 export async function runSqlProblem(
   problem: Problem,
   code: string

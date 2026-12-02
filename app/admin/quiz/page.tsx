@@ -44,8 +44,6 @@ function filterPillClass(active: boolean) {
   }`;
 }
 
-type SavedQuiz = { name: string; ids: number[] };
-
 const examinerIds = ["jayr", "jack", "iven", "andrei", "neil", "pragya"];
 const presetMinutes = [5, 10, 15, 30, 45, 60] as const;
 
@@ -65,27 +63,9 @@ export default function QuizAdminPage() {
   const [presetMin, setPresetMin] = useState<(typeof presetMinutes)[number]>(15);
   const [customMin, setCustomMin] = useState(20);
   const [shuffle, setShuffle] = useState(false);
-  const [savedQuizzes, setSavedQuizzes] = useState<SavedQuiz[]>(() => {
-    if (typeof window === "undefined") return [];
-    try {
-      const stored = JSON.parse(localStorage.getItem("saved-quizzes") ?? "[]");
-      const valid = new Set(quizQuestions.map((q) => q.id));
-      return stored.map((s: SavedQuiz) => ({
-        ...s,
-        ids: s.ids.filter((id: number) => valid.has(id)),
-      }));
-    } catch {
-      return [];
-    }
-  });
   const presetDialog = useRef<HTMLDialogElement>(null);
   const previewDialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<QuizQuestion | null>(null);
-
-  function persistQuizzes(next: SavedQuiz[]) {
-    setSavedQuizzes(next);
-    localStorage.setItem("saved-quizzes", JSON.stringify(next));
-  }
 
   const visible = quizQuestions.filter(
     (q) =>
@@ -627,21 +607,6 @@ export default function QuizAdminPage() {
                 >
                   Preview
                 </a>
-                <button
-                  type="button"
-                  disabled={!selected.size}
-                  onClick={() => {
-                    const name = window.prompt("Name this quiz:")?.trim();
-                    if (!name) return;
-                    persistQuizzes([
-                      ...savedQuizzes.filter((e) => e.name !== name),
-                      { name, ids },
-                    ]);
-                  }}
-                  className="flex-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-bold disabled:text-muted-fg"
-                >
-                  Save
-                </button>
                 <button
                   type="button"
                   disabled={!selected.size}
