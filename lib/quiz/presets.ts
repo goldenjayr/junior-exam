@@ -135,7 +135,7 @@ export const quizPresets: QuizPreset[] = [
   {
     name: "Back-of-envelope Estimates",
     description:
-      "Peak traffic, storage and which component saturates first. Answers within a tolerance count.",
+      "System design sizing: peak traffic, storage and which component saturates first. Answers within a tolerance count.",
     ids: [438, 439, 440, 443, 460],
     suggestedMinutes: 10,
   },
