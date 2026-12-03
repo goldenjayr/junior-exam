@@ -4,7 +4,7 @@ import { Arrow, Box, Diagram, Text } from "./kit";
 const phases = [
   ["Timers", "setTimeout"],
   ["Pending", "deferred I/O"],
-  ["Poll", "I/O callbacks"],
+  ["Poll", "I/O events"],
   ["Check", "immediates"],
   ["Close", "on close"],
 ] as const;
@@ -15,7 +15,7 @@ export default function NodeEventLoop({ className }: QuizDiagramProps) {
     <Diagram height={226} className={className}>
       <Box x={10} y={12} w={380} h={36} tone="focus" label="after each callback: nextTick queue, then microtasks" size={12} />
       {phases.map(([label, sub], i) => (
-        <Box key={label} x={10 + i * 78} y={70} w={68} h={56} label={label} sub={sub} size={13} subSize={10} />
+        <Box key={label} x={10 + i * 78} y={70} w={68} h={56} label={label} sub={sub} size={13} subSize={11} />
       ))}
       {[0, 1, 2, 3].map((i) => (
         <Arrow key={i} from={[78 + i * 78, 98]} to={[88 + i * 78, 98]} />

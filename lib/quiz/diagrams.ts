@@ -25,6 +25,60 @@ import QueueRetry from "@/components/quiz/diagrams/QueueRetry";
 import WaterfallParallel from "@/components/quiz/diagrams/WaterfallParallel";
 import ExpandContract from "@/components/quiz/diagrams/ExpandContract";
 import IndexVsSeqScan from "@/components/quiz/diagrams/IndexVsSeqScan";
+import ButtonHierarchy from "@/components/quiz/diagrams/ButtonHierarchy";
+import UiStates from "@/components/quiz/diagrams/UiStates";
+import SpacingScale from "@/components/quiz/diagrams/SpacingScale";
+import PlaceholderLabel from "@/components/quiz/diagrams/PlaceholderLabel";
+import TokenLayers from "@/components/quiz/diagrams/TokenLayers";
+import OptimisticUi from "@/components/quiz/diagrams/OptimisticUi";
+import ValidationTiming from "@/components/quiz/diagrams/ValidationTiming";
+import BoxSizing from "@/components/quiz/diagrams/BoxSizing";
+import Positioning from "@/components/quiz/diagrams/Positioning";
+import ContainerQuery from "@/components/quiz/diagrams/ContainerQuery";
+import GridTracks from "@/components/quiz/diagrams/GridTracks";
+import GalleryWrap from "@/components/quiz/diagrams/GalleryWrap";
+import FlexAxes from "@/components/quiz/diagrams/FlexAxes";
+import Breakpoints from "@/components/quiz/diagrams/Breakpoints";
+import FlexMath from "@/components/quiz/diagrams/FlexMath";
+import FlexOverflow from "@/components/quiz/diagrams/FlexOverflow";
+import TouchTarget from "@/components/quiz/diagrams/TouchTarget";
+import Landmarks from "@/components/quiz/diagrams/Landmarks";
+import HeadingOutline from "@/components/quiz/diagrams/HeadingOutline";
+import AccessibleName from "@/components/quiz/diagrams/AccessibleName";
+import LabelFor from "@/components/quiz/diagrams/LabelFor";
+import LayoutShift from "@/components/quiz/diagrams/LayoutShift";
+import StaleClosure from "@/components/quiz/diagrams/StaleClosure";
+import KeyReconcile from "@/components/quiz/diagrams/KeyReconcile";
+import ReRenderTree from "@/components/quiz/diagrams/ReRenderTree";
+import MemoProps from "@/components/quiz/diagrams/MemoProps";
+import LiftState from "@/components/quiz/diagrams/LiftState";
+import HookState from "@/components/quiz/diagrams/HookState";
+import TypeLattice from "@/components/quiz/diagrams/TypeLattice";
+import NarrowingFlow from "@/components/quiz/diagrams/NarrowingFlow";
+import TypeErasure from "@/components/quiz/diagrams/TypeErasure";
+import UtilityTypes from "@/components/quiz/diagrams/UtilityTypes";
+import ClosureLoop from "@/components/quiz/diagrams/ClosureLoop";
+import ThisBinding from "@/components/quiz/diagrams/ThisBinding";
+import AsyncForEach from "@/components/quiz/diagrams/AsyncForEach";
+import TryCatchAwait from "@/components/quiz/diagrams/TryCatchAwait";
+import SliceIndexes from "@/components/quiz/diagrams/SliceIndexes";
+import EqualVsIdentity from "@/components/quiz/diagrams/EqualVsIdentity";
+import LeftJoinRows from "@/components/quiz/diagrams/LeftJoinRows";
+import JoinFanOut from "@/components/quiz/diagrams/JoinFanOut";
+import SqlOrder from "@/components/quiz/diagrams/SqlOrder";
+import OffsetVsKeyset from "@/components/quiz/diagrams/OffsetVsKeyset";
+import SkipLocked from "@/components/quiz/diagrams/SkipLocked";
+import TxnAbort from "@/components/quiz/diagrams/TxnAbort";
+import RelationOnDelete from "@/components/quiz/diagrams/RelationOnDelete";
+import CompositeUnique from "@/components/quiz/diagrams/CompositeUnique";
+import PoolPileup from "@/components/quiz/diagrams/PoolPileup";
+import RenderTimeline from "@/components/quiz/diagrams/RenderTimeline";
+import HydrationTimeline from "@/components/quiz/diagrams/HydrationTimeline";
+import StickySessions from "@/components/quiz/diagrams/StickySessions";
+import Probes from "@/components/quiz/diagrams/Probes";
+import MiddlewarePipeline from "@/components/quiz/diagrams/MiddlewarePipeline";
+import TaskGraph from "@/components/quiz/diagrams/TaskGraph";
+import PublicEnv from "@/components/quiz/diagrams/PublicEnv";
 import { quizDiagramKeys, type QuizDiagramKey } from "./diagram-keys";
 
 export { quizDiagramKeys };
@@ -68,6 +122,60 @@ export const quizDiagrams: Record<
   "waterfall-parallel": WaterfallParallel,
   "expand-contract": ExpandContract,
   "index-vs-seqscan": IndexVsSeqScan,
+  "button-hierarchy": ButtonHierarchy,
+  "ui-states": UiStates,
+  "spacing-scale": SpacingScale,
+  "placeholder-label": PlaceholderLabel,
+  "token-layers": TokenLayers,
+  "optimistic-ui": OptimisticUi,
+  "validation-timing": ValidationTiming,
+  "box-sizing": BoxSizing,
+  "positioning": Positioning,
+  "container-query": ContainerQuery,
+  "grid-tracks": GridTracks,
+  "gallery-wrap": GalleryWrap,
+  "flex-axes": FlexAxes,
+  "breakpoints": Breakpoints,
+  "flex-math": FlexMath,
+  "flex-overflow": FlexOverflow,
+  "touch-target": TouchTarget,
+  "landmarks": Landmarks,
+  "heading-outline": HeadingOutline,
+  "accessible-name": AccessibleName,
+  "label-for": LabelFor,
+  "layout-shift": LayoutShift,
+  "stale-closure": StaleClosure,
+  "key-reconcile": KeyReconcile,
+  "rerender-tree": ReRenderTree,
+  "memo-props": MemoProps,
+  "lift-state": LiftState,
+  "hook-state": HookState,
+  "type-lattice": TypeLattice,
+  "narrowing-flow": NarrowingFlow,
+  "type-erasure": TypeErasure,
+  "utility-types": UtilityTypes,
+  "closure-loop": ClosureLoop,
+  "this-binding": ThisBinding,
+  "async-foreach": AsyncForEach,
+  "try-catch-await": TryCatchAwait,
+  "slice-indexes": SliceIndexes,
+  "equal-vs-identity": EqualVsIdentity,
+  "left-join-rows": LeftJoinRows,
+  "join-fan-out": JoinFanOut,
+  "sql-order": SqlOrder,
+  "offset-keyset": OffsetVsKeyset,
+  "skip-locked": SkipLocked,
+  "txn-abort": TxnAbort,
+  "relation-on-delete": RelationOnDelete,
+  "composite-unique": CompositeUnique,
+  "pool-pileup": PoolPileup,
+  "render-timeline": RenderTimeline,
+  "hydration-timeline": HydrationTimeline,
+  "sticky-sessions": StickySessions,
+  "probes": Probes,
+  "middleware-pipeline": MiddlewarePipeline,
+  "task-graph": TaskGraph,
+  "public-env": PublicEnv,
 };
 
 export function getQuizDiagram(key: string) {
