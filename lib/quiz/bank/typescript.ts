@@ -23,7 +23,7 @@ export const typescriptQuestions: QuizQuestion[] = [
     topic: "typescript",
     difficulty: "easy",
     prompt:
-      "An agent typed a variable with a capital S. What happens under `strict`?\n\n```ts\nlet name: String = \"Ada\";\nlet copy: string = name;\n```",
+      "This code uses `String` (capital S) as a type.\n\n```ts\nlet name: String = \"Ada\";\nlet copy: string = name;\n```\n\nWhat does the compiler do?",
     options: [
       { id: "a", label: "Line 2 errors: `String` is not assignable to `string`" },
       { id: "b", label: "Both lines compile; `String` and `string` are aliases" },
@@ -149,7 +149,7 @@ export const typescriptQuestions: QuizQuestion[] = [
     type: "boolean",
     topic: "typescript",
     difficulty: "medium",
-    prompt: "`enum` values always exist only at compile time and never appear in the emitted JavaScript.",
+    prompt: "A regular `enum` is erased at compile time and leaves nothing in the emitted JavaScript.",
     correct: false,
     explanation:
       "A regular `enum` compiles to a real JavaScript object, unlike most TypeScript syntax. Only `const enum` is inlined away, and many codebases prefer union literals like `\"a\" | \"b\"` that erase completely.",
@@ -159,7 +159,8 @@ export const typescriptQuestions: QuizQuestion[] = [
     type: "boolean",
     topic: "typescript",
     difficulty: "easy",
-    prompt: "Under `strict`, a variable typed `string | null` can be passed where a plain `string` is required without narrowing.",
+    prompt:
+      "Under `strict`, you can pass a `string | null` variable to a function that expects a `string` without checking for `null` first.",
     correct: false,
     explanation:
       "Strict null checks reject it: `null` is not a `string`. Narrow first (`if (s !== null)`, `s ?? \"\"`); a non-null assertion `s!` silences the error but crashes if the value really is `null`.",
@@ -193,7 +194,8 @@ export const typescriptQuestions: QuizQuestion[] = [
     type: "fill",
     topic: "typescript",
     difficulty: "medium",
-    prompt: "What keyword performs a type assertion (use carefully): `value ____ HTMLElement`?",
+    prompt:
+      "Fill in the keyword that tells TypeScript to treat `value` as an `HTMLElement`, without any runtime check:\n\n```ts\nconst el = value ____ HTMLElement;\n```",
     accept: ["as"],
     placeholder: "keyword",
     explanation:
@@ -336,7 +338,7 @@ const ok = greet("Ada");`,
     topic: "typescript",
     difficulty: "hard",
     prompt:
-      "This compiles with no errors but throws a TypeError at runtime. Click the line a reviewer should flag as the root cause.",
+      "This code compiles with no errors, but it throws a TypeError at runtime.\n\nWhich line is the root cause, not just the line that crashes?",
     code: `const data: unknown = JSON.parse("{}");
 const user = data as { name: string };
 console.log(user.name.toUpperCase());
@@ -433,7 +435,8 @@ console.log(Status[0], Status.Inactive);`,
     type: "multi",
     topic: "typescript",
     difficulty: "medium",
-    prompt: "Which let you omit `name` entirely from an object literal? (select all)",
+    prompt:
+      "Which of these types let you leave out the `name` property entirely when you write an object literal? (select all)",
     options: [
       { id: "a", label: "{ name?: string }" },
       { id: "b", label: "{ name: string | undefined }" },

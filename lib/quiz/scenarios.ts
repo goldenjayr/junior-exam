@@ -5,18 +5,18 @@ export const scenarios: Record<string, { title: string; body: string }> = {
   "ticket-onsale": {
     title: "Concert on-sale",
     body:
-      "A ticketing site sells 50,000 seats for one concert. Sales open at 10:00 and about 2 million " +
-      "people are expected in the first 10 minutes. Every seat may be sold only once. A buyer gets " +
-      "10 minutes to pay after choosing seats; unpaid seats go back on sale. The rest of the site " +
-      "(search, other events, accounts) must stay up.",
+      "A ticket site sells 50,000 seats for one concert. Sales open at 10:00, and about 2 million " +
+      "people are expected in the first 10 minutes. A buyer who picks a seat holds it for 10 minutes " +
+      "to pay, and unpaid seats go back on sale. Each seat may be sold only once, and the rest of " +
+      "the site (search, accounts) must stay up.",
   },
   "webhook-delivery": {
     title: "Webhook delivery service",
     body:
-      "A SaaS product notifies customers' servers about events (order paid, user invited) by " +
-      "sending an HTTPS POST to a URL each customer registers. Volume is 50 million events a day, " +
-      "with a daily peak about 5× the average. Thousands of customers receive webhooks; some " +
-      "endpoints answer in 50\u00a0ms, some take 20\u00a0seconds, and some are down for hours.",
+      "When something happens (order paid, user invited), a SaaS product sends a webhook: an HTTPS " +
+      "POST to a URL the customer registered. It sends about 50 million a day to thousands of " +
+      "customers, and the daily peak is about 5× the average. Some customer endpoints answer in " +
+      "50\u00a0ms, some take 20\u00a0seconds, and some are down for hours.",
   },
 };
 

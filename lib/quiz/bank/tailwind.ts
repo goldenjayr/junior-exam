@@ -107,10 +107,10 @@ export const tailwindQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which statements about the `hover:` variant are true in Tailwind v4? (select all)",
     options: [
-      { id: "a", label: "It only applies on devices whose input can hover" },
-      { id: "b", label: "group-hover: is wrapped in the same hover-capable media query" },
-      { id: "c", label: "On touch-only phones, a tap triggers hover: styles, as in v3" },
-      { id: "d", label: "hover: classes are only generated if listed in a safelist" },
+      { id: "a", label: "`hover:` styles apply only on devices that can hover (e.g. with a mouse)" },
+      { id: "b", label: "`group-hover:` is limited to hover-capable devices in the same way" },
+      { id: "c", label: "Tapping on a touch-only phone still triggers `hover:` styles" },
+      { id: "d", label: "`hover:` classes are generated only if listed in a safelist" },
     ],
     correctIds: ["a", "b"],
     explanation:

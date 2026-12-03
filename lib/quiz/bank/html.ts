@@ -91,13 +91,13 @@ export const htmlQuestions: QuizQuestion[] = [
     topic: "html",
     difficulty: "medium",
     prompt:
-      "Placed directly inside `<body>`, which elements are exposed as landmarks that screen-reader users can jump between? (select all)",
+      "Screen readers let users jump between page regions called landmarks (for example, the page header or footer).\n\nPlaced directly inside `<body>`, which of these elements are landmarks? (select all)",
     options: [
       { id: "a", label: "<nav>" },
       { id: "b", label: "<main>" },
       { id: "c", label: "<aside>" },
       { id: "d", label: "<article>" },
-      { id: "e", label: "<section> without an accessible name" },
+      { id: "e", label: "<section> with no aria-label or aria-labelledby" },
       { id: "f", label: "<div>" },
     ],
     correctIds: ["a", "b", "c"],
@@ -186,7 +186,7 @@ export const htmlQuestions: QuizQuestion[] = [
     topic: "html",
     difficulty: "medium",
     prompt:
-      "A chart image needs a visible caption that is programmatically tied to it. Which element wraps both the image and its caption? (element name only)",
+      "A chart image needs a visible caption that browsers and screen readers know belongs to it.\n\nWhich element wraps both the image and its caption? (element name only)",
     accept: ["figure", "<figure>"],
     placeholder: "element name",
     explanation:
@@ -198,7 +198,7 @@ export const htmlQuestions: QuizQuestion[] = [
     topic: "html",
     difficulty: "easy",
     prompt:
-      "On phones, your responsive page renders zoomed out at desktop width and your media queries never fire. Which `<meta name=\"…\">` value is missing?",
+      "On phones, your responsive page shows zoomed out at desktop width, and your media queries never apply.\n\nWhich `<meta name=\"…\">` is missing?",
     accept: ["viewport"],
     placeholder: "meta name",
     explanation:
@@ -227,7 +227,7 @@ export const htmlQuestions: QuizQuestion[] = [
     topic: "html",
     difficulty: "hard",
     prompt:
-      "An `<input>` has all four of these naming sources. Order them from the one that wins the accessible name to the last-resort fallback:",
+      "An `<input>` has all four of these sources for its accessible name (the name a screen reader announces). Only one is used.\n\nOrder them from highest priority to lowest.",
     items: [
       { id: "labelledby", label: "aria-labelledby" },
       { id: "arialabel", label: "aria-label" },
@@ -303,7 +303,7 @@ export const htmlQuestions: QuizQuestion[] = [
       { id: "placeholder", label: "aria-hidden=\"true\"" },
     ],
     right: [
-      { id: "r1", label: "says whether a disclosure's panel is open" },
+      { id: "r1", label: "says whether an expandable section is open" },
       { id: "r2", label: "links a field to its hint or error text" },
       { id: "r3", label: "announces content that updates without a page load" },
       { id: "r4", label: "removes decorative content from the accessibility tree" },
@@ -339,7 +339,7 @@ export const htmlQuestions: QuizQuestion[] = [
     type: "hotspot",
     topic: "html",
     difficulty: "medium",
-    prompt: "Click the line that should use a semantic landmark element instead of a generic container for the primary navigation.",
+    prompt: "This is the site's main navigation.\n\nWhich line should use a more meaningful element?",
     code: `<div id="nav">
   <a href="/">Home</a>
   <a href="/about">About</a>
@@ -375,7 +375,7 @@ export const htmlQuestions: QuizQuestion[] = [
     topic: "html",
     difficulty: "medium",
     prompt:
-      "How many list items does a screen reader count in this list? Assume `.sr-only` is the standard visually-hidden utility. (number only)",
+      "Assume `.sr-only` is the standard utility that hides content visually but keeps it for screen readers.\n\nHow many list items does a screen reader count? (number only)",
     code: `<ul>
   <li>One</li>
   <li hidden>Two</li>

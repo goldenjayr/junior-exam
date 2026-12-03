@@ -154,7 +154,7 @@ export const devopsQuestions: QuizQuestion[] = [
     topic: "devops",
     difficulty: "medium",
     prompt:
-      "A Kubernetes pod's process is up but spends 40 seconds warming a cache after start. Which probe should fail during that time, keeping the pod out of the Service's endpoints without restarting it?",
+      "A Kubernetes pod's process is up, but it spends 40 seconds warming a cache after it starts. During that time it should get no traffic from the Service, and it should not be restarted.\n\nWhich probe should fail during the warm-up?",
     options: [
       { id: "a", label: "Liveness probe" },
       { id: "b", label: "Readiness probe" },
@@ -189,11 +189,11 @@ export const devopsQuestions: QuizQuestion[] = [
     topic: "devops",
     difficulty: "hard",
     prompt:
-      "Blue (v1) and green (v2) share one database. Green's release migration drops a column that v1 still reads. What happens?",
+      "Blue (v1) and green (v2) share one database. Green's release migration drops a column that v1 still reads.\n\nWhat happens?",
     options: [
       { id: "a", label: "Nothing; blue keeps its own copy of the schema" },
       { id: "b", label: "The load balancer sees the mismatch and holds all traffic on green" },
-      { id: "c", label: "Blue breaks once it runs, so rolling back to blue is broken too" },
+      { id: "c", label: "Blue breaks as soon as the migration runs, so rolling back to blue no longer works" },
       { id: "d", label: "PostgreSQL refuses to drop a column that live queries still use" },
     ],
     correctId: "c",
@@ -278,7 +278,7 @@ export const devopsQuestions: QuizQuestion[] = [
     topic: "devops",
     difficulty: "easy",
     prompt:
-      "A Node app listens on `0.0.0.0:3000` on a VM with a public IP, with nginx in front on port 443. Users can reach the app only through nginx.",
+      "A Node app listens on `0.0.0.0:3000` (all network interfaces) on a VM with a public IP. nginx runs in front on port 443, and no firewall rule blocks port 3000.\n\nUsers can reach the app only through nginx.",
     correct: false,
     explanation:
       "`0.0.0.0` listens on every interface, so anyone can hit port 3000 directly and bypass nginx's TLS, headers, and rate limits. Bind the app to `127.0.0.1` (or a private interface) and firewall everything except 80/443.",

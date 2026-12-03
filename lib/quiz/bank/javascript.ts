@@ -322,7 +322,7 @@ export const javascriptQuestions: QuizQuestion[] = [
     topic: "javascript",
     difficulty: "medium",
     prompt:
-      "An agent wrote this to save every item before logging. In practice, \"all saved\" prints before any save finishes. Click the line that causes it.",
+      "This function should log \"all saved\" only after every item is saved.\n\nBut \"all saved\" prints before any save finishes.\n\nWhich line causes it?",
     code: `async function saveAll(items) {
   items.forEach(async (item) => {
     await save(item);
@@ -345,7 +345,7 @@ export const javascriptQuestions: QuizQuestion[] = [
     topic: "javascript",
     difficulty: "hard",
     prompt:
-      "`fetchUser` returns a Promise that sometimes rejects. Callers of `loadUser` still get that rejection instead of `null`. Click the line that lets it escape the try/catch.",
+      "`fetchUser` returns a Promise that sometimes rejects. When it does, `loadUser` should log the error and return `null`.\n\nInstead, the rejection reaches the caller.\n\nWhich line lets it skip the `catch`?",
     code: `async function loadUser(id) {
   try {
     return fetchUser(id);
@@ -520,15 +520,16 @@ console.log(g());`,
     type: "order",
     topic: "javascript",
     difficulty: "easy",
-    prompt: "Order these from earliest to latest in the event loop:",
+    prompt:
+      "A script logs something right away, schedules a `Promise.then` callback, and schedules a `setTimeout(fn, 0)` callback.\n\nIn what order do they run?",
     items: [
-      { id: "sync", label: "Synchronous console.log on the call stack" },
-      { id: "promise", label: "Promise.then callback (microtask)" },
-      { id: "timeout", label: "setTimeout(fn, 0) callback (macrotask)" },
+      { id: "sync", label: "Synchronous console.log" },
+      { id: "promise", label: "Promise.then callback" },
+      { id: "timeout", label: "setTimeout(fn, 0) callback" },
     ],
     correctOrder: ["sync", "promise", "timeout"],
     explanation:
-      "The current script runs to completion first, then the microtask queue drains completely, and only then does the next macrotask run. A 0 ms timer does not mean immediately; it still waits behind every microtask.",
+      "Promise callbacks are microtasks and timer callbacks are macrotasks. The current script runs to completion first, then the microtask queue drains completely, and only then does the next macrotask run. A 0 ms timer does not mean immediately; it still waits behind every microtask.",
   },
   {
     id: 304,

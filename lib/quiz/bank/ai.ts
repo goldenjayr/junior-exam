@@ -164,7 +164,7 @@ export const aiQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which situation is the best fit for fine-tuning rather than prompting + RAG?",
     options: [
-      { id: "a", label: "A fixed house format at high volume, after better prompts plateaued on evals" },
+      { id: "a", label: "High-volume output in one fixed company format, where prompt changes stopped improving eval scores" },
       { id: "b", label: "Answering questions about pricing policies that change every week" },
       { id: "c", label: "Answering with citations to the exact source document used" },
       { id: "d", label: "Getting the best possible quality from day one of a new feature" },
