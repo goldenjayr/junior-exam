@@ -1,5 +1,7 @@
 "use client";
 import type { AnswerValue, QuizQuestion } from "@/lib/quiz/types";
+import { TagChips } from "@/components/tags/TagChips";
+import { questionTags } from "@/lib/tags";
 import QuizIllustration from "./QuizIllustration";
 import QuizPrompt from "./QuizPrompt";
 import SingleChoice from "./inputs/SingleChoice";
@@ -15,7 +17,7 @@ import OutputInput from "./inputs/OutputInput";
 const difficultyBadge: Record<QuizQuestion["difficulty"], string> = {
   easy: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300",
   medium: "bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300",
-  hard: "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-300",
+  hard: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
 };
 
 export default function QuestionStage({
@@ -26,6 +28,7 @@ export default function QuestionStage({
   onChange,
   disabled,
   showHint,
+  tagsVisible,
 }: {
   question: QuizQuestion;
   index: number;
@@ -34,6 +37,8 @@ export default function QuestionStage({
   onChange: (v: AnswerValue) => void;
   disabled?: boolean;
   showHint?: boolean;
+  /** Overrides the user's "show tags" setting (assessments hide tags until answered). */
+  tagsVisible?: boolean;
 }) {
   return (
     <div className="animate-fade-up rounded-2xl border border-border bg-card p-6 sm:p-8">
@@ -53,6 +58,7 @@ export default function QuestionStage({
           {question.type}
         </span>
       </div>
+      <TagChips tags={questionTags(question)} visible={tagsVisible} reserve className="mb-3" />
       {question.illustration ? (
         <QuizIllustration illustration={question.illustration} />
       ) : null}

@@ -5,7 +5,7 @@ export const renderingTrack: Track = {
   title: "Rendering & Platform",
   tagline: "SSG, SSR, ISR, streaming, Server Components — when HTML gets made, and why it matters.",
   why: "Agents will happily make every page dynamic or every page client-rendered. Picking the rendering strategy is an architecture decision with real cost, speed, and SEO consequences — it's yours to make.",
-  accent: "text-blue-600 dark:text-blue-400",
+  accent: "text-blue-700 dark:text-blue-400",
   matrix: {
     caption: "Rendering strategies at a glance",
     columns: ["Strategy", "HTML made", "Freshness", "Speed", "Best for"],

@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { tracks, getTrack, lessonKey, practiceHref } from "@/lib/learn";
 import { LearnedDot, ProgressMeter } from "@/components/learn/progress";
+import { TagChips } from "@/components/tags/TagChips";
+import { lessonTags } from "@/lib/tags";
 
 export const dynamicParams = false;
 
@@ -70,6 +72,7 @@ export default async function TrackPage({ params }: { params: Promise<{ track: s
                 </div>
                 <h2 className="mt-1 font-bold">{l.title}</h2>
                 <p className="mt-1 text-sm text-muted">{l.summary}</p>
+                <TagChips tags={lessonTags(t.slug, l.slug)} className="mt-3" />
               </Link>
             </li>
           ))}

@@ -3,6 +3,7 @@ import Link from "next/link";
 import { tracks, lessonKey } from "@/lib/learn";
 import { LessonSearch } from "@/components/learn/LessonSearch";
 import { ProgressMeter } from "@/components/learn/progress";
+import { lessonTags } from "@/lib/tags";
 
 export const metadata: Metadata = {
   title: "Learn — Architect-level skills for agentic development",
@@ -19,21 +20,19 @@ export default function LearnHubPage() {
       title: l.title,
       summary: l.summary,
       track: t.title,
+      tags: lessonTags(t.slug, l.slug),
     }))
   );
 
   return (
     <main className="min-h-screen bg-background text-foreground">
       <div className="mx-auto max-w-4xl px-6 py-14">
-        <p className="text-xs font-bold uppercase tracking-widest text-emerald-600 dark:text-emerald-400">
-          Learn
-        </p>
-        <h1 className="mt-2 text-3xl font-bold sm:text-4xl">
+        <h1 className="text-3xl font-bold sm:text-4xl">
           Think like the architect.
           <br />
           <span className="text-muted">Let the agent type.</span>
         </h1>
-        <p className="mt-3 max-w-2xl text-muted">
+        <p className="mt-3 max-w-[52ch] text-pretty text-muted">
           When agents write the code, your job is the decisions: rendering strategy, system shape,
           UI quality, AI design, and how you brief and review the work. Every concept here ends with
           a copyable agent brief, a review checklist, and a quick quiz.

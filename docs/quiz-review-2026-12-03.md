@@ -97,3 +97,33 @@ capped, and the "Concept N of M" kicker moved into the breadcrumb.
   answer can still be marked wrong. Practice mode shows the expected answer, so the cost is low.
 - 3 questions changed type: 407 and 421 (true/false → single choice, the true/false version was too
   easy) and Tailwind 82 (hotspot → single choice).
+
+## Round 2 — more visuals, and tags (2026-12-03)
+
+**More visuals where they teach.** 62 new diagrams on the same kit take the total to 80, and
+166 of the 392 questions now have a visual (it was 85). Only questions where a picture beats text
+got one: layout and box-model questions, rendering and data flow, SQL joins and ordering, React
+re-render and key behaviour, TypeScript narrowing and the type lattice, event-loop-style timelines,
+and all of the UI/UX questions (hierarchy, states, spacing, tokens, optimistic UI).
+
+Coverage by topic (questions with a visual / total): JavaScript 16/48 · TypeScript 11/42 ·
+Tailwind 9/25 · React 13/30 · HTML 9/25 · CSS 16/25 · Node 6/25 · PostgreSQL 11/25 · Prisma 8/25 ·
+Python 4/30 · Architecture 11/18 · Next.js 13/16 · DevOps 10/16 · Rendering 10/12 · UI/UX 7/10 ·
+AI 7/10 · Agentic 5/10. The rest are definition, syntax or recall questions where a diagram would
+be decoration.
+
+Three diagrams also appear *with* the question, in a problem-only mode, because showing the broken
+state doesn't give the answer away: the six-primary-buttons panel (393), three cards with ragged
+padding (395) and the numbered box model (196). Everything else shows after answering.
+
+**Tags and settings.** Every question, lesson, design challenge and exam problem now carries
+`level`, `skill`, `domain` and `audience` tags (derived from topic and difficulty, with explicit
+overrides where the default is wrong). Settings control when tags show; in an assessment they stay
+hidden until the question is answered. Level, domain and skill filters are in the quiz builder and
+Learn hub, and the examiner email gains a per-domain skills profile computed on the server from
+question ids.
+
+Design critiques (Impeccable, two independent assessments each): settings and tags 23/36 on the
+first pass, with every finding fixed (the admin filter panel hiding the list on phones, "Mid"
+reading as a duplicate of "Medium", an unexplained chip shape code, a footer theme toggle with no
+visible focus). Snapshots are in `.impeccable/critique/`.

@@ -5,7 +5,7 @@ export const agenticTrack: Track = {
   title: "Agentic Workflow",
   tagline: "Briefs, context, slices, verification, review — how to direct coding agents like an architect.",
   why: "When agents write most of the code, your output is decisions, briefs, and reviews. The quality of what ships is the quality of your instructions plus the rigor of your verification.",
-  accent: "text-amber-600 dark:text-amber-400",
+  accent: "text-amber-700 dark:text-amber-400",
   practice: [{ label: "Agentic Workflow quiz", href: "/quiz?q=413,414,415,416,417,418,419,420,421,422&mode=practice" }],
   lessons: [
     {

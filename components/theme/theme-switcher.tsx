@@ -27,13 +27,13 @@ export function ThemeSwitcher({
   const groupRef = useRef<HTMLDivElement>(null);
 
   const locked = disabled || Boolean(forcedTheme);
-  const shell = small ? "h-6 gap-0.5 p-0.5" : "h-10 gap-1 p-1";
+  const shell = small ? "h-7 gap-0.5 p-0.5" : "h-10 gap-1 p-1";
 
   if (!mounted) {
     return (
       <div
         className={`inline-flex rounded-full bg-switcher ring-1 ring-border ${shell} ${
-          small ? "w-[4.75rem]" : "w-[13.5rem]"
+          small ? "w-[5.5rem]" : "w-[13.5rem]"
         }`}
         aria-hidden
       />
@@ -83,8 +83,8 @@ export function ThemeSwitcher({
             tabIndex={selected ? 0 : -1}
             disabled={locked}
             onClick={() => setTheme(value)}
-            className={`flex items-center justify-center rounded-full outline-none transition-[background-color,box-shadow,color] duration-150 focus-visible:ring-2 focus-visible:ring-blue-500/50 ${
-              small ? "size-5" : "h-8 gap-1.5 px-3 text-xs font-medium"
+            className={`flex items-center justify-center rounded-full transition-[background-color,box-shadow,color] duration-150 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-accent ${
+              small ? "size-6" : "h-8 gap-1.5 px-3 text-xs font-medium"
             } ${
               selected
                 ? "bg-switcher-active text-switcher-fg-active shadow-sm ring-1 ring-border"

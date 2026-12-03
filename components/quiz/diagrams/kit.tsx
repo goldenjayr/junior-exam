@@ -124,15 +124,16 @@ export function Text({
   children: ReactNode;
   size?: number;
   weight?: number;
-  tone?: "fg" | "subtle" | "bad" | "good" | "focus";
+  tone?: "fg" | "subtle" | "bad" | "good" | "focus" | "white";
   anchor?: "start" | "middle" | "end";
 }) {
   const cls = {
     fg: "fill-foreground",
     subtle: "fill-subtle",
-    bad: "fill-red-600 dark:fill-red-400",
-    good: "fill-emerald-700 dark:fill-emerald-400",
+    bad: "fill-red-700 dark:fill-red-400",
+    good: "fill-emerald-800 dark:fill-emerald-400",
     focus: "fill-violet-600 dark:fill-violet-400",
+    white: "fill-white",
   }[tone];
   return (
     <text x={x} y={y} textAnchor={anchor} className={cls} style={{ fontSize: size, fontWeight: weight }}>

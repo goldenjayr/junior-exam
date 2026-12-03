@@ -106,3 +106,26 @@ test("rejects unknown kinds and empty results instead of emailing them", () => {
   assert.equal(buildEmail({ kind: "nope", results: [{}] }).ok, false);
   assert.equal(buildEmail({ kind: "quiz", results: [] }).ok, false);
 });
+
+test("quiz email includes a skills profile derived from question ids", () => {
+  const out = buildEmail({
+    kind: "quiz",
+    results: [
+      { id: 406, correct: true, prompt: "a", topic: "spoofed-topic", difficulty: "easy", type: "single", answer: "x" },
+      { id: 407, correct: false, prompt: "b", topic: "spoofed-topic", difficulty: "easy", type: "single", answer: "x" },
+      { id: 999999, correct: true, prompt: "unknown id", topic: "x", difficulty: "easy", type: "single", answer: "x" },
+    ],
+  });
+  assert.ok(out.ok);
+  if (!out.ok) return;
+  assert.ok(out.html.includes("Skills profile"));
+  assert.ok(out.html.includes("Security"), "domain comes from the question bank");
+  assert.ok(out.html.includes("1/2 (50%)"));
+  assert.ok(!out.html.includes("spoofed-topic</td>"), "client-sent topic is not used for the profile");
+});
+
+test("quiz email without usable ids has no skills profile", () => {
+  const out = buildEmail({ kind: "quiz", results: [{ correct: true, prompt: "a" }] });
+  assert.ok(out.ok && !out.html.includes("Skills profile"));
+});
+

@@ -15,6 +15,13 @@ export const uiuxQuestions: QuizQuestion[] = [
       { id: "d", label: "Filled buttons fail WCAG, so they should be outlined" },
     ],
     correctId: "a",
+    illustration: {
+      kind: "svg",
+      diagram: "button-hierarchy",
+      alt: "A settings panel where all six buttons are filled primary buttons",
+      caption: "The settings page as built",
+      blankFocus: true,
+    },
     explanation:
       "Emphasis is relative: when every action is primary, none stands out, so give one primary action per view and make the rest secondary or ghost. More contrast would make all six shout louder, and there is no five-button rule or WCAG ban on filled buttons.",
   },
@@ -50,6 +57,13 @@ export const uiuxQuestions: QuizQuestion[] = [
       { id: "b", label: "Convert the px values to rem and keep the numbers" },
     ],
     correctId: "a",
+    illustration: {
+      kind: "svg",
+      diagram: "spacing-scale",
+      alt: "Three similar cards whose padding is 13, 18 and 22 pixels, so their content edges do not line up",
+      caption: "Three cards, three paddings",
+      blankFocus: true,
+    },
     explanation:
       "A spacing scale (e.g. 4/8/12/16/24) removes one-off decisions, so similar elements line up and the layout looks intentional; small mismatches are noticed as 'something feels off'. Converting to rem helps scaling but keeps the inconsistency, and gap only spaces siblings, it doesn't replace padding.",
   },

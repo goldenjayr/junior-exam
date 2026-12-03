@@ -17,6 +17,8 @@ import { parseTimeLimit } from "@/lib/time-attack";
 import { useTimeAttack } from "@/lib/use-time-attack";
 import { parseShuffle, sessionItemOrder } from "@/lib/shuffle";
 import { parseCheat } from "@/lib/cheat";
+import { tagsVisible } from "@/lib/settings";
+import { useSettings } from "@/lib/use-settings";
 import { formatCorrectAnswer } from "@/lib/quiz/reveal";
 import { withSessionShuffledChoices } from "@/lib/quiz/choice-order";
 
@@ -51,6 +53,7 @@ function hasAnswerValue(v: AnswerValue | null | undefined): boolean {
 function QuizPlayer() {
   const searchParams = useSearchParams();
   const mode = parseMode(searchParams.get("mode"));
+  const { settings } = useSettings();
   const limitSeconds = parseTimeLimit(searchParams.get("t"));
   const shuffle = parseShuffle(searchParams.get("s"));
   // Answer reveal is a practice aid; an assessment link ignores `?cheat=1`.
@@ -168,6 +171,7 @@ function QuizPlayer() {
       const value = entry?.value ?? null;
       const correct = gradeAnswer(q, value);
       return {
+        id: q.id,
         prompt: q.prompt,
         topic: q.topic,
         difficulty: q.difficulty,
@@ -347,6 +351,7 @@ function QuizPlayer() {
         </div>
 
         <QuestionStage
+          tagsVisible={tagsVisible(mode, settings.tagMode, locked)}
           question={question}
           index={index}
           total={sessionQuestions.length}
@@ -361,28 +366,28 @@ function QuizPlayer() {
             <button
               type="button"
               onClick={() => setShowAnswer((v) => !v)}
-              className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-800 transition-transform hover:bg-amber-100 active:scale-95"
+              className="rounded-lg border border-amber-300 bg-amber-50 px-4 py-2 text-sm font-bold text-amber-800 transition-transform hover:bg-amber-100 active:scale-95 dark:border-amber-700 dark:bg-amber-950 dark:text-amber-200 dark:hover:bg-amber-900"
             >
               {showAnswer ? "Hide answer" : "Show answer"}
             </button>
             {showAnswer && (
-              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4">
-                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-700">
+              <div className="mt-3 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950">
+                <p className="mb-2 text-xs font-bold uppercase tracking-wider text-amber-800 dark:text-amber-300">
                   Correct answer (read-only)
                 </p>
                 <pre className="whitespace-pre-wrap font-mono text-sm text-foreground">
                   {formatCorrectAnswer(question)}
                 </pre>
                 {question.explanation && (
-                  <p className="mt-3 text-sm text-subtle">
+                  <p className="mt-3 max-w-[60ch] text-sm text-pretty text-subtle">
                     {question.explanation}
                   </p>
                 )}
-                {question.explainIllustration && (
-                  <div className="mt-3">
-                    <QuizIllustration illustration={question.explainIllustration} />
-                  </div>
-                )}
+              </div>
+            )}
+            {showAnswer && question.explainIllustration && (
+              <div className="mt-3">
+                <QuizIllustration illustration={question.explainIllustration} bleed />
               </div>
             )}
           </div>

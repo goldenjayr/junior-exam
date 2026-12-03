@@ -4,6 +4,8 @@ import { runValidation } from "./system-design/validate.ts";
 import { getChallenge } from "./system-design/challenges/index.ts";
 import { getComponent } from "./system-design/components.ts";
 import type { DesignGraph, EdgeKind } from "./system-design/types.ts";
+import { getQuizById } from "./quiz/index.ts";
+import { domainLabels, levelLabels, levels, questionTags, type Domain, type Level } from "./tags.ts";
 
 export const MAX_BODY_BYTES = 1_000_000;
 export const MAX_RESULTS = 300;
@@ -77,12 +79,51 @@ function examHtml(name: string, m: Meta, results: Obj[]) {
       .join("")}`;
 }
 
+type Tally = { correct: number; total: number };
+const bump = (t: Tally | undefined, ok: boolean): Tally => ({
+  correct: (t?.correct ?? 0) + (ok ? 1 : 0),
+  total: (t?.total ?? 0) + 1,
+});
+
+/**
+ * Per-domain and per-level scores. Domain and level come from the question id on the
+ * server, never from fields the browser sends. Correctness is still client-reported.
+ */
+export function skillsProfileHtml(results: Obj[]): string {
+  const byDomain = new Map<Domain, Tally>();
+  const byLevel = new Map<Level, Tally>();
+  for (const r of results) {
+    const q = typeof r.id === "number" ? getQuizById(r.id) : undefined;
+    if (!q) continue;
+    const ok = r.correct === true;
+    const t = questionTags(q);
+    for (const d of t.domains) byDomain.set(d, bump(byDomain.get(d), ok));
+    byLevel.set(t.level, bump(byLevel.get(t.level), ok));
+  }
+  if (!byDomain.size) return "";
+  const pct = (t: Tally) => `${t.correct}/${t.total} (${Math.round((t.correct / t.total) * 100)}%)`;
+  const rows = [...byDomain]
+    .sort((a, b) => a[1].correct / a[1].total - b[1].correct / b[1].total || b[1].total - a[1].total)
+    .map(([d, t]) => `<tr><td style="padding:2px 12px 2px 0">${esc(domainLabels[d])}</td><td>${pct(t)}</td></tr>`)
+    .join("");
+  const lv = levels
+    .filter((l) => byLevel.has(l))
+    .map((l) => `${esc(levelLabels[l])} ${pct(byLevel.get(l)!)}`)
+    .join(" · ");
+  return `
+    <h3>Skills profile</h3>
+    <p style="color:#64748b;font-size:13px;margin:0 0 6px">Weakest first. Domains and levels come from the question bank; correctness is as reported by the browser.</p>
+    <table style="font-size:14px;border-collapse:collapse">${rows}</table>
+    <p style="font-size:14px"><strong>By level:</strong> ${lv}</p>`;
+}
+
 function quizHtml(name: string, m: Meta, results: Obj[]) {
   const correct = results.filter((r) => r.correct === true).length;
   return `
     <h2>${esc(name)} — Knowledge Quiz</h2>
     <p><strong>${correct}/${results.length}</strong> correct · mode: ${esc(m.mode)} · ${new Date().toDateString()}</p>
     ${cheatHtml(m)}${timerMetaHtml(m)}
+    ${skillsProfileHtml(results)}
     ${results
       .map((r, i) => {
         const prompt = str(r.prompt, 2000);

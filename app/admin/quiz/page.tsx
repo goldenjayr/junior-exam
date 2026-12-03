@@ -7,6 +7,7 @@ import {
 import { quizPresets } from "@/lib/quiz/presets";
 import type { QuizQuestion, QuizMode } from "@/lib/quiz/types";
 import { clampMinutes, minutesToSeconds } from "@/lib/time-attack";
+import { domainLabels, domains, levelLabels, levels, questionTags, skillLabels, skills } from "@/lib/tags";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import QuizPrompt from "@/components/quiz/QuizPrompt";
 
@@ -26,7 +27,7 @@ const types: QuizQuestion["type"][] = [
 const difficultyBadge: Record<QuizQuestion["difficulty"], string> = {
   easy: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300",
   medium: "bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300",
-  hard: "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-300",
+  hard: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
 };
 
 function toggleFilterValue(current: Set<string>, value: string): Set<string> {
@@ -44,6 +45,9 @@ function filterPillClass(active: boolean) {
   }`;
 }
 
+const allTags = new Map(quizQuestions.map((q) => [q.id, questionTags(q)]));
+const presentDomains = domains.filter((d) => [...allTags.values()].some((t) => t.domains.includes(d)));
+
 const examinerIds = ["jayr", "jack", "iven", "andrei", "neil", "pragya"];
 const presetMinutes = [5, 10, 15, 30, 45, 60] as const;
 
@@ -56,6 +60,9 @@ export default function QuizAdminPage() {
   );
   const [topicsFilter, setTopicsFilter] = useState<Set<string>>(() => new Set());
   const [typesFilter, setTypesFilter] = useState<Set<string>>(() => new Set());
+  const [levelFilter, setLevelFilter] = useState<Set<string>>(() => new Set());
+  const [domainFilter, setDomainFilter] = useState<Set<string>>(() => new Set());
+  const [skillFilter, setSkillFilter] = useState<Set<string>>(() => new Set());
   const [onlySelected, setOnlySelected] = useState(false);
   const [examiner, setExaminer] = useState(examinerIds[0]);
   const [mode, setMode] = useState<QuizMode>("assessment");
@@ -73,6 +80,9 @@ export default function QuizAdminPage() {
       (difficultiesFilter.size === 0 || difficultiesFilter.has(q.difficulty)) &&
       (topicsFilter.size === 0 || topicsFilter.has(q.topic)) &&
       (typesFilter.size === 0 || typesFilter.has(q.type)) &&
+      (levelFilter.size === 0 || levelFilter.has(allTags.get(q.id)!.level)) &&
+      (skillFilter.size === 0 || skillFilter.has(allTags.get(q.id)!.skill)) &&
+      (domainFilter.size === 0 || allTags.get(q.id)!.domains.some((d) => domainFilter.has(d))) &&
       (q.prompt + q.topic + q.type)
         .toLowerCase()
         .includes(query.toLowerCase())
@@ -124,10 +134,10 @@ export default function QuizAdminPage() {
   }
 
   return (
-    <main className="min-h-screen bg-background p-6 text-foreground sm:p-8">
+    <main className="min-h-screen bg-background p-6 pb-24 text-foreground sm:p-8 sm:pb-24 lg:pb-8">
       <div className="mx-auto max-w-7xl">
         <header className="mb-6 animate-fade-up">
-          <p className="text-xs font-bold uppercase tracking-widest text-blue-600">
+          <p className="text-xs font-bold uppercase tracking-widest text-blue-700 dark:text-blue-400">
             Admin
           </p>
           <h1 className="text-3xl font-bold">Quiz Builder</h1>
@@ -136,15 +146,15 @@ export default function QuizAdminPage() {
           </p>
         </header>
 
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
-          <section className="animate-fade-up">
-            <div className="sticky top-6 z-10 mb-4 flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm">
+        <div className="grid grid-cols-1 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_340px]">
+          <section className="min-w-0 animate-fade-up">
+            <div className="mb-4 flex flex-col gap-2 rounded-2xl border border-border bg-card p-4 shadow-sm lg:sticky lg:top-6 lg:z-10">
               <input
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search questions…"
-                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none focus:border-blue-400"
+                className="rounded-lg border border-border-strong px-3 py-1.5 text-sm outline-none placeholder:text-muted focus:border-blue-400"
               />
               <div className="flex flex-wrap items-center gap-1.5">
                 <button
@@ -166,7 +176,7 @@ export default function QuizAdminPage() {
                     {d}
                   </button>
                 ))}
-                <span className="mx-1 text-muted-fg">|</span>
+                <span aria-hidden className="mx-1 hidden text-muted-fg sm:inline">|</span>
                 <button
                   type="button"
                   onClick={() => setOnlySelected(!onlySelected)}
@@ -221,6 +231,65 @@ export default function QuizAdminPage() {
                   </button>
                 ))}
               </div>
+              <details className="group rounded-lg border border-border">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-xs font-semibold text-subtle">
+                  <span>
+                    Level, domain and skill
+                    {levelFilter.size + domainFilter.size + skillFilter.size > 0 &&
+                      ` (${levelFilter.size + domainFilter.size + skillFilter.size} active)`}
+                  </span>
+                  <span aria-hidden className="transition-transform group-open:rotate-180">▾</span>
+                </summary>
+                <div className="flex flex-col gap-2 border-t border-border p-3">
+              {(
+                [
+                  ["Level", levels, levelLabels, levelFilter, setLevelFilter],
+                  ["Domain", presentDomains, domainLabels, domainFilter, setDomainFilter],
+                  ["Skill", skills, skillLabels, skillFilter, setSkillFilter],
+                ] as const
+              ).map(([name, values, labels, active, setActive]) => (
+                <div key={name} role="group" aria-label={`${name} filter`} className="flex flex-wrap items-center gap-1.5">
+                  <span className="w-12 text-xs font-semibold text-muted">{name}</span>
+                  <button type="button" onClick={() => setActive(new Set())} className={`${filterPillClass(active.size === 0)} normal-case`}>
+                    all
+                  </button>
+                  {(values as readonly string[]).map((v) => (
+                    <button
+                      key={v}
+                      type="button"
+                      aria-pressed={active.has(v)}
+                      onClick={() => setActive((s) => toggleFilterValue(s, v))}
+                      className={`${filterPillClass(active.has(v))} normal-case`}
+                    >
+                      {(labels as Record<string, string>)[v]}
+                    </button>
+                  ))}
+                </div>
+              ))}
+                </div>
+              </details>
+              <p className="flex items-center gap-3 text-xs text-muted" aria-live="polite">
+                <span>
+                  {visible.length} of {quizQuestions.length} questions
+                </span>
+                {(difficultiesFilter.size + topicsFilter.size + typesFilter.size + levelFilter.size + domainFilter.size + skillFilter.size > 0 || query) && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setQuery("");
+                      setDifficultiesFilter(new Set());
+                      setTopicsFilter(new Set());
+                      setTypesFilter(new Set());
+                      setLevelFilter(new Set());
+                      setDomainFilter(new Set());
+                      setSkillFilter(new Set());
+                    }}
+                    className="font-semibold text-foreground underline underline-offset-2"
+                  >
+                    Clear filters
+                  </button>
+                )}
+              </p>
             </div>
 
             <div className="overflow-hidden rounded-2xl border border-border bg-card">
@@ -276,13 +345,14 @@ export default function QuizAdminPage() {
                           {q.prompt}
                         </span>
                         <span
-                          className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold capitalize ${difficultyBadge[q.difficulty]}`}
+                          className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-bold capitalize ${difficultyBadge[q.difficulty]}`}
                         >
                           {q.difficulty}
                         </span>
                       </span>
                       <span className="mt-0.5 block text-xs capitalize text-muted-fg">
-                        {q.topic} · {q.type}
+                        {q.topic} · {q.type} · {levelLabels[allTags.get(q.id)!.level]} ·{" "}
+                        {allTags.get(q.id)!.domains.map((d) => domainLabels[d]).join(", ")}
                       </span>
                     </span>
                     <button
@@ -307,7 +377,7 @@ export default function QuizAdminPage() {
             </div>
           </section>
 
-          <aside className="animate-fade-up sticky top-6 flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
+          <aside id="quiz-options" className="animate-fade-up sticky top-6 flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
             <div>
               <h2 className="text-sm font-bold">Your Quiz</h2>
               <p className="mt-0.5 text-xs text-muted">
@@ -475,7 +545,7 @@ export default function QuizAdminPage() {
                 </select>
               </label>
 
-              <div className="flex rounded-lg border border-border p-0.5 text-xs font-bold">
+              <div className="flex rounded-lg bg-card-muted p-0.5 text-xs font-bold">
                 {(["assessment", "practice"] as const).map((m) => (
                   <button
                     key={m}
@@ -620,6 +690,27 @@ export default function QuizAdminPage() {
           </aside>
         </div>
       </div>
+
+      {ids.length > 0 && (
+        <div className="fixed inset-x-0 bottom-0 z-20 flex items-center justify-between gap-3 border-t border-border bg-card px-4 py-3 lg:hidden">
+          <span className="text-sm font-semibold">{ids.length} selected</span>
+          <span className="flex gap-2">
+            <a href="#quiz-options" className="rounded-lg border border-border-strong px-3 py-2 text-sm font-semibold">
+              Options
+            </a>
+            <button
+              type="button"
+              onClick={async () => {
+                await navigator.clipboard.writeText(link);
+                setCopied(true);
+              }}
+              className="rounded-lg bg-blue-600 px-3 py-2 text-sm font-bold text-white"
+            >
+              {copied ? "Copied!" : "Copy link"}
+            </button>
+          </span>
+        </div>
+      )}
     </main>
   );
 }
