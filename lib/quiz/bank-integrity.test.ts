@@ -5,6 +5,8 @@ import { quizDiagramKeys } from "./diagram-keys.ts";
 import { quizQuestions } from "./index.ts";
 import { quizPresets as presets } from "./presets.ts";
 import { explainDiagrams } from "./explain-diagrams.ts";
+import { parseNumber } from "./grade.ts";
+import { scenarios } from "./scenarios.ts";
 import { tracks } from "../learn/index.ts";
 
 const ids = new Set(quizQuestions.map((q) => q.id));
@@ -94,3 +96,22 @@ function checkQuestion(q: (typeof quizQuestions)[number]) {
     }
   }
 }
+
+test("case-study questions name a real scenario and sit together, in id order", () => {
+  for (const key of Object.keys(scenarios)) {
+    const qs = quizQuestions.filter((q) => q.scenario === key).map((q) => q.id).sort((a, b) => a - b);
+    for (let i = 1; i < qs.length; i++) assert.equal(qs[i], qs[i - 1] + 1, `scenario ${key} ids not consecutive`);
+  }
+  for (const q of quizQuestions)
+    if (q.scenario) assert.ok(scenarios[q.scenario], `q${q.id}: unknown scenario ${q.scenario}`);
+});
+
+test("estimation answers: canonical text parses to the target, tolerance is sane", () => {
+  for (const q of quizQuestions) {
+    if (q.type !== "fill" || !q.numeric) continue;
+    const { value, tolerance } = q.numeric;
+    assert.ok(tolerance > 0 && tolerance <= 0.5, `q${q.id}: tolerance ${tolerance}`);
+    const shown = parseNumber(q.accept[0]);
+    assert.ok(shown !== null && Math.abs(shown - value) <= tolerance * Math.abs(value), `q${q.id}: accept[0] "${q.accept[0]}" off target`);
+  }
+});

@@ -112,6 +112,34 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 15,
   },
   {
+    name: "Senior System Design",
+    description:
+      "Trade-offs and failure modes: timeouts, retries, breakers, rate limits, locks, replication, sharding, outbox and delivery guarantees.",
+    ids: [424, 425, 427, 431, 432, 434, 435, 436, 438, 440, 441, 442, 445, 446, 448, 450, 451, 453],
+    suggestedMinutes: 30,
+  },
+  {
+    name: "Lead System Design",
+    description:
+      "Judgment calls: fallbacks, load shedding, fail-open vs closed, API deprecation, tenant isolation and what to promise customers.",
+    ids: [426, 429, 430, 433, 437, 444, 449, 452, 454, 459, 462],
+    suggestedMinutes: 20,
+  },
+  {
+    name: "System Design Case Studies",
+    description:
+      "Two scenarios, four linked questions each: a concert on-sale and a webhook delivery service.",
+    ids: [455, 456, 457, 458, 459, 460, 461, 462],
+    suggestedMinutes: 15,
+  },
+  {
+    name: "Back-of-envelope Estimates",
+    description:
+      "Peak traffic, storage and which component saturates first. Answers within a tolerance count.",
+    ids: [438, 439, 440, 443, 460],
+    suggestedMinutes: 10,
+  },
+  {
     name: "Next.js Architecture",
     description:
       "RSC vs client, proxy, route handlers, env boundaries, and caching basics.",

@@ -355,6 +355,7 @@ function QuizPlayer() {
           question={question}
           index={index}
           total={sessionQuestions.length}
+          session={sessionQuestions}
           value={entry?.value ?? null}
           onChange={setValue}
           disabled={locked}

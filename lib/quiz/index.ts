@@ -1,4 +1,6 @@
 import { architectureQuestions } from "./bank/architecture.ts";
+import { systemDesignAQuestions } from "./bank/system-design-a.ts";
+import { systemDesignBQuestions } from "./bank/system-design-b.ts";
 import { cssQuestions } from "./bank/css.ts";
 import { devopsQuestions } from "./bank/devops.ts";
 import { htmlQuestions } from "./bank/html.ts";
@@ -50,6 +52,8 @@ export const quizQuestions: QuizQuestion[] = [
   ...prismaQuestions,
   ...pythonQuestions,
   ...architectureQuestions,
+  ...systemDesignAQuestions,
+  ...systemDesignBQuestions,
   ...nextjsQuestions,
   ...devopsQuestions,
   ...renderingQuestions,
@@ -80,3 +84,4 @@ export function parseQuizIds(raw: string | null): number[] {
 export function getQuizById(id: number): QuizQuestion | undefined {
   return byId.get(id);
 }
+

@@ -17,6 +17,9 @@ export function formatCorrectAnswer(q: QuizQuestion): string {
     case "boolean":
       return q.correct ? "True" : "False";
     case "fill":
+      if (q.numeric)
+        return `${q.accept[0]} (anything within ±${Math.round(q.numeric.tolerance * 100)}% counts)`;
+      return q.accept[0] ?? "(no accepted answer)";
     case "output":
       return q.accept[0] ?? "(no accepted answer)";
     case "order":

@@ -79,6 +79,12 @@ import Probes from "@/components/quiz/diagrams/Probes";
 import MiddlewarePipeline from "@/components/quiz/diagrams/MiddlewarePipeline";
 import TaskGraph from "@/components/quiz/diagrams/TaskGraph";
 import PublicEnv from "@/components/quiz/diagrams/PublicEnv";
+import CircuitBreaker from "@/components/quiz/diagrams/CircuitBreaker";
+import RetryJitter from "@/components/quiz/diagrams/RetryJitter";
+import Outbox from "@/components/quiz/diagrams/Outbox";
+import ReplicationLag from "@/components/quiz/diagrams/ReplicationLag";
+import HotPartition from "@/components/quiz/diagrams/HotPartition";
+import TokenBucket from "@/components/quiz/diagrams/TokenBucket";
 import { quizDiagramKeys, type QuizDiagramKey } from "./diagram-keys";
 
 export { quizDiagramKeys };
@@ -176,6 +182,12 @@ export const quizDiagrams: Record<
   "middleware-pipeline": MiddlewarePipeline,
   "task-graph": TaskGraph,
   "public-env": PublicEnv,
+  "circuit-breaker": CircuitBreaker,
+  "retry-jitter": RetryJitter,
+  "outbox": Outbox,
+  "replication-lag": ReplicationLag,
+  "hot-partition": HotPartition,
+  "token-bucket": TokenBucket,
 };
 
 export function getQuizDiagram(key: string) {

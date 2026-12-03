@@ -50,9 +50,14 @@ export function Diagram({
     <svg viewBox={`0 0 400 ${height}`} role="img" aria-hidden="true" className={className}>
       <defs>
         {(Object.keys(headTone) as Tone[]).map((t) => (
-          <marker key={t} id={`${id}-${t}`} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse">
-            <path d="M0,0 L6,3 L0,6 Z" className={headTone[t]} />
-          </marker>
+          <g key={t}>
+            <marker id={`${id}-${t}`} markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0,0 L6,3 L0,6 Z" className={headTone[t]} />
+            </marker>
+            <marker id={`${id}-${t}-lg`} markerWidth="15" markerHeight="15" refX="12" refY="7" orient="auto" markerUnits="userSpaceOnUse">
+              <path d="M0,0 L14,7 L0,14 Z" className={headTone[t]} />
+            </marker>
+          </g>
         ))}
       </defs>
       <Ctx.Provider value={id}>{children}</Ctx.Provider>
@@ -151,12 +156,15 @@ export function Arrow({
   dashed,
   label,
   labelAt,
+  width = 1.75,
 }: {
   from: [number, number];
   to: [number, number];
   via?: [number, number];
   tone?: Tone;
   dashed?: boolean;
+  /** Stroke width; use it to show volume (a heavier line carries more traffic). */
+  width?: number;
   label?: ReactNode;
   labelAt?: [number, number];
 }) {
@@ -171,9 +179,9 @@ export function Arrow({
         d={d}
         fill="none"
         className={lineTone[tone]}
-        strokeWidth={1.75}
+        strokeWidth={width}
         strokeDasharray={dashed || tone === "bad" ? "5 4" : undefined}
-        markerEnd={`url(#${id}-${tone})`}
+        markerEnd={`url(#${id}-${tone}${width > 3 ? "-lg" : ""})`}
       />
       {label != null && (
         <Text x={lx} y={ly} size={12} tone={tone === "bad" ? "bad" : tone === "good" ? "good" : "subtle"}>
