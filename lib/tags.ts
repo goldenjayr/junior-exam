@@ -113,6 +113,7 @@ const topicDomains: Record<QuizTopic, Domain[]> = {
   devops: ["ci-cd"],
   ai: ["ai-systems"],
   agentic: ["agentic-workflow"],
+  engineering: ["testing"],
 };
 
 const difficultyLevel = { easy: "junior", medium: "mid", hard: "senior" } as const;

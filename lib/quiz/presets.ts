@@ -1,5 +1,6 @@
 export const presetCategories = [
   "System design & platform",
+  "Senior engineering",
   "JavaScript & TypeScript",
   "Frontend",
   "Backend & data",
@@ -18,6 +19,22 @@ export type QuizPreset = {
 };
 
 export const quizPresets: QuizPreset[] = [
+  {
+    name: "Senior Software Engineer",
+    category: "Senior engineering",
+    description:
+      "Judgment across the stack, not system design: testing, security, incidents, concurrency, performance, code review, plus language and framework depth.",
+    ids: [487, 488, 491, 492, 494, 495, 496, 499, 501, 504, 505, 507, 508, 509, 510, 512, 306, 52, 112, 115, 229, 251, 359, 409],
+    suggestedMinutes: 40,
+  },
+  {
+    name: "Senior Engineering Practice",
+    category: "Senior engineering",
+    description:
+      "All 28 practice questions: tests that can fail, authorization and secrets, webhooks, incidents and postmortems, races, leaks, deploy safety, design docs, tech debt.",
+    ids: [487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514],
+    suggestedMinutes: 45,
+  },
   {
     name: "Quick JS Screen",
     category: "JavaScript & TypeScript",
@@ -137,6 +154,14 @@ export const quizPresets: QuizPreset[] = [
       "Reverse proxies, load balancers, CDN, caching, and request-path fundamentals.",
     ids: [331, 332, 333, 334, 335, 337, 339, 340, 341, 342, 343, 344],
     suggestedMinutes: 15,
+  },
+  {
+    name: "System Design Basics 2",
+    category: "System design & platform",
+    description:
+      "More fundamentals for junior and mid: DNS, HTTP caching, stateless servers, scaling, cache-aside, indexes, queues, API design, realtime, availability math.",
+    ids: [463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486],
+    suggestedMinutes: 30,
   },
   {
     name: "Senior System Design",

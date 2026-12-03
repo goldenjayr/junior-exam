@@ -1,6 +1,9 @@
 import { architectureQuestions } from "./bank/architecture.ts";
 import { systemDesignAQuestions } from "./bank/system-design-a.ts";
 import { systemDesignBQuestions } from "./bank/system-design-b.ts";
+import { systemDesignBasicsQuestions } from "./bank/system-design-basics.ts";
+import { engineeringAQuestions } from "./bank/engineering-a.ts";
+import { engineeringBQuestions } from "./bank/engineering-b.ts";
 import { cssQuestions } from "./bank/css.ts";
 import { devopsQuestions } from "./bank/devops.ts";
 import { htmlQuestions } from "./bank/html.ts";
@@ -38,6 +41,7 @@ export const quizTopics = [
   "uiux",
   "ai",
   "agentic",
+  "engineering",
 ] as const satisfies readonly QuizTopic[];
 
 export const quizQuestions: QuizQuestion[] = [
@@ -54,12 +58,15 @@ export const quizQuestions: QuizQuestion[] = [
   ...architectureQuestions,
   ...systemDesignAQuestions,
   ...systemDesignBQuestions,
+  ...systemDesignBasicsQuestions,
   ...nextjsQuestions,
   ...devopsQuestions,
   ...renderingQuestions,
   ...uiuxQuestions,
   ...aiQuestions,
   ...agenticQuestions,
+  ...engineeringAQuestions,
+  ...engineeringBQuestions,
 ].map((q) => {
   const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
   return explainIllustration ? { ...q, explainIllustration } : q;
