@@ -129,6 +129,13 @@ export default function QuizAdminPage() {
     setCopied(false);
   }
 
+  // ponytail: one-step undo for Clear all, only offered while the quiz is still empty
+  const [cleared, setCleared] = useState<number[] | null>(null);
+  function clearAll() {
+    setCleared([...selected]);
+    loadSet([]);
+  }
+
   function loadSet(setIds: number[]) {
     setSelected(new Set(setIds));
     setCopied(false);
@@ -395,13 +402,40 @@ export default function QuizAdminPage() {
           </section>
 
           <aside id="quiz-options" className="animate-fade-up sticky top-6 flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-            <div>
-              <h2 className="text-sm font-bold">Your Quiz</h2>
-              <p className="mt-0.5 text-xs text-muted">
-                {selected.size
-                  ? `${selected.size} questions`
-                  : "No questions selected yet"}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold">Your Quiz</h2>
+                <p aria-live="polite" className="mt-0.5 text-xs text-muted">
+                  {selected.size ? (
+                    `${selected.size} questions`
+                  ) : cleared?.length ? (
+                    <>
+                      Cleared {cleared.length} questions.{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          loadSet(cleared);
+                          setCleared(null);
+                        }}
+                        className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        Undo
+                      </button>
+                    </>
+                  ) : (
+                    "No questions selected yet"
+                  )}
+                </p>
+              </div>
+              {selected.size > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-400"
+                >
+                  Clear all
+                </button>
+              )}
             </div>
 
             <button
@@ -816,7 +850,7 @@ export default function QuizAdminPage() {
                 <button
                   type="button"
                   disabled={!selected.size}
-                  onClick={() => loadSet([])}
+                  onClick={clearAll}
                   className="flex-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-bold disabled:text-muted-fg"
                 >
                   Clear
