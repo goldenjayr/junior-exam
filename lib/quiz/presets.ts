@@ -255,6 +255,38 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 12,
   },
   {
+    name: "Reviewing Agent Code",
+    category: "AI & agents",
+    description:
+      "Spot what's wrong in an agent's change: weakened or mocked tests, missing server checks, swallowed errors, made-up APIs and packages, unproven \"all tests pass\".",
+    ids: [515, 516, 517, 518, 519, 520, 521, 522, 523, 524, 525, 526],
+    suggestedMinutes: 20,
+  },
+  {
+    name: "Directing Agents",
+    category: "AI & agents",
+    description:
+      "Get good work from a coding agent: clear briefs, checkable \"done when\", sizing and planning, parallel work, context files, and when not to delegate.",
+    ids: [527, 528, 529, 530, 531, 532, 533, 534, 535, 536, 537, 538],
+    suggestedMinutes: 20,
+  },
+  {
+    name: "Agent Guardrails & Security",
+    category: "AI & agents",
+    description:
+      "Keep an agent with repo and shell access safe: enforced limits, Always/Ask/Never, least privilege, secrets, prompt injection, approval fatigue, CI as the gate.",
+    ids: [539, 540, 541, 542, 543, 544, 545, 546, 547, 548, 549, 550],
+    suggestedMinutes: 20,
+  },
+  {
+    name: "Shipping LLM Features",
+    category: "AI & agents",
+    description:
+      "Production LLM features: the model suggests and code decides, tool design, retries and deadlines, evals and judges, prompt versions, cost and latency, RAG.",
+    ids: [551, 552, 553, 554, 555, 556, 557, 558, 559, 560, 561, 562],
+    suggestedMinutes: 20,
+  },
+  {
     name: "AI Engineering Basics",
     category: "AI & agents",
     description:
