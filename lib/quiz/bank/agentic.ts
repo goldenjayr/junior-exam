@@ -8,10 +8,10 @@ export const agenticQuestions: QuizQuestion[] = [
     topic: "agentic",
     difficulty: "easy",
     prompt:
-      "Your brief to an agent: \"Product pages are slow. Add caching to the product query.\" It ships a cache that keeps showing old prices after a price change. What was the brief most missing?",
+      "Your brief to an agent: \"Product pages are slow. Add caching to the product query.\" It ships a cache that keeps showing old prices after a price change.\n\nWhat was the brief most missing?",
     options: [
       { id: "b", label: "A persona line casting the agent as a senior performance engineer" },
-      { id: "a", label: "A done-when check that a price change shows up on the page right away" },
+      { id: "a", label: "A \"done when\" check (proof it's finished): a price change shows up on the page right away" },
       { id: "c", label: "An instruction to think step by step and double-check its work" },
       { id: "d", label: "The full contents of every file that reads product data" },
     ],
@@ -88,7 +88,7 @@ export const agenticQuestions: QuizQuestion[] = [
     topic: "agentic",
     difficulty: "medium",
     prompt:
-      "You brief an agent to fix \"expired invite links return a 500\". Which done-when line gives you the strongest evidence the bug is fixed?",
+      "You brief an agent to fix \"expired invite links return a 500\". The brief ends with a \"done when\" line: the evidence the agent must show before it calls the task finished.\n\nWhich \"done when\" line gives the strongest evidence that the bug is fixed?",
     options: [
       { id: "b", label: "The full existing test suite and lint both pass, with the output pasted" },
       { id: "c", label: "You've traced the code path and are confident the 500 can't happen now" },
@@ -123,7 +123,7 @@ export const agenticQuestions: QuizQuestion[] = [
     topic: "agentic",
     difficulty: "medium",
     prompt:
-      "Four tasks: (1) add a DB column + migration, (2) build the API endpoint that reads that column, (3) write docs for an unrelated CLI, (4) fix a CSS bug in the footer. How should you split them across agents?",
+      "You have four tasks:\n- (1) Add a DB column and its migration\n- (2) Build the API endpoint that reads that column\n- (3) Write docs for an unrelated CLI\n- (4) Fix a CSS bug in the footer\n\nHow should you split them across agents?",
     options: [
       { id: "a", label: "One agent does 1 then 2 in sequence; 3 and 4 each get their own agent in parallel" },
       { id: "b", label: "All four run in parallel, each in its own worktree, and you merge at the end" },

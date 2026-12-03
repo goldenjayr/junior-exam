@@ -1,5 +1,18 @@
+export const presetCategories = [
+  "System design & platform",
+  "Senior engineering",
+  "JavaScript & TypeScript",
+  "Frontend",
+  "Backend & data",
+  "AI & agents",
+  "Mixed screens",
+] as const;
+
+export type PresetCategory = (typeof presetCategories)[number];
+
 export type QuizPreset = {
   name: string;
+  category: PresetCategory;
   description: string;
   ids: number[];
   suggestedMinutes?: number;
@@ -7,7 +20,24 @@ export type QuizPreset = {
 
 export const quizPresets: QuizPreset[] = [
   {
+    name: "Senior Software Engineer",
+    category: "Senior engineering",
+    description:
+      "Judgment across the stack, not system design: testing, security, incidents, concurrency, performance, code review, plus language and framework depth.",
+    ids: [487, 488, 491, 492, 494, 495, 496, 499, 501, 504, 505, 507, 508, 509, 510, 512, 306, 52, 112, 115, 229, 251, 359, 409],
+    suggestedMinutes: 40,
+  },
+  {
+    name: "Senior Engineering Practice",
+    category: "Senior engineering",
+    description:
+      "All 28 practice questions: tests that can fail, authorization and secrets, webhooks, incidents and postmortems, races, leaks, deploy safety, design docs, tech debt.",
+    ids: [487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514],
+    suggestedMinutes: 45,
+  },
+  {
     name: "Quick JS Screen",
+    category: "JavaScript & TypeScript",
     description:
       "Core JavaScript fundamentals for a short junior phone/screen: types, arrays, equality, async basics.",
     ids: [1, 2, 6, 9, 12, 17, 19, 23, 24, 4, 26, 29],
@@ -15,6 +45,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "JS Logic Trace",
+    category: "JavaScript & TypeScript",
     description:
       "Junior–mid code-tracing: closures, this, references, TDZ, mutation, and event-loop order.",
     ids: [301, 302, 303, 304, 305, 306, 307, 308, 309, 310],
@@ -22,6 +53,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "JS Event Loop",
+    category: "JavaScript & TypeScript",
     description:
       "Microtask vs macrotask ordering: sync, Promises, queueMicrotask, and nested setTimeout.",
     ids: [303, 306, 308, 311, 312, 313],
@@ -29,6 +61,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "JS Hotspots",
+    category: "JavaScript & TypeScript",
     description:
       "Click the buggy line: const reassign, TDZ, null access, freeze, bad calls, await, and iterables.",
     ids: [304, 307, 309, 314, 315, 316, 317, 318],
@@ -36,6 +69,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "TypeScript Essentials",
+    category: "JavaScript & TypeScript",
     description:
       "Static typing, unions, utilities, narrowing, and common junior TS interview topics.",
     ids: [31, 32, 33, 34, 36, 38, 39, 42, 47, 49, 51, 55, 56, 57, 59],
@@ -43,6 +77,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "TS Deep Dive",
+    category: "JavaScript & TypeScript",
     description:
       "Diverse TS practice: hotspots, Pick/Omit, narrowing snippets, unknown handling, never/Record, and utilities.",
     ids: [319, 320, 321, 322, 323, 324, 325, 326, 327, 328, 329, 330],
@@ -50,6 +85,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "React Essentials",
+    category: "Frontend",
     description:
       "Hooks, lists, effects, immutability, and common junior React pitfalls.",
     ids: [91, 92, 93, 94, 95, 96, 99, 102, 107, 108, 111, 115, 116, 119],
@@ -57,6 +93,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Tailwind Sprint",
+    category: "Frontend",
     description:
       "Utility-first layout, spacing, responsive prefixes, and variants.",
     ids: [61, 62, 63, 64, 66, 69, 72, 73, 77, 78, 79, 85],
@@ -64,6 +101,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "CSS Fundamentals",
+    category: "Frontend",
     description:
       "Box model, cascade, flex/grid, selectors, and responsive basics for juniors.",
     ids: [181, 182, 183, 184, 186, 189, 192, 193, 196, 197, 199, 203],
@@ -71,6 +109,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Node API Basics",
+    category: "Backend & data",
     description:
       "Runtime basics, core modules, HTTP, env config, and Express-style pipeline thinking.",
     ids: [151, 152, 154, 156, 157, 159, 163, 165, 167, 170, 171, 175],
@@ -78,6 +117,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "PostgreSQL Essentials",
+    category: "Backend & data",
     description:
       "SELECT/JOIN/aggregates, keys, and junior Postgres pitfalls.",
     ids: [211, 212, 213, 214, 216, 219, 221, 222, 224, 226, 228, 230, 233],
@@ -85,6 +125,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Prisma Essentials",
+    category: "Backend & data",
     description:
       "Schema modeling, relations, and Client CRUD/query args.",
     ids: [241, 242, 243, 244, 246, 249, 251, 252, 254, 256, 258, 260, 263],
@@ -92,6 +133,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Python Essentials",
+    category: "Backend & data",
     description:
       "Core Python types, control flow, and list/dict interview idioms.",
     ids: [271, 272, 273, 274, 276, 279, 281, 282, 284, 286, 288, 290, 293],
@@ -99,6 +141,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Data Layer Blitz",
+    category: "Backend & data",
     description:
       "Mixed Postgres + Prisma for a short data-layer screen.",
     ids: [211, 214, 219, 224, 230, 241, 244, 249, 254, 260],
@@ -106,13 +149,23 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "System Design Basics",
+    category: "System design & platform",
     description:
       "Reverse proxies, load balancers, CDN, caching, and request-path fundamentals.",
     ids: [331, 332, 333, 334, 335, 337, 339, 340, 341, 342, 343, 344],
     suggestedMinutes: 15,
   },
   {
+    name: "System Design Basics 2",
+    category: "System design & platform",
+    description:
+      "More fundamentals for junior and mid: DNS, HTTP caching, stateless servers, scaling, cache-aside, indexes, queues, API design, realtime, availability math.",
+    ids: [463, 464, 465, 466, 467, 468, 469, 470, 471, 472, 473, 474, 475, 476, 477, 478, 479, 480, 481, 482, 483, 484, 485, 486],
+    suggestedMinutes: 30,
+  },
+  {
     name: "Senior System Design",
+    category: "System design & platform",
     description:
       "Trade-offs and failure modes: timeouts, retries, breakers, rate limits, locks, replication, sharding, outbox and delivery guarantees.",
     ids: [424, 425, 427, 431, 432, 434, 435, 436, 438, 440, 441, 442, 445, 446, 448, 450, 451, 453],
@@ -120,6 +173,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Lead System Design",
+    category: "System design & platform",
     description:
       "Judgment calls: fallbacks, load shedding, fail-open vs closed, API deprecation, tenant isolation and what to promise customers.",
     ids: [426, 429, 430, 433, 437, 444, 449, 452, 454, 459, 462],
@@ -127,6 +181,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "System Design Case Studies",
+    category: "System design & platform",
     description:
       "Two scenarios, four linked questions each: a concert on-sale and a webhook delivery service.",
     ids: [455, 456, 457, 458, 459, 460, 461, 462],
@@ -134,6 +189,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Back-of-envelope Estimates",
+    category: "System design & platform",
     description:
       "System design sizing: peak traffic, storage and which component saturates first. Answers within a tolerance count.",
     ids: [438, 439, 440, 443, 460],
@@ -141,6 +197,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Next.js Architecture",
+    category: "Frontend",
     description:
       "RSC vs client, proxy, route handlers, env boundaries, and caching basics.",
     ids: [349, 350, 351, 352, 353, 354, 356, 357, 358, 359, 360, 362],
@@ -148,6 +205,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "DevOps Screen",
+    category: "System design & platform",
     description:
       "CI/CD, containers, proxies, health checks, and blue-green/rolling intros.",
     ids: [365, 366, 367, 368, 369, 371, 372, 373, 374, 376, 378, 380],
@@ -155,6 +213,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Platform Blitz",
+    category: "System design & platform",
     description:
       "Mixed architecture, Next.js, and DevOps for a short platform screen.",
     ids: [331, 335, 340, 342, 349, 352, 357, 359, 365, 368, 371, 373],
@@ -162,6 +221,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Full Stack Blitz",
+    category: "Mixed screens",
     description:
       "Mixed junior topics across JS, TS, React, HTML, CSS, Tailwind, Node, PostgreSQL, Prisma, Python, and platform basics.",
     ids: [
@@ -180,6 +240,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Rendering Strategies",
+    category: "Frontend",
     description:
       "SSG, SSR, ISR, CSR, streaming, Server Components, edge, and cache layers — scenario-based.",
     ids: [381, 382, 383, 384, 385, 386, 387, 388, 389, 390, 391, 392],
@@ -187,6 +248,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "UI/UX Judgment",
+    category: "Frontend",
     description:
       "Hierarchy, UI states, tokens, accessibility, motion, forms, and perceived performance.",
     ids: [393, 394, 395, 396, 397, 398, 399, 400, 401, 402],
@@ -194,6 +256,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "AI Engineering Basics",
+    category: "AI & agents",
     description:
       "Context windows, RAG, structured output, tool use, evals, prompt injection, and cost.",
     ids: [403, 404, 405, 406, 407, 408, 409, 410, 411, 412],
@@ -201,6 +264,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Agentic Workflow",
+    category: "AI & agents",
     description:
       "Briefing agents, instruction files, small slices, definitions of done, and reviewing diffs.",
     ids: [413, 414, 415, 416, 417, 418, 419, 420, 421, 422],
@@ -208,6 +272,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Architect Blitz",
+    category: "Mixed screens",
     description:
       "Mixed rendering, system design, UI/UX, AI, and agentic workflow — the modern builder's screen.",
     ids: [382, 385, 388, 392, 335, 340, 394, 398, 401, 404, 406, 408, 413, 418, 419],
@@ -215,6 +280,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Time Attack 10",
+    category: "Mixed screens",
     description:
       "Ten varied easy/medium items meant to pair with a tight countdown.",
     ids: [1, 32, 62, 92, 122, 152, 211, 271, 181, 241],
@@ -222,6 +288,7 @@ export const quizPresets: QuizPreset[] = [
   },
   {
     name: "Junior Knowledge Full",
+    category: "Mixed screens",
     description:
       "Broad bank sweep: first 12 questions from each topic, including Python, for a longer knowledge check.",
     ids: [
@@ -255,3 +322,10 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 90,
   },
 ];
+
+/** Union of several presets' questions, first occurrence wins; `overlap` counts dropped duplicates. */
+export function combinePresets(presets: QuizPreset[]): { ids: number[]; overlap: number } {
+  const all = presets.flatMap((p) => p.ids);
+  const ids = [...new Set(all)];
+  return { ids, overlap: all.length - ids.length };
+}

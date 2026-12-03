@@ -91,7 +91,7 @@ export const cssQuestions: QuizQuestion[] = [
     topic: "css",
     difficulty: "medium",
     prompt:
-      "Which `font-size` values get bigger when a user raises the browser's default font size (the font-size setting, not page zoom)? Assume no ancestor sets a px font size. (select all)",
+      "A user raises the browser's default font size in its settings (not page zoom). No ancestor element sets a px font size.\n\nWhich `font-size` values get bigger? (select all)",
     options: [
       { id: "a", label: "font-size: 1.125rem" },
       { id: "b", label: "font-size: 1.125em" },
@@ -108,7 +108,7 @@ export const cssQuestions: QuizQuestion[] = [
     topic: "css",
     difficulty: "medium",
     prompt:
-      "With the default `box-sizing: content-box`, which values add to the width an element actually takes up on screen, border edge to border edge? (select all)",
+      "An element uses the default `box-sizing: content-box`.\n\nWhich values count toward its width measured from border edge to border edge? (select all)",
     options: [
       { id: "a", label: "width (the content box)" },
       { id: "b", label: "padding" },
@@ -198,7 +198,7 @@ export const cssQuestions: QuizQuestion[] = [
     topic: "css",
     difficulty: "medium",
     prompt:
-      "Designers disliked focus rings on mouse click, so an agent wrote `button:focus { outline: none; }`. Which pseudo-class should focus styles target instead, so keyboard users still see a ring and mouse clicks usually don't? (include the colon)",
+      "Designers disliked seeing focus rings after a mouse click, so an agent wrote `button:focus { outline: none; }`. Now keyboard users can't see focus either.\n\nThe goal: keyboard users see a ring, mouse clicks usually don't.\n\nWhich pseudo-class should the focus styles target? (include the colon)",
     accept: [":focus-visible", "focus-visible"],
     placeholder: "pseudo-class",
     explanation:

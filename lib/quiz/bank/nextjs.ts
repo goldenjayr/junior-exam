@@ -5,10 +5,10 @@ export const nextjsQuestions: QuizQuestion[] = [
     id: 349,
     type: "single",
     topic: "nextjs",
-    difficulty: "easy",
-    prompt: "In Next.js 16, when and on which runtime does Proxy (proxy.ts, formerly middleware.ts) run?",
+    difficulty: "medium",
+    prompt: "In Next.js 16, `middleware.ts` was renamed to Proxy (`proxy.ts`).\n\nWhen does Proxy run, and on which runtime?",
     options: [
-      { id: "b", label: "Before the matched route renders, always on the Edge runtime" },
+      { id: "b", label: "Before the matched route renders, on the Edge runtime only" },
       { id: "c", label: "After the route renders, to post-process the HTML response" },
       { id: "d", label: "In the browser, just before a client-side navigation starts" },
       { id: "a", label: "Before the matched route renders, on the Node.js runtime" },

@@ -24,3 +24,12 @@ test("parseQuizPrompt extracts a fenced code block", () => {
     assert.strictEqual(parts[1].code, 'console.log("S");\nsetTimeout(() => {}, 0);');
   }
 });
+
+test("splitLead keeps the last paragraph as the question", async () => {
+  const { splitLead, bulletItems } = await import("./prompt.ts");
+  assert.deepStrictEqual(splitLead("Just a question?"), { context: [], question: "Just a question?" });
+  const s = splitLead("A shop runs 6 servers.\n\n- 20 connections each\n- 40 ms per query\n\nWhat runs out first?");
+  assert.deepStrictEqual(s.question, "What runs out first?");
+  assert.deepStrictEqual(bulletItems(s.context[1]), ["20 connections each", "40 ms per query"]);
+  assert.strictEqual(bulletItems(s.context[0]), null);
+});

@@ -1,5 +1,5 @@
 "use client";
-import { parseQuizPrompt } from "@/lib/quiz/prompt";
+import { bulletItems, parseQuizPrompt, splitLead } from "@/lib/quiz/prompt";
 
 export default function QuizPrompt({ prompt }: { prompt: string }) {
   const parts = parseQuizPrompt(prompt);
@@ -24,13 +24,27 @@ export default function QuizPrompt({ prompt }: { prompt: string }) {
         const text = part.text.trim();
         if (!text) return null;
         if (i === headingIndex) {
+          const { context, question } = splitLead(text);
           return (
-            <h2
-              key={i}
-              className="text-xl font-bold leading-snug whitespace-pre-wrap text-foreground sm:text-2xl"
-            >
-              {text}
-            </h2>
+            <div key={i} className="space-y-3">
+              {context.map((para, j) => {
+                const items = bulletItems(para);
+                return items ? (
+                  <ul key={j} className="list-disc space-y-1 pl-5 text-base leading-relaxed text-foreground">
+                    {items.map((item, k) => (
+                      <li key={k}>{item}</li>
+                    ))}
+                  </ul>
+                ) : (
+                  <p key={j} className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
+                    {para}
+                  </p>
+                );
+              })}
+              <h2 className="text-xl font-bold leading-snug whitespace-pre-wrap text-foreground sm:text-2xl">
+                {question}
+              </h2>
+            </div>
           );
         }
         return (

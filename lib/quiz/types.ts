@@ -16,7 +16,8 @@ export type QuizTopic =
   | "rendering"
   | "uiux"
   | "ai"
-  | "agentic";
+  | "agentic"
+  | "engineering";
 
 export type QuizDifficulty = "easy" | "medium" | "hard";
 

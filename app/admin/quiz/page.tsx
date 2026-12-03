@@ -4,7 +4,7 @@ import {
   quizQuestions,
   quizTopics,
 } from "@/lib/quiz/index";
-import { quizPresets } from "@/lib/quiz/presets";
+import { combinePresets, presetCategories, quizPresets, type PresetCategory } from "@/lib/quiz/presets";
 import type { QuizQuestion, QuizMode } from "@/lib/quiz/types";
 import { clampMinutes, minutesToSeconds } from "@/lib/time-attack";
 import { domainLabels, domains, levelLabels, levels, questionTags, skillLabels, skills } from "@/lib/tags";
@@ -74,10 +74,20 @@ export default function QuizAdminPage() {
   const presetSearch = useRef<HTMLInputElement>(null);
   const [presetQuery, setPresetQuery] = useState("");
   const presetWords = presetQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const [presetCategory, setPresetCategory] = useState<PresetCategory | "all">("all");
+  const [picked, setPicked] = useState<string[]>([]);
   const shownPresets = quizPresets.filter((p) => {
-    const text = `${p.name} ${p.description}`.toLowerCase();
-    return presetWords.every((w) => text.includes(w));
+    const text = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+    return (presetCategory === "all" || p.category === presetCategory) && presetWords.every((w) => text.includes(w));
   });
+  const pickedPresets = quizPresets.filter((p) => picked.includes(p.name));
+  const combined = combinePresets(pickedPresets);
+  const togglePicked = (name: string) =>
+    setPicked((xs) => (xs.includes(name) ? xs.filter((x) => x !== name) : [...xs, name]));
+  function applyPicked(add: boolean) {
+    loadSet(add ? [...selected, ...combined.ids] : combined.ids);
+    presetDialog.current?.close();
+  }
   const previewDialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<QuizQuestion | null>(null);
 
@@ -117,6 +127,13 @@ export default function QuizAdminPage() {
       return next;
     });
     setCopied(false);
+  }
+
+  // ponytail: one-step undo for Clear all, only offered while the quiz is still empty
+  const [cleared, setCleared] = useState<number[] | null>(null);
+  function clearAll() {
+    setCleared([...selected]);
+    loadSet([]);
   }
 
   function loadSet(setIds: number[]) {
@@ -385,38 +402,68 @@ export default function QuizAdminPage() {
           </section>
 
           <aside id="quiz-options" className="animate-fade-up sticky top-6 flex flex-col gap-4 rounded-2xl border border-border bg-card p-5">
-            <div>
-              <h2 className="text-sm font-bold">Your Quiz</h2>
-              <p className="mt-0.5 text-xs text-muted">
-                {selected.size
-                  ? `${selected.size} questions`
-                  : "No questions selected yet"}
-              </p>
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-bold">Your Quiz</h2>
+                <p aria-live="polite" className="mt-0.5 text-xs text-muted">
+                  {selected.size ? (
+                    `${selected.size} questions`
+                  ) : cleared?.length ? (
+                    <>
+                      Cleared {cleared.length} questions.{" "}
+                      <button
+                        type="button"
+                        onClick={() => {
+                          loadSet(cleared);
+                          setCleared(null);
+                        }}
+                        className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        Undo
+                      </button>
+                    </>
+                  ) : (
+                    "No questions selected yet"
+                  )}
+                </p>
+              </div>
+              {selected.size > 0 && (
+                <button
+                  type="button"
+                  onClick={clearAll}
+                  className="shrink-0 rounded-lg px-2 py-1 text-xs font-semibold text-red-700 hover:bg-red-500/10 dark:text-red-400"
+                >
+                  Clear all
+                </button>
+              )}
             </div>
 
             <button
               type="button"
               onClick={() => {
                 setPresetQuery("");
+                setPresetCategory("all");
+                setPicked([]);
                 presetDialog.current?.showModal();
                 presetSearch.current?.focus();
               }}
               className="rounded-lg border border-border-strong bg-card px-3 py-2 text-left text-sm font-semibold hover:border-blue-400 hover:text-blue-600"
             >
-              Start from a preset…
+              Start from presets…
             </button>
 
             <dialog
               ref={presetDialog}
               closedby="any"
-              className="mx-auto mt-[6vh] w-[min(56rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm open:animate-pop"
+              aria-labelledby="preset-title"
+              className="mx-auto mt-[3vh] max-h-[94vh] w-[min(80rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm open:flex open:animate-pop"
             >
-              <div className="p-6 sm:p-8">
-                <div className="mb-5 flex items-start justify-between">
+              <div className="px-6 pt-6 sm:px-8 sm:pt-8">
+                <div className="mb-4 flex items-start justify-between">
                   <div>
-                    <h2 className="text-xl font-bold">Quiz presets</h2>
+                    <h2 id="preset-title" className="text-xl font-bold">Quiz presets</h2>
                     <p className="text-sm text-muted">
-                      Pick a starting set — edit afterwards.
+                      Pick one or more. Their questions are combined, each one once.
                     </p>
                   </div>
                   <button
@@ -428,7 +475,7 @@ export default function QuizAdminPage() {
                     ×
                   </button>
                 </div>
-                <div className="mb-4 flex flex-wrap items-center gap-3">
+                <div className="mb-3 flex flex-wrap items-center gap-3">
                   <label htmlFor="preset-search" className="sr-only">
                     Search presets
                   </label>
@@ -438,51 +485,131 @@ export default function QuizAdminPage() {
                     type="search"
                     value={presetQuery}
                     onChange={(e) => setPresetQuery(e.target.value)}
-                    placeholder="Search presets, e.g. system design, senior, react"
+                    placeholder="Search, e.g. senior, react"
                     className="min-w-0 flex-1 rounded-lg border border-border-strong bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-fg focus:border-blue-400"
                   />
                   <span aria-live="polite" className="text-xs text-muted-fg">
                     {shownPresets.length} of {quizPresets.length}
                   </span>
                 </div>
+                <div role="group" aria-label="Category" className="-mx-6 mb-4 flex gap-1.5 overflow-x-auto px-6 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
+                  {(["all", ...presetCategories] as const).map((c) => (
+                    <button
+                      key={c}
+                      type="button"
+                      aria-pressed={presetCategory === c}
+                      onClick={() => setPresetCategory(c)}
+                      className={`shrink-0 whitespace-nowrap ${filterPillClass(presetCategory === c).replace(" capitalize", "")}`}
+                    >
+                      {c === "all" ? "All" : c}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
                 {shownPresets.length === 0 && (
                   <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">
-                    No preset matches “{presetQuery}”.{" "}
+                    No preset matches{presetQuery ? ` “${presetQuery}”` : ""}
+                    {presetCategory !== "all" ? ` in ${presetCategory}` : ""}.{" "}
                     <button
                       type="button"
                       onClick={() => {
                         setPresetQuery("");
+                        setPresetCategory("all");
                         presetSearch.current?.focus();
                       }}
                       className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
                     >
-                      Clear search
+                      Show all presets
                     </button>
                   </p>
                 )}
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {shownPresets.map((p) => (
+                {presetCategories.map((cat) => {
+                  const inCat = shownPresets.filter((p) => p.category === cat);
+                  if (inCat.length === 0) return null;
+                  return (
+                    <section key={cat} aria-labelledby={`cat-${cat}`} className="mb-6 last:mb-0">
+                      <h3 id={`cat-${cat}`} className="mb-2 text-sm font-bold text-subtle">
+                        {cat}
+                      </h3>
+                      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                        {inCat.map((p) => {
+                          const on = picked.includes(p.name);
+                          return (
+                            <button
+                              key={p.name}
+                              type="button"
+                              aria-pressed={on}
+                              onClick={() => togglePicked(p.name)}
+                              className={`relative flex flex-col items-start rounded-xl border p-4 pr-10 text-left transition-colors ${
+                                on
+                                  ? "border-blue-500 bg-blue-500/10 ring-1 ring-blue-500"
+                                  : "border-border hover:border-blue-400"
+                              }`}
+                            >
+                              <span
+                                aria-hidden
+                                className={`absolute right-3 top-3 grid h-5 w-5 place-items-center rounded border text-xs font-bold ${
+                                  on ? "border-blue-600 bg-blue-600 text-white" : "border-border-strong"
+                                }`}
+                              >
+                                {on ? "✓" : ""}
+                              </span>
+                              <span className="block font-semibold">{p.name}</span>
+                              <span className="mt-1 block text-sm text-muted">{p.description}</span>
+                              <span className="mt-2 block text-xs text-muted-fg">
+                                {p.ids.length} questions
+                                {p.suggestedMinutes ? ` · ~${p.suggestedMinutes} min` : ""}
+                              </span>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </section>
+                  );
+                })}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border bg-card px-6 py-4 sm:px-8">
+                <p aria-live="polite" className="text-sm text-muted">
+                  {picked.length === 0 ? (
+                    "No presets picked yet."
+                  ) : (
+                    <>
+                      <span className="font-semibold text-foreground">
+                        {picked.length} {picked.length === 1 ? "preset" : "presets"} · {combined.ids.length} questions
+                      </span>
+                      {combined.overlap > 0 && ` (${combined.overlap} duplicates dropped)`}{" "}
+                      <button
+                        type="button"
+                        onClick={() => setPicked([])}
+                        className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        Clear
+                      </button>
+                    </>
+                  )}
+                </p>
+                <div className="flex gap-2">
+                  {selected.size > 0 && (
                     <button
-                      key={p.name}
                       type="button"
-                      onClick={() => {
-                        loadSet(p.ids);
-                        presetDialog.current?.close();
-                      }}
-                      className="rounded-xl border border-border p-4 text-left hover:border-blue-400 hover:shadow-md"
+                      disabled={picked.length === 0}
+                      onClick={() => applyPicked(true)}
+                      className="rounded-lg border border-border-strong px-3 py-2 text-sm font-semibold hover:border-blue-400 disabled:cursor-not-allowed disabled:opacity-50"
                     >
-                      <span className="block font-semibold">{p.name}</span>
-                      <span className="mt-1 block text-sm text-muted">
-                        {p.description}
-                      </span>
-                      <span className="mt-2 block text-xs text-muted-fg">
-                        {p.ids.length} questions
-                        {p.suggestedMinutes
-                          ? ` · ~${p.suggestedMinutes} min`
-                          : ""}
-                      </span>
+                      Add to my {selected.size}
                     </button>
-                  ))}
+                  )}
+                  <button
+                    type="button"
+                    disabled={picked.length === 0}
+                    onClick={() => applyPicked(false)}
+                    className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-bold text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-50"
+                  >
+                    {selected.size > 0 ? "Replace selection" : "Use questions"}
+                  </button>
                 </div>
               </div>
             </dialog>
@@ -723,7 +850,7 @@ export default function QuizAdminPage() {
                 <button
                   type="button"
                   disabled={!selected.size}
-                  onClick={() => loadSet([])}
+                  onClick={clearAll}
                   className="flex-1 rounded-lg border border-border-strong px-3 py-1.5 text-sm font-bold disabled:text-muted-fg"
                 >
                   Clear

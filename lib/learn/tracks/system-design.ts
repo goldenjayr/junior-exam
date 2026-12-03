@@ -37,7 +37,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Make the API horizontally scalable: remove in-memory session storage and local-disk uploads; move sessions to Redis and uploads to object storage. Add a /healthz endpoint that checks DB connectivity. Done when two instances behind a load balancer serve the same user without session loss.",
       reviewChecklist: ["Is any state still kept in process memory or local disk?", "Does the health check verify real dependencies?", "Are sticky sessions being used as a crutch?"],
       related: ["requirements-first", "caching-strategies", "observability"],
-      quizIds: [331, 336, 337, 341, 342],
+      quizIds: [331, 336, 337, 341, 342, 469, 472, 473],
     },
     {
       slug: "caching-strategies",
@@ -51,7 +51,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Add cache-aside caching for GET /products/:id with Redis: key `product:{id}`, TTL 10 minutes, delete the key on product update/delete, and coalesce concurrent misses for the same key. Log hit/miss. Done when tests cover hit, miss, and invalidation on update.",
       reviewChecklist: ["Is there an invalidation on every write path (update, delete, bulk import)?", "Is the TTL a deliberate choice?", "Is anything user-specific cached under a shared key?"],
       related: ["horizontal-scaling", "data-scaling"],
-      quizIds: [340, 345, 333, 334],
+      quizIds: [340, 345, 333, 334, 468, 470, 474],
     },
     {
       slug: "queues-async",
@@ -65,7 +65,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Move welcome-email sending out of the signup request into a background job. Enqueue {userId} after the user row commits; the worker loads the user, sends the email, and is idempotent (skip if already sent). Retry with exponential backoff up to 5 times, then dead-letter. Done when signup responds without waiting for the email provider and a test proves a retried job sends only one email.",
       reviewChecklist: ["Is the job enqueued only after the DB transaction commits?", "Is the worker idempotent?", "Is there a dead-letter path and an alert on it?"],
       related: ["idempotency", "observability"],
-      quizIds: [346, 347, 442, 447, 448, 450, 451],
+      quizIds: [346, 347, 442, 447, 448, 450, 451, 483],
     },
     {
       slug: "idempotency",
@@ -93,7 +93,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "The orders list endpoint is slow. Before changing architecture: log the SQL, run EXPLAIN ANALYZE, add the missing composite index for (user_id, created_at DESC), and remove N+1 queries by batching. Report before/after timings. Done when p95 is under 100ms on the seed dataset.",
       reviewChecklist: ["Did the agent measure before and after?", "Was an index added via a migration, not by hand?", "Did it fix N+1 instead of caching around it?"],
       related: ["caching-strategies", "consistency"],
-      quizIds: [338, 444, 445, 446],
+      quizIds: [338, 444, 445, 446, 480, 481, 482],
     },
     {
       slug: "consistency",
@@ -107,7 +107,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Classify each data flow in this feature as needing strong or eventual consistency, with one sentence of reasoning each. For eventual flows, describe what the user sees during lag and add read-your-own-writes for the author's view.",
       reviewChecklist: ["Is money/inventory/permission data strongly consistent?", "Does the UX handle lag for eventual data (e.g. user sees their own post immediately)?"],
       related: ["data-scaling", "idempotency"],
-      quizIds: [441, 457],
+      quizIds: [441, 457, 464],
     },
     {
       slug: "rate-limiting",
@@ -135,7 +135,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Add structured JSON logging with a per-request id propagated to downstream calls, record latency and status per route, and expose error rate and p95 latency. Never log tokens, passwords, or full request bodies. Done when one failing request can be traced end to end from its id.",
       reviewChecklist: ["Is there a correlation/request id?", "Are secrets and PII excluded from logs?", "Are alerts tied to user-facing symptoms?"],
       related: ["queues-async", "horizontal-scaling"],
-      quizIds: [370, 373, 342],
+      quizIds: [370, 373, 342, 471],
     },
   ],
 };

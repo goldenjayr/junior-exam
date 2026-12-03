@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import { quizDiagramKeys } from "./diagram-keys.ts";
 import { quizQuestions } from "./index.ts";
-import { quizPresets as presets } from "./presets.ts";
+import { combinePresets, quizPresets as presets } from "./presets.ts";
 import { explainDiagrams } from "./explain-diagrams.ts";
 import { parseNumber } from "./grade.ts";
 import { scenarios } from "./scenarios.ts";
@@ -114,4 +114,12 @@ test("estimation answers: canonical text parses to the target, tolerance is sane
     const shown = parseNumber(q.accept[0]);
     assert.ok(shown !== null && Math.abs(shown - value) <= tolerance * Math.abs(value), `q${q.id}: accept[0] "${q.accept[0]}" off target`);
   }
+});
+
+test("combining presets keeps each question once", () => {
+  const [a, b] = [presets.find((p) => p.name === "System Design Basics")!, presets.find((p) => p.name === "Platform Blitz")!];
+  const { ids, overlap } = combinePresets([a, b]);
+  assert.equal(ids.length, new Set([...a.ids, ...b.ids]).size);
+  assert.equal(ids.length + overlap, a.ids.length + b.ids.length);
+  assert.ok(overlap > 0, "these two presets share questions");
 });

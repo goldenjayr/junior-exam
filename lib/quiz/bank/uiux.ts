@@ -169,7 +169,7 @@ export const uiuxQuestions: QuizQuestion[] = [
     items: [
       { id: "goal", label: "State the user and the job the screen does" },
       { id: "refs", label: "Gather references and pick a direction" },
-      { id: "tokens", label: "Fix tokens/constraints (type, space, color)" },
+      { id: "tokens", label: "Set tokens and constraints (type, space, color)" },
       { id: "build", label: "Have the agent build all states" },
       { id: "review", label: "Review screenshots at mobile + desktop, light + dark" },
     ],
