@@ -71,6 +71,13 @@ export default function QuizAdminPage() {
   const [customMin, setCustomMin] = useState(20);
   const [shuffle, setShuffle] = useState(false);
   const presetDialog = useRef<HTMLDialogElement>(null);
+  const presetSearch = useRef<HTMLInputElement>(null);
+  const [presetQuery, setPresetQuery] = useState("");
+  const presetWords = presetQuery.toLowerCase().split(/\s+/).filter(Boolean);
+  const shownPresets = quizPresets.filter((p) => {
+    const text = `${p.name} ${p.description}`.toLowerCase();
+    return presetWords.every((w) => text.includes(w));
+  });
   const previewDialog = useRef<HTMLDialogElement>(null);
   const [preview, setPreview] = useState<QuizQuestion | null>(null);
 
@@ -389,7 +396,11 @@ export default function QuizAdminPage() {
 
             <button
               type="button"
-              onClick={() => presetDialog.current?.showModal()}
+              onClick={() => {
+                setPresetQuery("");
+                presetDialog.current?.showModal();
+                presetSearch.current?.focus();
+              }}
               className="rounded-lg border border-border-strong bg-card px-3 py-2 text-left text-sm font-semibold hover:border-blue-400 hover:text-blue-600"
             >
               Start from a preset…
@@ -398,7 +409,7 @@ export default function QuizAdminPage() {
             <dialog
               ref={presetDialog}
               closedby="any"
-              className="m-auto w-[min(56rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm open:animate-pop"
+              className="mx-auto mt-[6vh] w-[min(56rem,calc(100vw-2rem))] rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm open:animate-pop"
             >
               <div className="p-6 sm:p-8">
                 <div className="mb-5 flex items-start justify-between">
@@ -417,8 +428,40 @@ export default function QuizAdminPage() {
                     ×
                   </button>
                 </div>
+                <div className="mb-4 flex flex-wrap items-center gap-3">
+                  <label htmlFor="preset-search" className="sr-only">
+                    Search presets
+                  </label>
+                  <input
+                    id="preset-search"
+                    ref={presetSearch}
+                    type="search"
+                    value={presetQuery}
+                    onChange={(e) => setPresetQuery(e.target.value)}
+                    placeholder="Search presets, e.g. system design, senior, react"
+                    className="min-w-0 flex-1 rounded-lg border border-border-strong bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-fg focus:border-blue-400"
+                  />
+                  <span aria-live="polite" className="text-xs text-muted-fg">
+                    {shownPresets.length} of {quizPresets.length}
+                  </span>
+                </div>
+                {shownPresets.length === 0 && (
+                  <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">
+                    No preset matches “{presetQuery}”.{" "}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setPresetQuery("");
+                        presetSearch.current?.focus();
+                      }}
+                      className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+                    >
+                      Clear search
+                    </button>
+                  </p>
+                )}
                 <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {quizPresets.map((p) => (
+                  {shownPresets.map((p) => (
                     <button
                       key={p.name}
                       type="button"
