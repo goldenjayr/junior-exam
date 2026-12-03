@@ -1,6 +1,7 @@
 export const presetCategories = [
   "System design & platform",
   "Senior engineering",
+  "Web security & auth",
   "JavaScript & TypeScript",
   "Frontend",
   "Backend & data",
@@ -34,6 +35,22 @@ export const quizPresets: QuizPreset[] = [
       "All 28 practice questions: tests that can fail, authorization and secrets, webhooks, incidents and postmortems, races, leaks, deploy safety, design docs, tech debt.",
     ids: [487, 488, 489, 490, 491, 492, 493, 494, 495, 496, 497, 498, 499, 500, 501, 502, 503, 504, 505, 506, 507, 508, 509, 510, 511, 512, 513, 514],
     suggestedMinutes: 45,
+  },
+  {
+    name: "Web Security Basics",
+    category: "Web security & auth",
+    description:
+      "XSS and escaping, CSRF and SameSite cookies, what CORS does and doesn't do, CSP, cookie flags, clickjacking, open redirects.",
+    ids: [563, 564, 565, 566, 567, 568, 569, 570, 571, 572, 573, 574],
+    suggestedMinutes: 20,
+  },
+  {
+    name: "Sign-in & Auth Flows",
+    category: "Web security & auth",
+    description:
+      "Authentication vs authorization, password storage, sessions vs JWTs, OAuth and OIDC with PKCE, refresh tokens, safe resets, brute force, MFA and passkeys.",
+    ids: [575, 576, 577, 578, 579, 580, 581, 582, 583, 584, 585, 586],
+    suggestedMinutes: 20,
   },
   {
     name: "Quick JS Screen",

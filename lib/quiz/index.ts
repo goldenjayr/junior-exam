@@ -8,6 +8,8 @@ import { agenticReviewQuestions } from "./bank/agentic-review.ts";
 import { agenticDirectingQuestions } from "./bank/agentic-directing.ts";
 import { agenticGuardrailsQuestions } from "./bank/agentic-guardrails.ts";
 import { aiShippingQuestions } from "./bank/ai-shipping.ts";
+import { webSecurityQuestions } from "./bank/web-security.ts";
+import { authFlowsQuestions } from "./bank/auth-flows.ts";
 import { cssQuestions } from "./bank/css.ts";
 import { devopsQuestions } from "./bank/devops.ts";
 import { htmlQuestions } from "./bank/html.ts";
@@ -75,6 +77,8 @@ export const quizQuestions: QuizQuestion[] = [
   ...agenticDirectingQuestions,
   ...agenticGuardrailsQuestions,
   ...aiShippingQuestions,
+  ...webSecurityQuestions,
+  ...authFlowsQuestions,
 ].map((q) => {
   const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
   return explainIllustration ? { ...q, explainIllustration } : q;
