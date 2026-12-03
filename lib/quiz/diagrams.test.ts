@@ -83,6 +83,12 @@ const expected = [
   "middleware-pipeline",
   "task-graph",
   "public-env",
+  "circuit-breaker",
+  "retry-jitter",
+  "outbox",
+  "replication-lag",
+  "hot-partition",
+  "token-bucket",
 ] as const;
 
 test("quiz diagram registry exposes the locked SVG keys", () => {

@@ -1,3 +1,4 @@
+import type { TagOverride } from "../tags.ts";
 export type QuizTopic =
   | "javascript"
   | "typescript"
@@ -50,6 +51,10 @@ type Base = {
   illustration?: QuizIllustration;
   /** Shown only after answering, next to the explanation — free to show the answer. */
   explainIllustration?: QuizIllustration;
+  /** Key into `scenarios.ts`: a shared case-study brief shown above the prompt. */
+  scenario?: string;
+  /** Tags set next to the question; `tag-data.ts` overrides still win. */
+  tags?: TagOverride;
 };
 
 export type Labeled = { id: string; label: string };
@@ -71,8 +76,11 @@ export type QuizQuestion =
     })
   | (Base & {
       type: "fill";
+      /** accept[0] is the canonical answer shown on reveal. */
       accept: string[];
       placeholder?: string;
+      /** Estimation: any number within `tolerance` (relative, 0.25 = ±25%) of `value` is correct. */
+      numeric?: { value: number; tolerance: number };
     })
   | (Base & {
       type: "order";

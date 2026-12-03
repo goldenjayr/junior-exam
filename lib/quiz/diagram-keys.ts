@@ -79,6 +79,12 @@ export const quizDiagramKeys = [
   "middleware-pipeline",
   "task-graph",
   "public-env",
+  "circuit-breaker",
+  "retry-jitter",
+  "outbox",
+  "replication-lag",
+  "hot-partition",
+  "token-bucket",
 ] as const;
 
 export type QuizDiagramKey = (typeof quizDiagramKeys)[number];

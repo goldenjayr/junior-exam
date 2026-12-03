@@ -2,7 +2,7 @@
 import assert from "node:assert";
 import test from "node:test";
 import { quizDiagramKeys } from "./diagram-keys.ts";
-import { gradeAnswer, normalizeText, summarizeAnswer } from "./grade.ts";
+import { gradeAnswer, normalizeText, parseNumber, summarizeAnswer } from "./grade.ts";
 import { quizQuestions, quizTopics } from "./index.ts";
 import type { QuizQuestion } from "./types.ts";
 
@@ -322,7 +322,7 @@ test("architecture topic is part of QuizTopic union via bank registration shape"
 });
 
 test("registers the architecture question bank 331–348", () => {
-  const questions = quizQuestions.filter((q) => q.topic === "architecture");
+  const questions = quizQuestions.filter((q) => q.topic === "architecture" && q.id <= 348);
 
   assert.ok(quizTopics.includes("architecture"));
   assert.strictEqual(questions.length, 18);
@@ -406,4 +406,64 @@ test("summarizeAnswer shows option labels, not ids", () => {
       order.items.map((i) => i.label).join(" → ")
     );
   }
+});
+
+test("parseNumber reads estimates written the way people type them", () => {
+  const cases: [string, number | null][] = [
+    ["1200", 1200],
+    ["~1,200 rps", 1200],
+    ["≈ 1.2k", 1200],
+    ["1 200 000", 1_200_000],
+    ["3.5M/day", 3_500_000],
+    ["2 million", 2_000_000],
+    ["1e6", 1_000_000],
+    ["40GB", 40],
+    ["3 mb", 3],
+    ["about 10", null],
+    ["", null],
+  ];
+  for (const [text, want] of cases) assert.equal(parseNumber(text), want, text);
+});
+
+test("numeric fill accepts answers inside the tolerance only", () => {
+  const q: QuizQuestion = {
+    id: 9001,
+    type: "fill",
+    topic: "architecture",
+    difficulty: "hard",
+    prompt: "Peak requests per second?",
+    accept: ["1,200"],
+    numeric: { value: 1200, tolerance: 0.25 },
+  };
+  const ok = (text: string) => gradeAnswer(q, { type: "fill", text });
+  assert.ok(ok("1200"));
+  assert.ok(ok("~1k"));
+  assert.ok(ok("1500 rps"));
+  assert.ok(!ok("1501"));
+  assert.ok(!ok("800"));
+  assert.ok(!ok("lots"));
+});
+
+test("inline question tags apply, and tag-data overrides still win", async () => {
+  const { questionTags } = await import("../tags.ts");
+  const q: QuizQuestion = {
+    id: 9002,
+    type: "boolean",
+    topic: "architecture",
+    difficulty: "medium",
+    prompt: "x",
+    correct: true,
+    tags: { level: "lead", skill: "tradeoff" },
+  };
+  const t = questionTags(q);
+  assert.equal(t.level, "lead");
+  assert.equal(t.skill, "tradeoff");
+});
+
+test("scenarioPart counts case-study parts within the session only", async () => {
+  const { scenarioPart } = await import("./scenarios.ts");
+  const qs = quizQuestions.filter((q) => q.scenario === "ticket-onsale");
+  assert.deepEqual(scenarioPart(qs[1], qs), { k: 2, n: qs.length });
+  assert.equal(scenarioPart(qs[1], [qs[1], single]), null, "one part alone gets no count");
+  assert.equal(scenarioPart(single, qs), null);
 });

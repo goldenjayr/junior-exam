@@ -23,7 +23,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Before writing code, produce a one-page design for the notification feature: functional requirements, non-functional requirements (expected users, peak requests/sec, read/write ratio, latency target, durability), a back-of-envelope estimate, a component diagram (as a list of boxes and arrows), and the 2–3 riskiest decisions with alternatives. Don't implement until I approve it.",
       reviewChecklist: ["Are there actual numbers (RPS, storage, latency), not adjectives?", "Is the read/write ratio stated — it drives caching and DB choice?", "Are risks and alternatives listed, not just one happy design?"],
       related: ["horizontal-scaling", "caching-strategies"],
-      quizIds: [343],
+      quizIds: [343, 455, 456],
     },
     {
       slug: "horizontal-scaling",
@@ -65,7 +65,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Move welcome-email sending out of the signup request into a background job. Enqueue {userId} after the user row commits; the worker loads the user, sends the email, and is idempotent (skip if already sent). Retry with exponential backoff up to 5 times, then dead-letter. Done when signup responds without waiting for the email provider and a test proves a retried job sends only one email.",
       reviewChecklist: ["Is the job enqueued only after the DB transaction commits?", "Is the worker idempotent?", "Is there a dead-letter path and an alert on it?"],
       related: ["idempotency", "observability"],
-      quizIds: [346, 347],
+      quizIds: [346, 347, 442, 447, 448, 450, 451],
     },
     {
       slug: "idempotency",
@@ -79,7 +79,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Make POST /orders idempotent. Accept an Idempotency-Key header; in one transaction, insert the key with a unique constraint and create the order; on conflict return the original response. Keys expire after 24h. Done when a test that sends the same request twice concurrently creates exactly one order.",
       reviewChecklist: ["Is uniqueness enforced by the database, not an in-memory check?", "Is the concurrent case tested?"],
       related: ["queues-async", "consistency"],
-      quizIds: [347, 223],
+      quizIds: [347, 223, 449, 459],
     },
     {
       slug: "data-scaling",
@@ -93,7 +93,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "The orders list endpoint is slow. Before changing architecture: log the SQL, run EXPLAIN ANALYZE, add the missing composite index for (user_id, created_at DESC), and remove N+1 queries by batching. Report before/after timings. Done when p95 is under 100ms on the seed dataset.",
       reviewChecklist: ["Did the agent measure before and after?", "Was an index added via a migration, not by hand?", "Did it fix N+1 instead of caching around it?"],
       related: ["caching-strategies", "consistency"],
-      quizIds: [338],
+      quizIds: [338, 444, 445, 446],
     },
     {
       slug: "consistency",
@@ -107,6 +107,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Classify each data flow in this feature as needing strong or eventual consistency, with one sentence of reasoning each. For eventual flows, describe what the user sees during lag and add read-your-own-writes for the author's view.",
       reviewChecklist: ["Is money/inventory/permission data strongly consistent?", "Does the UX handle lag for eventual data (e.g. user sees their own post immediately)?"],
       related: ["data-scaling", "idempotency"],
+      quizIds: [441, 457],
     },
     {
       slug: "rate-limiting",
@@ -120,6 +121,7 @@ export const systemDesignTrack: Track = {
       agentBrief: "Add a token-bucket rate limit to POST /api/ai/generate: 10 requests/minute per user, burst 3, counters in Redis keyed by user id. Return 429 with Retry-After. Done when a test proves the 11th request in a minute is rejected and limits are shared across instances.",
       reviewChecklist: ["Is the key per user/API key, not global?", "Are counters shared across instances?", "Does the client get a useful 429?"],
       related: ["horizontal-scaling", "observability"],
+      quizIds: [432, 433],
     },
     {
       slug: "observability",

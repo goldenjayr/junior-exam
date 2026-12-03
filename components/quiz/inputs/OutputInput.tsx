@@ -25,7 +25,7 @@ export default function OutputInput({
         placeholder="What does this output?"
         aria-label="Program output"
         onChange={(e) => onChange({ type: "output", text: e.target.value })}
-        className="w-full rounded-xl border border-border-strong bg-card px-4 py-3 font-mono text-sm outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-card-muted"
+        className="w-full rounded-xl border border-border-strong bg-card px-4 py-3 font-mono text-sm outline-none placeholder:text-muted-fg focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-card-muted"
       />
     </div>
   );

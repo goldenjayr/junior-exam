@@ -138,7 +138,7 @@ export function questionTags(q: QuizQuestion): Tags {
       audience: "general",
       keywords: [],
     },
-    questionOverrides[q.id]
+    { ...q.tags, ...questionOverrides[q.id] }
   );
 }
 

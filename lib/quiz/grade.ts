@@ -4,10 +4,33 @@ export function normalizeText(s: string): string {
   return s.trim().replace(/\s+/g, " ").toLowerCase();
 }
 
+const scale: Record<string, number> = {
+  k: 1e3, thousand: 1e3, m: 1e6, million: 1e6, b: 1e9, billion: 1e9,
+};
+
+/** "~1,200 rps", "≈ 1.2k", "3.5M/day" → number; null if there is no leading number. */
+export function parseNumber(text: string): number | null {
+  const m = text
+    .trim()
+    .replace(/^[~≈]\s*/, "")
+    .replace(/(\d)[,_\s](?=\d{3}\b)/g, "$1")
+    .match(/^(-?\d+(?:\.\d+)?(?:e\d+)?)\s*([kmb](?![a-z])|thousand|million|billion)?/i);
+  if (!m) return null;
+  // ponytail: units after the number ("rps", "GB") are ignored; prompts name the unit to answer in.
+  return Number(m[1]) * (m[2] ? scale[m[2].toLowerCase()] : 1);
+}
+
 function sameSet(a: string[], b: string[]): boolean {
   if (a.length !== b.length) return false;
   const sb = new Set(b);
   return a.every((x) => sb.has(x));
+}
+
+function withinTolerance(
+  x: number | null,
+  { value, tolerance }: { value: number; tolerance: number }
+): boolean {
+  return x !== null && Math.abs(x - value) <= tolerance * Math.abs(value);
 }
 
 export function gradeAnswer(
@@ -26,7 +49,9 @@ export function gradeAnswer(
     case "fill":
       return (
         answer.type === "fill" &&
-        q.accept.some((a) => normalizeText(a) === normalizeText(answer.text))
+        (q.numeric
+          ? withinTolerance(parseNumber(answer.text), q.numeric)
+          : q.accept.some((a) => normalizeText(a) === normalizeText(answer.text)))
       );
     case "order":
       return (

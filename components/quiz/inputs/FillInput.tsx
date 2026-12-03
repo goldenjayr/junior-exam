@@ -21,7 +21,7 @@ export default function FillInput({
       placeholder={placeholder ?? "Type your answer…"}
       aria-label="Your answer"
       onChange={(e) => onChange({ type: "fill", text: e.target.value })}
-      className="w-full rounded-xl border border-border-strong bg-card px-4 py-3 text-sm outline-none focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-card-muted"
+      className="w-full rounded-xl border border-border-strong bg-card px-4 py-3 text-sm outline-none placeholder:text-muted-fg focus:border-blue-400 disabled:cursor-not-allowed disabled:bg-card-muted"
     />
   );
 }

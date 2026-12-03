@@ -2,6 +2,7 @@
 import type { AnswerValue, QuizQuestion } from "@/lib/quiz/types";
 import { TagChips } from "@/components/tags/TagChips";
 import { questionTags } from "@/lib/tags";
+import { scenarioPart, scenarios } from "@/lib/quiz/scenarios";
 import QuizIllustration from "./QuizIllustration";
 import QuizPrompt from "./QuizPrompt";
 import SingleChoice from "./inputs/SingleChoice";
@@ -29,6 +30,7 @@ export default function QuestionStage({
   disabled,
   showHint,
   tagsVisible,
+  session = [],
 }: {
   question: QuizQuestion;
   index: number;
@@ -39,7 +41,10 @@ export default function QuestionStage({
   showHint?: boolean;
   /** Overrides the user's "show tags" setting (assessments hide tags until answered). */
   tagsVisible?: boolean;
+  /** The questions in this run, so a case study can say "part k of n". */
+  session?: QuizQuestion[];
 }) {
+  const part = scenarioPart(question, session);
   return (
     <div className="animate-fade-up rounded-2xl border border-border bg-card p-6 sm:p-8">
       <div className="mb-4 flex flex-wrap items-center gap-2">
@@ -59,6 +64,19 @@ export default function QuestionStage({
         </span>
       </div>
       <TagChips tags={questionTags(question)} visible={tagsVisible} reserve className="mb-3" />
+      {question.scenario && scenarios[question.scenario] ? (
+        <section aria-label="Case study" className="mb-5 mt-2 border-b border-border pb-4">
+          <p className="text-xs font-semibold text-muted-fg">
+            Case study{part ? `, part ${part.k} of ${part.n}` : ""}
+          </p>
+          <h2 className="mt-0.5 text-sm font-bold text-foreground">
+            {scenarios[question.scenario].title}
+          </h2>
+          <p className="mt-1 max-w-[30rem] text-sm leading-relaxed text-foreground [text-wrap:pretty]">
+            {scenarios[question.scenario].body}
+          </p>
+        </section>
+      ) : null}
       {question.illustration ? (
         <QuizIllustration illustration={question.illustration} />
       ) : null}
