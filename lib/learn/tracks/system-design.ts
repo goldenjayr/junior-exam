@@ -5,7 +5,7 @@ export const systemDesignTrack: Track = {
   title: "System Design & Architecture",
   tagline: "Scale, caching, queues, data, and failure — the boxes and arrows behind every feature.",
   why: "An agent can write any single component. It can't know your traffic, budget, or failure tolerance. Choosing the shape of the system — and spotting when an agent's design won't survive production — is the architect's job.",
-  accent: "text-cyan-600 dark:text-cyan-400",
+  accent: "text-cyan-700 dark:text-cyan-400",
   practice: [
     { label: "System Design Builder", href: "/system-design" },
     { label: "System Design Basics quiz", href: "/quiz?q=331,332,333,334,335,337,339,340,341,342,343,344&mode=practice" },

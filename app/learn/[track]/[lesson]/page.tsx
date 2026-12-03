@@ -6,6 +6,8 @@ import { CopyBrief } from "@/components/learn/CopyBrief";
 import { LearnedToggle } from "@/components/learn/progress";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import { lessonDiagram } from "@/lib/learn/diagrams";
+import { TagChips } from "@/components/tags/TagChips";
+import { lessonTags } from "@/lib/tags";
 
 type Params = Promise<{ track: string; lesson: string }>;
 
@@ -70,6 +72,7 @@ export default async function LessonPage({ params }: { params: Params }) {
 
         <h1 className="mt-6 text-3xl font-bold text-balance sm:text-4xl">{l.title}</h1>
         <p className="mt-3 max-w-prose text-lg text-pretty text-muted">{l.summary}</p>
+        <TagChips tags={lessonTags(t.slug, l.slug)} className="mt-4" />
 
         <section className="mt-8 space-y-4">
           <p className="max-w-[60ch] text-[17px] leading-relaxed text-pretty">{l.idea}</p>

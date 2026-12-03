@@ -11,7 +11,7 @@ const presetMinutes = [5, 10, 15, 30, 45, 60] as const;
 const difficultyBadge: Record<string, string> = {
   easy: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300",
   medium: "bg-purple-50 text-purple-600 dark:bg-purple-950 dark:text-purple-300",
-  hard: "bg-red-50 text-red-600 dark:bg-red-950 dark:text-red-300",
+  hard: "bg-red-50 text-red-700 dark:bg-red-950 dark:text-red-300",
 };
 
 const noop = () => () => {};

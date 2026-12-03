@@ -3,6 +3,7 @@
 import { createElement } from "react";
 import type { QuizIllustration as Illustration } from "@/lib/quiz/types";
 import { getQuizDiagram } from "@/lib/quiz/diagrams";
+import { useSettings } from "@/lib/use-settings";
 
 export default function QuizIllustration({
   illustration,
@@ -12,6 +13,8 @@ export default function QuizIllustration({
   /** On phones, run edge to edge (parent has 24px side padding) so diagram text stays legible. */
   bleed?: boolean;
 }) {
+  const { settings } = useSettings();
+  if (!settings.diagrams) return null;
   if (illustration.kind === "image") {
     return (
       <figure className="mb-5 overflow-hidden rounded-xl border border-border bg-background">
@@ -37,7 +40,7 @@ export default function QuizIllustration({
         bleed ? "-mx-6 border-y sm:mx-0 sm:rounded-xl sm:border" : "rounded-xl border"
       }`}
     >
-      <div className={bleed ? "p-1.5 sm:p-4" : "p-3 sm:p-4"}>
+      <div className={bleed ? "px-2.5 py-2 sm:p-4" : "p-3 sm:p-4"}>
         {Diagram ? (
           createElement(Diagram, {
             className: "mx-auto h-auto w-full max-w-xl",

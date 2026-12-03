@@ -5,7 +5,7 @@ export const aiTrack: Track = {
   title: "AI Engineering",
   tagline: "Context, prompts, RAG, tools, evals, and safety — building features on top of LLMs.",
   why: "More features now have a model inside them. Knowing what an LLM can and can't do, how to ground it, how to measure it, and how it gets attacked decides whether an AI feature is a demo or a product.",
-  accent: "text-emerald-600 dark:text-emerald-400",
+  accent: "text-emerald-700 dark:text-emerald-400",
   matrix: {
     caption: "Which technique fixes which problem",
     columns: ["Problem", "Reach for", "Not"],

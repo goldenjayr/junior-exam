@@ -5,7 +5,7 @@ export const uiuxTrack: Track = {
   title: "UI/UX Craft",
   tagline: "Hierarchy, systems, states, accessibility, motion — the taste agents don't have by default.",
   why: "Left alone, agents average toward the same generic UI. Your leverage is knowing what good looks like, naming it precisely in the brief, and rejecting what isn't — at mobile and desktop, light and dark.",
-  accent: "text-violet-600 dark:text-violet-400",
+  accent: "text-violet-700 dark:text-violet-400",
   practice: [{ label: "UI/UX Judgment quiz", href: "/quiz?q=393,394,395,396,397,398,399,400,401,402&mode=practice" }],
   lessons: [
     {
