@@ -7,7 +7,7 @@ export const architectureQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "easy",
     prompt:
-      "The highlighted box sits in the live request path. It forwards each incoming HTTP request to one of App 1–3 and stops sending traffic to an instance that fails its health check. What is it?",
+      "The highlighted box sits in the live request path:\n- It forwards each incoming HTTP request to one of App 1–3.\n- It stops sending traffic to an instance that fails its health check.\n\nWhat is the highlighted box?",
     options: [
       { id: "a", label: "Load balancer" },
       { id: "b", label: "Message queue" },
@@ -189,7 +189,7 @@ export const architectureQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "medium",
     prompt:
-      "A product page is cached in the browser (`max-age=3600`), at the CDN, and in Redis by the app. An admin fixes a wrong price, and the app deletes the Redis key. What do some users see next?",
+      "A product page is cached in three places:\n- In the browser (`Cache-Control: max-age=3600`)\n- At the CDN\n- In Redis, by the app\n\nAn admin fixes a wrong price, and the app deletes the Redis key.\n\nWhat do some users see next?",
     options: [
       { id: "a", label: "The new price everywhere, since deleting the app cache clears the others" },
       { id: "b", label: "The old price, until their browser or CDN copy expires or is purged" },
@@ -246,10 +246,10 @@ export const architectureQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "medium",
     prompt:
-      "A 6-person team is starting a product whose domain boundaries are still unclear. An agent proposes 8 microservices. What is the strongest argument for a modular monolith first?",
+      "A 6-person team is starting a product whose domain boundaries are still unclear. Someone proposes splitting it into 8 microservices.\n\nWhat is the strongest argument for a modular monolith first?",
     options: [
       { id: "a", label: "A monolith can scale each feature independently of the others" },
-      { id: "b", label: "It skips network hops and cross-service consistency for now" },
+      { id: "b", label: "It avoids network calls between services and keeping data consistent across them" },
       { id: "c", label: "A monolith lets each team deploy on its own schedule without coordination" },
       { id: "d", label: "A monolith removes the need for a database migration strategy" },
     ],
@@ -275,7 +275,7 @@ export const architectureQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "hard",
     prompt:
-      "Cache-aside: on update, the app writes the database and then deletes the cache key. Meanwhile, a reader misses the cache, reads the OLD row, and writes it into the cache just after the delete. What is the result?",
+      "The app uses cache-aside. When it updates a row, it writes the database and then deletes the cache key.\n\nAt the same time, this happens:\n- A reader misses the cache and reads the OLD row from the database.\n- The app writes the new row and deletes the cache key.\n- The reader then writes the OLD row into the cache.\n\nWhat is the result?",
     options: [
       { id: "a", label: "The reader's cache write fails, because the key was just deleted" },
       { id: "b", label: "The database rolls back the update to match the cache" },
@@ -332,7 +332,7 @@ export const architectureQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "medium",
     prompt:
-      "Behind a reverse proxy, the app can safely rate-limit by the leftmost `X-Forwarded-For` value, since that is the real client IP.",
+      "Each proxy appends the address it received a request from to the `X-Forwarded-For` header.\n\nBehind a reverse proxy, the app can safely rate-limit by the leftmost `X-Forwarded-For` value, since that is the real client IP.",
     correct: false,
     explanation:
       "Clients can send their own `X-Forwarded-For`, and proxies append to it, so the leftmost value is attacker-controlled. Trust only the entries added by your own proxies (for example Express's `trust proxy` set to their exact hop count), and make sure the app can't be reached except through them.",

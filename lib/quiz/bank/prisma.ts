@@ -7,7 +7,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "easy",
     prompt:
-      "In `next dev`, the database starts rejecting connections with \"too many clients\" after a few dozen hot reloads. The code has `export const prisma = new PrismaClient(...)` in `lib/db.ts`. What is the standard fix?",
+      "`lib/db.ts` has `export const prisma = new PrismaClient(...)`. In `next dev`, after a few dozen hot reloads, the database starts rejecting connections with \"too many clients\".\n\nWhat is the standard fix?",
     options: [
       { id: "a", label: "Call `prisma.$disconnect()` at the end of every request" },
       { id: "b", label: "Create a new `PrismaClient` inside each request handler instead" },
@@ -57,7 +57,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "A route handler does this:\n\n```ts\nconst user = await prisma.user.findUnique({ where: { id } });\nreturn Response.json({ email: user.email });\n```\n\nWhat should a reviewer flag?",
+      "A route handler does this.\n\nWhat should a reviewer flag?\n\n```ts\nconst user = await prisma.user.findUnique({ where: { id } });\nreturn Response.json({ email: user.email });\n```",
     options: [
       { id: "a", label: "`findUnique` throws when nothing matches, so the call needs try/catch" },
       { id: "b", label: "`findUnique` resolves to null when nothing matches; handle that case" },
@@ -74,7 +74,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "An agent wrote:\n\n```ts\nconst posts = await prisma.post.findMany({ take: 100 });\nconst authors = [];\nfor (const post of posts) {\n  authors.push(\n    await prisma.user.findUnique({ where: { id: post.authorId } })\n  );\n}\n```\n\nHow many database queries run, and what is the fix?",
+      "This code loads 100 posts and then each post's author.\n\nHow many database queries run, and what is the fix?\n\n```ts\nconst posts = await prisma.post.findMany({ take: 100 });\nconst authors = [];\nfor (const post of posts) {\n  authors.push(\n    await prisma.user.findUnique({ where: { id: post.authorId } })\n  );\n}\n```",
     options: [
       { id: "a", label: "1 query, because Prisma merges the loop into the first query" },
       { id: "b", label: "101 queries; add `include: { author: true }` to the `findMany`" },
@@ -125,7 +125,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "An API route returns this result directly as JSON:\n\n```ts\nreturn Response.json(\n  await prisma.user.findMany({ include: { posts: true } })\n);\n```\n\nWhich statements are true? (select all)",
+      "An API route returns this query result directly as JSON.\n\nWhich statements are true? (select all)\n\n```ts\nreturn Response.json(\n  await prisma.user.findMany({ include: { posts: true } })\n);\n```",
     options: [
       { id: "a", label: "Every scalar field on `User`, including `passwordHash`, is sent to the client" },
       { id: "b", label: "Listing fields with `select` also protects against columns added later" },
@@ -142,9 +142,9 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "hard",
     prompt:
-      "Schema: `User { posts Post[] }` and `Post { authorId Int, author User @relation(fields: [authorId], references: [id]) }` with no `onDelete` set. Which statements are true? (select all)",
+      "No `onDelete` is set on this relation.\n\nWhich statements are true? (select all)\n\n```prisma\nmodel User {\n  id    Int    @id\n  posts Post[]\n}\n\nmodel Post {\n  id       Int  @id\n  authorId Int\n  author   User @relation(fields: [authorId], references: [id])\n}\n```",
     options: [
-      { id: "a", label: "The foreign-key scalar for this 1-n relation lives on `User`" },
+      { id: "a", label: "The foreign-key column for this one-to-many relation (`authorId`) is on `User`" },
       { id: "b", label: "`User.posts` is a virtual field with no column in the `User` table" },
       { id: "c", label: "`Post.tags Tag[]` plus `Tag.posts Post[]` forms an implicit many-to-many" },
       { id: "d", label: "Deleting a user who has posts also deletes those posts by default" },
@@ -228,7 +228,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "Prisma 7: order the steps after adding a field that needs a tracked development migration.",
+      "You are on Prisma 7 and just decided to add a new field to a model.\n\nOrder the steps to get the field into the database and the Client.",
     items: [
       { id: "schema", label: "Update schema.prisma" },
       { id: "migrate", label: "Run prisma migrate dev" },
@@ -245,7 +245,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "hard",
     prompt:
-      "Renaming `User.name` to `User.fullName` in schema.prisma makes Migrate generate a DROP COLUMN plus ADD COLUMN, which loses data. Order the zero-downtime expand-and-contract steps instead:",
+      "Renaming `User.name` to `User.fullName` in schema.prisma makes Migrate drop the column and add a new one, which loses the data.\n\nOrder the safe rename steps, keeping the app up throughout (\"expand and contract\").",
     items: [
       { id: "add", label: "Migration: add a nullable `fullName` column" },
       { id: "dual", label: "Deploy code that writes both `name` and `fullName`" },
@@ -263,7 +263,7 @@ export const prismaQuestions: QuizQuestion[] = [
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "Which `Post` model makes the database guarantee every post has a real author AND keeps `findMany({ where: { authorId } })` fast on a large table?",
+      "The `Post` model must meet two requirements:\n\n- The database guarantees every post has a real author\n- `findMany({ where: { authorId } })` stays fast on a large table\n\nWhich model meets both?",
     snippets: [
       {
         id: "a",
@@ -445,7 +445,7 @@ await prisma.account.update({
     topic: "prisma",
     difficulty: "medium",
     prompt:
-      "The `user` table has 3 rows, and exactly one has `email = 'a@x.com'`. The `email` query parameter is missing from the request. What number is logged?",
+      "The `user` table has 3 rows, and one of them has `email = 'a@x.com'`. This request did not include the `email` query parameter.\n\nWhat number is logged?",
     code: `const email = searchParams.get("email") ?? undefined;
 const users = await prisma.user.findMany({
   where: { email },

@@ -25,11 +25,11 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "medium",
     prompt:
-      "An e-commerce site has 50,000 product pages that must be fast and indexable by search engines. Prices change a few times a day; a full rebuild takes 40 minutes. Which fits best?",
+      "An e-commerce site has 50,000 product pages.\n\n- Pages must load fast and be indexable by search engines\n- Prices change a few times a day\n- A full site rebuild takes 40 minutes\n\nWhich rendering strategy fits best?",
     options: [
       { id: "c", label: "SSG: rebuild the whole site whenever any price changes" },
       { id: "d", label: "CSR: serve one shell and fetch product data in the browser" },
-      { id: "a", label: "ISR: prerender pages, then regenerate each on a timer or on demand" },
+      { id: "a", label: "ISR (incremental static regeneration): prerender pages, then regenerate each on a timer or on demand" },
       { id: "b", label: "SSR: render every product page on each request" },
     ],
     correctId: "a",
@@ -42,12 +42,12 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "easy",
     prompt:
-      "A dashboard shows the signed-in user's private bank balance. Which rendering approach is the right baseline?",
+      "A dashboard shows the signed-in user's private bank balance.\n\nWhich rendering approach is the right baseline?",
     options: [
-      { id: "b", label: "SSG: prerender each user's dashboard at build time" },
-      { id: "c", label: "SSR, with the HTML cached at the CDN for 60 seconds to cut load" },
-      { id: "d", label: "ISR with a 60-second revalidate so balances stay fresh" },
-      { id: "a", label: "Render at request time and keep it out of shared caches" },
+      { id: "b", label: "SSG (static generation): prerender each user's dashboard at build time" },
+      { id: "c", label: "SSR (server rendering), with the HTML cached at the CDN for 60 seconds" },
+      { id: "d", label: "ISR (static pages rebuilt periodically) with a 60-second revalidate" },
+      { id: "a", label: "Render on each request and keep it out of shared caches" },
     ],
     correctId: "a",
     explanation:
@@ -81,7 +81,7 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "medium",
     prompt:
-      "With Cache Components enabled in Next.js 16, a page can await cookies() at the top level, outside any <Suspense> boundary, and Next.js will simply render the whole page dynamically.",
+      "A Next.js 16 app turns on Cache Components (the `cacheComponents` option in next.config).\n\nA page awaits `cookies()` at its top level, outside any `<Suspense>` boundary.\n\nTrue or false: Next.js simply renders the whole page dynamically.",
     correct: false,
     explanation:
       "With Cache Components, Next.js prerenders a static shell and requires runtime data like cookies() to sit inside <Suspense> (or uncached data to be marked 'use cache'); otherwise dev and build report an 'Uncached data was accessed outside of <Suspense>' error. Silently switching the whole route to dynamic was the older, route-level model.",
@@ -125,7 +125,7 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "hard",
     prompt:
-      "Blog posts are cached with cacheTag('posts'). The Publish button calls a Server Action. The editor must see the new post on their very next page load, not a stale copy. What should the action call after saving?",
+      "Blog posts are cached with `cacheTag('posts')`. The Publish button calls a Server Action that saves the post.\n\nThe editor must see the new post on their very next page load, not a stale copy.\n\nWhat should the action call after saving?",
     options: [
       { id: "b", label: "revalidateTag('posts', 'max')" },
       { id: "c", label: "cacheLife('seconds') on every post page" },
@@ -185,7 +185,7 @@ export const renderingQuestions: QuizQuestion[] = [
     topic: "rendering",
     difficulty: "hard",
     prompt:
-      "A product page is the same for everyone except a 'Recommended for you' rail that is personalized (reads the session cookie) and slow. With Cache Components, best structure?",
+      "A product page is the same for every visitor except a 'Recommended for you' rail.\n\n- The rail is personalized: it reads the session cookie\n- The rail is slow to load\n- The app uses Next.js Cache Components\n\nHow should the page be structured?",
     options: [
       { id: "c", label: "Render the whole page per request so the rail can read the cookie" },
       { id: "d", label: "Mark the page 'use cache' and read the cookie inside the cached scope" },

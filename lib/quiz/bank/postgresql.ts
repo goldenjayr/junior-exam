@@ -7,7 +7,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "easy",
     prompt:
-      "You need revenue per customer from paid orders only, keeping customers whose paid total is over 1000. Where does each condition go?\n\n```sql\nSELECT customer_id, SUM(total)\nFROM orders\n-- ?\nGROUP BY customer_id\n-- ?\n```",
+      "You want revenue per customer, counting only paid orders, and keeping only customers whose paid total is over 1000.\n\nWhere does each condition go?\n\n```sql\nSELECT customer_id, SUM(total)\nFROM orders\n-- ?\nGROUP BY customer_id\n-- ?\n```",
     options: [
       { id: "a", label: "`status = 'paid'` in WHERE; `SUM(total) > 1000` in HAVING" },
       { id: "b", label: "Both conditions in HAVING, after the rows are grouped" },
@@ -41,7 +41,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "This should list every user, with their paid orders when they have any:\n\n```sql\nSELECT u.id AS user_id, o.id AS order_id\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nWHERE o.status = 'paid';\n```\n\nWhat happens to users who have no paid orders?",
+      "This query should list every user, with their paid orders when they have any.\n\nWhat happens to users who have no paid orders?\n\n```sql\nSELECT u.id AS user_id, o.id AS order_id\nFROM users u\nLEFT JOIN orders o ON o.user_id = u.id\nWHERE o.status = 'paid';\n```",
     options: [
       { id: "a", label: "They appear once, with `order_id` NULL" },
       { id: "b", label: "They are dropped from the result" },
@@ -75,7 +75,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "Table `orders` has millions of rows and one index on `(customer_id, created_at)`. Which query can use that index both to find the rows and to return them already sorted, with no separate sort step?",
+      "Table `orders` has millions of rows and one index, on `(customer_id, created_at)`.\n\nWhich query can use this index to both filter and sort, with no extra sort step?",
     options: [
       { id: "a", label: "`WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 20`" },
       { id: "b", label: "`WHERE created_at > now() - interval '1 hour' ORDER BY created_at`" },
@@ -92,7 +92,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "Login runs `WHERE email ILIKE $1` on a 10-million-row `users` table that has a plain B-tree index on `email`. Logins are slow. What is the best fix?",
+      "Login runs `WHERE email ILIKE $1` (a case-insensitive LIKE) on a 10-million-row `users` table. The only index on `email` is a plain B-tree, and logins are slow.\n\nWhat is the best fix?",
     options: [
       { id: "a", label: "Switch to `LIKE`, which can always use a plain B-tree index" },
       { id: "b", label: "Add a second plain B-tree index on `email`" },
@@ -158,7 +158,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "Fetching page 5,001 with `ORDER BY created_at DESC LIMIT 20 OFFSET 100000` costs about the same as fetching the first page.",
+      "This query fetches a deep page of results.\n\nTrue or false: it costs about the same as fetching the first page (`OFFSET 0`).\n\n```sql\nSELECT * FROM posts\nORDER BY created_at DESC\nLIMIT 20 OFFSET 100000;\n```",
     correct: false,
     explanation:
       "OFFSET still produces and throws away the first 100,000 rows, so deep pages get slower and slower. Keyset pagination (`WHERE created_at < $last ORDER BY created_at DESC LIMIT 20`, with a tie-breaker column) costs the same on every page.",
@@ -203,7 +203,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "An agent's migration runs `CREATE INDEX idx_orders_customer ON orders (customer_id);` on a busy production table. Plain CREATE INDEX blocks every write to `orders` until the build finishes. Fill in the keyword that builds the index without blocking writes:\n\n```sql\nCREATE INDEX ____ idx_orders_customer ON orders (customer_id);\n```",
+      "A migration runs `CREATE INDEX` on the busy production table `orders`. A plain `CREATE INDEX` blocks every write to `orders` until the build finishes.\n\nWhich keyword builds the index without blocking writes?\n\n```sql\nCREATE INDEX ____ idx_orders_customer ON orders (customer_id);\n```",
     accept: ["CONCURRENTLY", "concurrently"],
     placeholder: "SQL keyword",
     explanation:
@@ -227,7 +227,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "Order the steps in the order PostgreSQL logically evaluates a SELECT (first → last). This order explains why a SELECT alias works in ORDER BY but not in WHERE.",
+      "This order explains why a SELECT alias works in ORDER BY but not in WHERE.\n\nOrder the steps of a SELECT as PostgreSQL logically evaluates them (first to last).",
     items: [
       { id: "from", label: "FROM / JOIN" },
       { id: "where", label: "WHERE" },
@@ -264,7 +264,7 @@ export const postgresqlQuestions: QuizQuestion[] = [
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "Many posts share the same `created_at` (bulk imports). Which query returns the five newest posts deterministically, so the same five come back in the same order on every run?",
+      "Many posts share the same `created_at` because they came from bulk imports.\n\nWhich query returns the same five newest posts, in the same order, on every run?",
     snippets: [
       {
         id: "a",
@@ -331,7 +331,7 @@ GROUP BY c.id;`,
     topic: "postgresql",
     difficulty: "easy",
     prompt:
-      "Match each requirement to the PostgreSQL feature that handles it in the database, so it holds even when code skips a check:",
+      "Match each requirement to the PostgreSQL feature that handles it.",
     left: [
       { id: "unique", label: "No two users may share an email" },
       { id: "fk", label: "Every order must point at an existing customer" },
@@ -434,7 +434,7 @@ ORDER BY id;`,
     topic: "postgresql",
     difficulty: "medium",
     prompt:
-      "An agent totals user credit but joins orders first. User 1 has two orders and user 2 has one. What value does this query return?",
+      "The two `VALUES` lists stand in for a `users` table (id, credit) and an `orders` table (user_id). User 1 has two orders and user 2 has one.\n\nWhat value does this query return?",
     code: `SELECT SUM(u.credit)
 FROM (VALUES (1, 100), (2, 50)) AS u(id, credit)
 JOIN (VALUES (1), (1), (2)) AS o(user_id)
