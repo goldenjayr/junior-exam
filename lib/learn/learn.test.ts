@@ -45,7 +45,7 @@ test("new learn quiz topics are registered with ids 381–422", () => {
     assert.ok(quizTopics.includes(topic));
   }
   const ids = quizQuestions
-    .filter((q) => ["rendering", "uiux", "ai", "agentic"].includes(q.topic))
+    .filter((q) => ["rendering", "uiux", "ai", "agentic"].includes(q.topic) && q.id <= 422)
     .map((q) => q.id);
   assert.equal(ids.length, 42);
   assert.equal(Math.min(...ids), 381);

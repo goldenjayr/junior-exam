@@ -4,6 +4,10 @@ import { systemDesignBQuestions } from "./bank/system-design-b.ts";
 import { systemDesignBasicsQuestions } from "./bank/system-design-basics.ts";
 import { engineeringAQuestions } from "./bank/engineering-a.ts";
 import { engineeringBQuestions } from "./bank/engineering-b.ts";
+import { agenticReviewQuestions } from "./bank/agentic-review.ts";
+import { agenticDirectingQuestions } from "./bank/agentic-directing.ts";
+import { agenticGuardrailsQuestions } from "./bank/agentic-guardrails.ts";
+import { aiShippingQuestions } from "./bank/ai-shipping.ts";
 import { cssQuestions } from "./bank/css.ts";
 import { devopsQuestions } from "./bank/devops.ts";
 import { htmlQuestions } from "./bank/html.ts";
@@ -67,6 +71,10 @@ export const quizQuestions: QuizQuestion[] = [
   ...agenticQuestions,
   ...engineeringAQuestions,
   ...engineeringBQuestions,
+  ...agenticReviewQuestions,
+  ...agenticDirectingQuestions,
+  ...agenticGuardrailsQuestions,
+  ...aiShippingQuestions,
 ].map((q) => {
   const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
   return explainIllustration ? { ...q, explainIllustration } : q;
