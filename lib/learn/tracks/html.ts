@@ -207,7 +207,7 @@ export const htmlTrack: Track = {
         steps: [
           { heading: "1. What the common attributes do", body: "aria-expanded says whether a section is open. aria-describedby points to a hint or an error message. aria-live announces content that changes without reloading the page. aria-hidden=\"true\" removes decorative content from what screen readers see." },
           { heading: "2. aria-label replaces text", body: "On a button with an icon and an X, aria-label=\"Close dialog\" becomes the announced name and the visible X is ignored. That is good for icon buttons, but if a button has real visible text the label should include it, so voice control users can say what they see." },
-          { heading: "3. Hiding has three flavours", body: "The hidden attribute is the same as display none, so it is hidden from everyone. visibility: hidden also removes it from the accessibility tree. An sr-only class hides it visually but keeps it readable. So in a list with one hidden, one invisible and one sr-only item, a screen reader counts two." },
+          { heading: "3. Hiding has three flavours", body: "The hidden attribute is the same as display none, so it is hidden from everyone. visibility: hidden also removes it from the accessibility tree. An sr-only class hides it visually but keeps it readable. So in a list with one plain item plus one hidden, one invisible and one sr-only item, a screen reader counts two: the plain one and the sr-only one." },
         ],
         jargon: [
           { term: "ARIA", plain: "A set of attributes that add accessibility information to elements." },

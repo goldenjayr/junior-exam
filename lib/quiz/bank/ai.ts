@@ -27,10 +27,10 @@ export const aiQuestions: QuizQuestion[] = [
     prompt:
       "A support bot must answer from your company's 2,000-page help center, which changes weekly. Best approach?",
     options: [
-      { id: "a", label: "Retrieve relevant passages per question and answer from them, with citations" },
       { id: "b", label: "Fine-tune a model on the help center every week so it learns the content" },
       { id: "c", label: "Send the entire help center in a long-context model's prompt on every request" },
       { id: "d", label: "Rely on the base model, which probably saw the public help center in training" },
+      { id: "a", label: "Retrieve relevant passages for each question and answer from them, citing sources" },
     ],
     correctId: "a",
     explanation:
@@ -96,8 +96,8 @@ export const aiQuestions: QuizQuestion[] = [
     prompt:
       "You changed the ticket-classifier prompt, and on the 5 tickets you tried by hand it looks better. What should you do before shipping?",
     options: [
-      { id: "a", label: "Run old and new prompts on the same fixed eval set and compare the scores" },
       { id: "b", label: "Try 5 more tickets, focusing on ones the old prompt got wrong" },
+      { id: "a", label: "Score old and new prompts on one fixed set of tickets" },
       { id: "c", label: "Ask the model which of the two prompts is better written" },
       { id: "d", label: "Ship it to all users and watch the thumbs-down rate for a week" },
     ],
@@ -114,7 +114,7 @@ export const aiQuestions: QuizQuestion[] = [
       "Every request sends the same 6,000-token block of instructions and product docs, then the user's short question. Input cost is high and time-to-first-token is slow. Which change targets this pattern?",
     options: [
       { id: "b", label: "Put the user's question before the docs so the model reads it first" },
-      { id: "a", label: "Keep the static block first and byte-identical, and enable prompt caching" },
+      { id: "a", label: "Put the static block first, unchanged, and turn on prompt caching" },
       { id: "c", label: "Stream the response so text appears as soon as it is generated" },
       { id: "d", label: "Lower the max output tokens so each response is shorter and cheaper" },
     ],
@@ -164,9 +164,9 @@ export const aiQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which situation is the best fit for fine-tuning rather than prompting + RAG?",
     options: [
-      { id: "a", label: "High-volume output in one fixed company format, where prompt changes stopped improving eval scores" },
       { id: "b", label: "Answering questions about pricing policies that change every week" },
       { id: "c", label: "Answering with citations to the exact source document used" },
+      { id: "a", label: "Producing one fixed house format at scale, after prompt edits stopped helping" },
       { id: "d", label: "Getting the best possible quality from day one of a new feature" },
     ],
     correctId: "a",

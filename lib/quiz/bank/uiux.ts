@@ -51,7 +51,7 @@ export const uiuxQuestions: QuizQuestion[] = [
     prompt:
       "An agent's PR uses padding of 13px, 18px, and 22px on three similar cards. What should your review ask for?",
     options: [
-      { id: "c", label: "Nothing; gaps under 5px are too small to notice" },
+      { id: "c", label: "Nothing; a few pixels of difference is too small to notice" },
       { id: "d", label: "Swap padding for gap so spacing becomes automatic" },
       { id: "a", label: "Snap each value to the spacing scale via tokens" },
       { id: "b", label: "Convert the px values to rem and keep the numbers" },
@@ -75,7 +75,7 @@ export const uiuxQuestions: QuizQuestion[] = [
     prompt: "Placeholder text is an acceptable replacement for a visible form label.",
     correct: false,
     explanation:
-      "The placeholder disappears as soon as the user types, so they lose the prompt mid-task, and its default gray usually fails contrast. Browsers may use it as a fallback accessible name, but WCAG still expects a visible label, so use a real <label>.",
+      "The placeholder disappears as soon as the user types, so they lose the prompt mid-task, and it is often styled in a pale gray that fails contrast. Browsers may use it as a fallback accessible name, but WCAG still expects a visible label, so use a real <label>.",
   },
   {
     id: 397,
@@ -83,7 +83,7 @@ export const uiuxQuestions: QuizQuestion[] = [
     topic: "uiux",
     difficulty: "medium",
     prompt:
-      "Dark mode is added late, and an agent now has to edit 140 hard-coded hex values across components. What would have prevented this?",
+      "Dark mode is added late, and an agent now has to edit 140 hard-coded hex values across components. What practice would have turned a clean dark mode into a change in one place?",
     options: [
       { id: "b", label: "Preprocessor color functions like darken()" },
       { id: "c", label: "A filter: invert(1) on the page in dark mode" },

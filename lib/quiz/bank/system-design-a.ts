@@ -50,10 +50,10 @@ export const systemDesignAQuestions: QuizQuestion[] = [
       { id: "a", label: "400 Bad Request: the body failed validation" },
       { id: "b", label: "503 Service Unavailable: the server is overloaded" },
       { id: "c", label: "429 Too Many Requests, with a `Retry-After` header" },
-      { id: "e", label: "The connection timed out with no response" },
-      { id: "f", label: "403 Forbidden: the caller lacks permission" },
+      { id: "d", label: "The connection timed out with no response" },
+      { id: "e", label: "403 Forbidden: the caller lacks permission" },
     ],
-    correctIds: ["b", "c", "e"],
+    correctIds: ["b", "c", "d"],
     explanation:
       "Retry only failures that may go away on their own. A 503 or 429 means the server is busy or limiting you for now (wait at least as long as `Retry-After` says), and a timeout is safe to retry because this `PUT` can run twice without harm. A 400 or 403 will give the same answer every time, so retrying only adds load.",
     tags: { level: "senior", skill: "design", domains: ["architecture"] },

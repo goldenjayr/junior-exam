@@ -17,7 +17,7 @@ export const renderingTrack: Track = {
       ["Streaming / PPR", "Static shell + streamed parts", "Mixed per component", "Fast shell, parts stream in", "Mostly-static pages with a dynamic slice"],
     ],
   },
-  practice: [{ label: "Next.js Architecture quiz", href: "/quiz?q=349,350,351,352,353,354,356,357,358,359,360,362&mode=practice" }],
+  practice: [{ label: "All 12 Rendering questions", href: "/quiz?q=381,382,383,384,385,386,387,388,389,390,391,392&mode=practice" }],
   lessons: [
     {
       slug: "csr",
@@ -85,7 +85,7 @@ export const renderingTrack: Track = {
       slug: "ssg",
       title: "Static Site Generation (SSG)",
       summary: "HTML is built once at build time and served from a CDN.",
-      idea: "Pages are rendered during the build and saved as static files, so every visitor gets the same prebuilt HTML from a CDN near them. In Next.js, routes without dynamic data are static by default; generateStaticParams prerenders dynamic routes like /blog/[slug]. This very Learn hub is SSG.",
+      idea: "Pages are rendered during the build and saved as static files, so every visitor gets the same prebuilt HTML from a CDN near them. In Next.js, routes without dynamic data are static by default; generateStaticParams prerenders dynamic routes like /blog/[slug].",
       mentalModel: "A printed book: written once, copied cheaply, read instantly — but a typo needs a reprint.",
       useWhen: ["Docs, blogs, marketing pages", "Content changes rarely or on deploy", "You want the cheapest, fastest, most resilient hosting"],
       avoidWhen: ["Per-user content", "Thousands of pages that change often (build time explodes) — use ISR"],
@@ -240,7 +240,7 @@ export const renderingTrack: Track = {
       slug: "edge-vs-node",
       title: "Edge vs Node runtime",
       summary: "Run small, fast decisions near the user; heavy work near the data.",
-      idea: "Edge runtimes run your code in many locations close to users with fast cold starts but a limited API surface. Node runtimes run in a region with the full Node API. In Next.js 16, the request-interception file is proxy.ts (formerly middleware) — ideal for redirects, rewrites, and auth gating.",
+      idea: "Edge runtimes run your code in many locations close to users with fast cold starts but a limited API surface. Node runtimes run in a region with the full Node API. In Next.js 16, the request-interception file is proxy.ts (formerly middleware). It is ideal for redirects, rewrites and quick cookie checks, and it runs on the Node.js runtime; the old edge-only middleware.ts is deprecated.",
       mentalModel: "A receptionist in every lobby (edge) vs. the specialist on one floor (Node). Ask the receptionist for directions, not surgery.",
       useWhen: ["Edge: redirects, A/B routing, geo/locale, lightweight auth checks", "Node: database transactions, heavy compute, Node-only libraries"],
       avoidWhen: ["Don't put chatty database work at the edge when the DB is in one region — every query crosses the world"],
@@ -254,7 +254,7 @@ export const renderingTrack: Track = {
         steps: [
           { heading: "1. Edge runs close to the user", body: "Edge code runs in many locations around the world, so the trip to it is short and it starts fast. The price is a smaller toolbox: not every Node feature is available." },
           { heading: "2. Node runs in one region with full power", body: "Node can use the full Node API, heavy libraries and long work. But a user far from that region waits longer for each trip.", diagram: { key: "request-path", alt: "A request traveling from user to edge to server to database", caption: "Each hop adds waiting time" } },
-          { heading: "3. Use the edge for small decisions", body: "Redirects, rewrites, language choice and simple login checks fit well. In current Next.js this interception file is called proxy.ts, formerly middleware." },
+          { heading: "3. Use the edge for small decisions", body: "Redirects, rewrites, language choice and simple login checks fit well. In Next.js 16 this interception file is called proxy.ts (formerly middleware), and it runs on the Node.js runtime, so the edge idea here is about where code runs in general, not about proxy.ts itself." },
           { heading: "4. Keep data work near the data", body: "If your database lives in one region, running many queries from the edge means every query crosses the world. Do that work in Node, near the database." },
         ],
         jargon: [

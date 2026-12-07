@@ -11,7 +11,7 @@ export const devopsTrack: Track = {
   why: "AI agents can write and push code far faster than people can review it, so the pipeline that tests, packages and releases that code is your main safety net. Knowing how it should work lets you spot an agent that bakes in secrets, rebuilds untested images or ships a change that cannot be rolled back.",
   accent: "text-rose-700 dark:text-rose-400",
   practice: [
-    { label: "All 14 DevOps questions to practice", href: "/quiz?q=365,366,367,368,369,371,372,374,375,376,377,378,379,380&mode=practice" },
+    { label: "All 16 DevOps questions to practice", href: "/quiz?q=365,366,367,368,369,370,371,372,373,374,375,376,377,378,379,380&mode=practice" },
   ],
   lessons: [
     {
@@ -215,7 +215,7 @@ export const devopsTrack: Track = {
       agentBrief: "Add a liveness endpoint that returns quickly and checks only local process health, such as the server responding. Do not query the database or call other services in it. Put dependency checks in a separate readiness check, and keep both cheap.",
       reviewChecklist: ["Does the liveness endpoint avoid calling the database or other services?", "Is it fast and cheap enough to run every few seconds?", "Would a failure here really be fixed by a restart?", "Are dependency checks in a separate readiness check?"],
       related: ["containers-and-immutable", "deploy-strategies"],
-      quizIds: [379],
+      quizIds: [373, 379],
       explainer: {
         eli5: "Imagine asking a worker 'are you awake?' every few seconds. If they do not answer, you wake them up. That is fine. But if you also fired and rehired the whole team whenever the supplier was late, you would make the supplier's problem much worse.",
         steps: [

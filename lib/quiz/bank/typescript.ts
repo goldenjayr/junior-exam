@@ -8,12 +8,12 @@ export const typescriptQuestions: QuizQuestion[] = [
     difficulty: "easy",
     prompt: "What does TypeScript primarily add on top of JavaScript?",
     options: [
-      { id: "a", label: "Compile-time type checking that is erased from the emitted JavaScript" },
-      { id: "b", label: "Runtime checks that throw when a value doesn't match its declared type" },
+      { id: "a", label: "Runtime checks that throw when a value doesn't match its declared type" },
+      { id: "b", label: "Compile-time type checking that is erased from the emitted JavaScript" },
       { id: "c", label: "Automatic conversion of values to their declared types at runtime" },
-      { id: "d", label: "A separate engine that runs .ts files faster than plain JavaScript" },
+      { id: "d", label: "A faster engine that executes your code than plain JavaScript does" },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "TypeScript checks types when you compile, then strips them, so the running code is plain JavaScript. Nothing validates or converts values at runtime: data from an API can still be the wrong shape unless you check it yourself.",
   },
@@ -25,12 +25,12 @@ export const typescriptQuestions: QuizQuestion[] = [
     prompt:
       "This code uses `String` (capital S) as a type.\n\n```ts\nlet name: String = \"Ada\";\nlet copy: string = name;\n```\n\nWhat does the compiler do?",
     options: [
-      { id: "a", label: "Line 2 errors: `String` is not assignable to `string`" },
-      { id: "b", label: "Both lines compile; `String` and `string` are aliases" },
-      { id: "c", label: "Line 1 errors: a string literal is not a `String`" },
+      { id: "a", label: "Both lines compile; `String` and `string` are aliases" },
+      { id: "b", label: "Line 1 errors: a string literal is not a `String`" },
+      { id: "c", label: "Line 2 errors: `String` is not assignable to `string`" },
       { id: "d", label: "Both compile, but `name` is a String object at runtime" },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "`String` is the wrapper object type: a primitive string fits into it, but it can't flow back into `string`, so line 2 fails. The runtime value is still a plain primitive; always annotate with lowercase `string`.",
   },
@@ -41,12 +41,12 @@ export const typescriptQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which statement about `interface` vs `type` aliases is true?",
     options: [
-      { id: "a", label: "Interfaces can be declaration-merged; type aliases cannot" },
-      { id: "b", label: "Type aliases cannot be extended, even with `&`" },
-      { id: "c", label: "Interfaces can directly describe a union like `A | B`" },
-      { id: "d", label: "Only interfaces can appear in a class `implements` clause" },
+      { id: "a", label: "Type aliases cannot be extended, even with `&`" },
+      { id: "b", label: "Interfaces can directly describe a union like `A | B`" },
+      { id: "c", label: "Only interfaces can appear in a class `implements` clause" },
+      { id: "d", label: "Interfaces can be declaration-merged; type aliases cannot" },
     ],
-    correctId: "a",
+    correctId: "d",
     explanation:
       "Two `interface` declarations with the same name merge, while a duplicate `type` name is an error. Type aliases can be extended with `&`, are the only way to name a union, and a class can implement an object-shaped type alias too.",
   },
@@ -57,9 +57,9 @@ export const typescriptQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Under `strict`, what does the `?` mean in `function f(x?: number)`?",
     options: [
-      { id: "a", label: "x may be omitted; inside f its type is `number | undefined`" },
+      { id: "a", label: "x may be omitted, and then it is `undefined` inside f" },
       { id: "b", label: "x may be omitted, or passed `null` explicitly" },
-      { id: "c", label: "x must always be passed, but may be `undefined`" },
+      { id: "c", label: "x must always be passed, but its value may be `undefined`" },
       { id: "d", label: "x defaults to `0` when the caller omits it" },
     ],
     correctId: "a",
@@ -74,12 +74,12 @@ export const typescriptQuestions: QuizQuestion[] = [
     prompt:
       "Under `strict`, `e.x` is a type error. Why?\n\n```ts\ntype Click = { type: string; x: number };\ntype Key = { type: string; key: string };\n\nfunction handle(e: Click | Key) {\n  if (e.type === \"click\") {\n    return e.x;\n  }\n  return 0;\n}\n```",
     options: [
-      { id: "a", label: "`type` is `string` in both members, so it can't tell them apart; it needs literal types" },
-      { id: "b", label: "An `if` can't narrow a union; only a `switch` statement can narrow it" },
+      { id: "a", label: "An `if` can't narrow a union; only a `switch` statement can narrow it" },
+      { id: "b", label: "`type` is `string` in both members, so checking it can't tell them apart" },
       { id: "c", label: "`x` must also be declared as optional on `Key` before it can be read" },
       { id: "d", label: "Discriminated unions only work when declared with `interface`" },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "Narrowing needs a discriminant whose literal types differ, like `type: \"click\"` vs `type: \"key\"`. With `type: string` on both, checking it rules nothing out; a `switch` fails the same way, and `if` narrows fine once the literals exist.",
   },
@@ -244,11 +244,11 @@ export const typescriptQuestions: QuizQuestion[] = [
     difficulty: "easy",
     prompt: "Under `strict`, which snippet compiles and correctly types a function that returns a number?",
     snippets: [
-      { id: "a", code: `function add(a: number, b: number): number {\n  return a + b;\n}` },
-      { id: "b", code: `function add(a, b): number {\n  return a + b;\n}` },
-      { id: "c", code: `function add(a: number, b: number): string {\n  return a + b;\n}` },
+      { id: "a", code: `function add(a, b): number {\n  return a + b;\n}` },
+      { id: "b", code: `function add(a: number, b: number): string {\n  return a + b;\n}` },
+      { id: "c", code: `function add(a: number, b: number): number {\n  return a + b;\n}` },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "Without annotations, `a` and `b` are implicit `any`, which `strict` rejects. The third version adds two numbers but promises a `string`, so its return is a type error.",
   },
@@ -389,12 +389,12 @@ console.log(Status[0], Status.Inactive);`,
     prompt:
       "Under `strict`, which of the last two lines fail to type-check?\n\n```ts\ntype Colors = Record<string, string | number[]>;\n\nconst a: Colors = { red: \"#f00\" };\nconst b = { red: \"#f00\" } satisfies Colors;\n\na.red.toUpperCase();\nb.red.toUpperCase();\n```",
     options: [
-      { id: "a", label: "Only the a.red line" },
-      { id: "b", label: "Only the b.red line" },
-      { id: "c", label: "Both lines" },
+      { id: "a", label: "Only the b.red line" },
+      { id: "b", label: "Both lines" },
+      { id: "c", label: "Only the a.red line" },
       { id: "d", label: "Neither line" },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "The annotation widens `a` to `Colors`, so `a.red` is `string | number[]` and has no `toUpperCase`. `satisfies` checks `b` against `Colors` but keeps its inferred type, so `b.red` stays `string`.",
   },
@@ -405,12 +405,12 @@ console.log(Status[0], Status.Inactive);`,
     difficulty: "easy",
     prompt: "What does `Readonly<T>` do?",
     options: [
-      { id: "a", label: "Marks T's top-level properties readonly, at compile time only" },
-      { id: "b", label: "Freezes the object at runtime, like `Object.freeze`" },
-      { id: "c", label: "Marks every property readonly, including nested objects" },
-      { id: "d", label: "Removes the optional modifier from every property" },
+      { id: "a", label: "Freezes the object at runtime, like `Object.freeze`" },
+      { id: "b", label: "Marks every property readonly, including nested objects" },
+      { id: "c", label: "Removes the optional modifier from every property" },
+      { id: "d", label: "Marks the top-level properties readonly, at compile time only" },
     ],
-    correctId: "a",
+    correctId: "d",
     explanation:
       "`Readonly<T>` is shallow: `cfg.theme = \"x\"` is an error, but `cfg.nested.size = 2` still compiles. It also does nothing at runtime; use `Object.freeze` for that.",
   },
@@ -421,12 +421,12 @@ console.log(Status[0], Status.Inactive);`,
     difficulty: "medium",
     prompt: "What is a type guard?",
     options: [
-      { id: "a", label: "A runtime check (`typeof`, `instanceof`, or a `x is Foo` function) that narrows the type in a branch" },
-      { id: "b", label: "An `as Foo` assertion that validates the value against `Foo` when the code runs" },
-      { id: "c", label: "A generic constraint like `<T extends Foo>` that rejects bad arguments at runtime" },
-      { id: "d", label: "A `readonly` modifier that stops a variable's type from changing later" },
+      { id: "a", label: "An `as Foo` assertion that validates the value against `Foo` when the code runs" },
+      { id: "b", label: "A `readonly` modifier that stops a variable's type from changing later" },
+      { id: "c", label: "A runtime check, such as `typeof` or `instanceof`, that narrows the type in a branch" },
+      { id: "d", label: "A generic constraint like `<T extends Foo>` that rejects bad arguments at runtime" },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "A type guard is real runtime code whose result TypeScript uses to narrow the type inside the `if`. `as` and generic constraints are compile-time only and check nothing while the program runs.",
   },
@@ -551,16 +551,16 @@ pluck(user, "email");`,
       {
         id: "a",
         code: `function show(value: string | number) {
-  if (typeof value === "string") {
-    return value.toUpperCase();
-  }
-  return String(value);
+  return value.toUpperCase();
 }`,
       },
       {
         id: "b",
         code: `function show(value: string | number) {
-  return value.toUpperCase();
+  if (typeof value === "string") {
+    return value.toUpperCase();
+  }
+  return String(value);
 }`,
       },
       {
@@ -570,7 +570,7 @@ pluck(user, "email");`,
 }`,
       },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "The `typeof` check narrows the union to `string` inside that branch. Calling `.toUpperCase()` on `string | number` is an error, and asserting to `number` makes it worse, since numbers have no `toUpperCase`.",
   },
@@ -626,12 +626,12 @@ console.log(modes[0]);`,
     difficulty: "medium",
     prompt: "What is the `never` type mainly used for?",
     options: [
-      { id: "a", label: "Values that can never occur, e.g. exhaustive-switch checks" },
-      { id: "b", label: "The return type of a function that returns nothing" },
+      { id: "a", label: "The return type of a function that returns nothing" },
+      { id: "b", label: "Values that can never occur, such as the leftover case in an exhaustive switch" },
       { id: "c", label: "A value of any type that must be narrowed before use" },
       { id: "d", label: "Object properties that may be missing at runtime" },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "`never` has no values, so assigning a leftover case to it proves a switch is exhaustive, and functions that always throw return it. A function that returns nothing returns `void`, and \"must narrow before use\" describes `unknown`.",
   },
@@ -642,10 +642,10 @@ console.log(modes[0]);`,
     difficulty: "easy",
     prompt: "What does `Record<string, number>` describe?",
     options: [
-      { id: "a", label: "An object type whose keys are strings and values are numbers" },
-      { id: "b", label: "An array of numbers" },
-      { id: "c", label: "A `Map` with string keys and number values" },
-      { id: "d", label: "A tuple of [string, number]" },
+      { id: "a", label: "A plain object type: string keys, number values" },
+      { id: "b", label: "A `Map` object that you read with `.get(key)`" },
+      { id: "c", label: "An array whose items are numbers" },
+      { id: "d", label: "A tuple of exactly one string followed by one number" },
     ],
     correctId: "a",
     explanation:

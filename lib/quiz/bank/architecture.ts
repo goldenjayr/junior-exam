@@ -69,7 +69,7 @@ export const architectureQuestions: QuizQuestion[] = [
       { id: "a", label: "Lower the TTL so the object refreshes more often" },
       { id: "b", label: "Collapse concurrent misses into one origin fetch" },
       { id: "c", label: "Purge the whole CDN cache so every edge starts from a clean state" },
-      { id: "d", label: "Turn off keep-alive between the CDN and the origin" },
+      { id: "d", label: "Add more CDN edge locations close to users" },
     ],
     correctId: "b",
     explanation:

@@ -245,11 +245,11 @@ export const htmlQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which image markup prevents the content below from jumping when the image finishes loading?",
     snippets: [
-      { id: "a", code: `<img src="/hero.jpg" alt="Team at the offsite" width="1200" height="600">` },
-      { id: "b", code: `<img src="/hero.jpg" alt="Team at the offsite" loading="lazy">` },
-      { id: "c", code: `<img src="/hero.jpg" alt="Team at the offsite" style="width: 100%">` },
+      { id: "a", code: `<img src="/hero.jpg" alt="Team at the offsite" loading="lazy">` },
+      { id: "b", code: `<img src="/hero.jpg" alt="Team at the offsite" style="width: 100%">` },
+      { id: "c", code: `<img src="/hero.jpg" alt="Team at the offsite" width="1200" height="600">` },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "width and height attributes give the browser the aspect ratio up front, so it reserves the space even when CSS scales the image. Lazy loading changes when the image loads, not how much space it gets, so it still causes layout shift.",
   },
@@ -260,11 +260,11 @@ export const htmlQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which snippet is the most accessible control for an action (not navigation)?",
     snippets: [
-      { id: "a", code: `<button type="button">Save</button>` },
-      { id: "b", code: `<div onclick="save()">Save</div>` },
+      { id: "a", code: `<div onclick="save()">Save</div>` },
+      { id: "b", code: `<button type="button">Save</button>` },
       { id: "c", code: `<a href="#" onclick="save()">Save</a>` },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "<button> is focusable, fires on Enter and Space, and is announced as a button with no extra code. The href=\"#\" link is announced as a link, only responds to Enter, and jumps to the top if the script fails; the div isn't focusable at all.",
   },

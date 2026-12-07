@@ -26,11 +26,11 @@ export const tailwindQuestions: QuizQuestion[] = [
     prompt: "A toolbar's buttons should sit side by side in one row with 0.5rem (8px) between them. Which classes on the toolbar do that?",
     options: [
       { id: "a", label: "flex-row p-2" },
-      { id: "b", label: "flex gap-2" },
-      { id: "c", label: "inline gap-2" },
+      { id: "b", label: "inline gap-2" },
+      { id: "c", label: "flex gap-2" },
       { id: "d", label: "d-flex gap-2" },
     ],
-    correctId: "b",
+    correctId: "c",
     explanation:
       "`flex` sets display: flex and `gap-2` adds 0.5rem between items. `flex-row` only sets the direction and does nothing without display: flex, and `d-flex` is Bootstrap, not Tailwind.",
   },
@@ -42,11 +42,11 @@ export const tailwindQuestions: QuizQuestion[] = [
     prompt: "What does `md:flex` mean with Tailwind's default breakpoints?",
     options: [
       { id: "a", label: "flex only between the md and lg widths" },
-      { id: "b", label: "flex from the md breakpoint (48rem) and wider" },
+      { id: "b", label: "flex once the parent container reaches md size" },
       { id: "c", label: "flex below the md breakpoint, block above it" },
-      { id: "d", label: "flex once the parent container reaches md size" },
+      { id: "d", label: "flex from the md breakpoint (48rem) and wider" },
     ],
-    correctId: "b",
+    correctId: "d",
     explanation:
       "Breakpoint variants are min-width queries, so `md:` applies from 48rem (768px) upward and keeps applying at lg and xl. Reacting to a parent's size is a container query, written `@container` on the parent and `@md:flex` on the child.",
   },
@@ -75,11 +75,11 @@ export const tailwindQuestions: QuizQuestion[] = [
       "In a Tailwind v4 project with no `tailwind.config.js`, how do you add a brand color so `bg-brand` and `text-brand` work?",
     options: [
       { id: "a", label: "In CSS: `:root { --color-brand: #0a7; }`" },
-      { id: "b", label: "In CSS: `@theme { --color-brand: #0a7; }`" },
-      { id: "c", label: "In CSS: `@theme { --brand: #0a7; }`" },
+      { id: "b", label: "In CSS: `@theme { --brand: #0a7; }`" },
+      { id: "c", label: "In CSS: `@theme { --color-brand: #0a7; }`" },
       { id: "d", label: "Add theme.extend.colors in a new tailwind.config.js" },
     ],
-    correctId: "b",
+    correctId: "c",
     explanation:
       "Variables in `@theme` define utilities, and the `--color-*` namespace is what color utilities read, so `--color-brand` creates `bg-brand`, `text-brand`, and the rest. A plain `:root` variable creates no utilities, `--brand` sits outside any namespace, and v4 only loads a JS config if you add `@config`.",
   },
@@ -241,18 +241,18 @@ export const tailwindQuestions: QuizQuestion[] = [
     snippets: [
       {
         id: "a",
-        code: `<div class="flex h-screen items-center justify-center">…</div>`,
+        code: `<div class="flex h-screen content-center">…</div>`,
       },
       {
         id: "b",
-        code: `<div class="flex h-screen content-center">…</div>`,
+        code: `<div class="flex h-screen items-center justify-center">…</div>`,
       },
       {
         id: "c",
         code: `<div class="block h-screen text-center align-middle">…</div>`,
       },
     ],
-    correctId: "a",
+    correctId: "b",
     explanation:
       "On a flex container, `justify-center` centers along the row and `items-center` across it. `content-center` only aligns wrapped lines, so it does nothing in a single-line row, and `align-middle` (vertical-align) doesn't affect block children.",
   },
@@ -263,11 +263,11 @@ export const tailwindQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "Which snippet uses a slate-100 hover background in light mode and slate-800 in dark mode?",
     snippets: [
-      { id: "a", code: `class="hover:bg-slate-100 dark:hover:bg-slate-800"` },
-      { id: "b", code: `class="hover:bg-slate-100 hover:dark-bg-slate-800"` },
-      { id: "c", code: `class="hover:bg-slate-100 dark:bg-slate-800:hover"` },
+      { id: "a", code: `class="hover:bg-slate-100 hover:dark-bg-slate-800"` },
+      { id: "b", code: `class="hover:bg-slate-100 dark:bg-slate-800:hover"` },
+      { id: "c", code: `class="hover:bg-slate-100 dark:hover:bg-slate-800"` },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "Variants stack as prefixes in front of the utility, so `dark:hover:bg-slate-800` applies only when both conditions hold. `dark-bg-…` isn't a utility, and a `:hover` suffix isn't Tailwind syntax, so both generate nothing.",
   },
@@ -347,11 +347,11 @@ export const tailwindQuestions: QuizQuestion[] = [
       "A caller overrides this Button's padding, so the element ends up with class=\"px-4 px-2\". Which padding applies?\n\n```tsx\nfunction Button({ className = \"\" }) {\n  return <button className={`px-4 ${className}`}>Save</button>;\n}\n\n<Button className=\"px-2\" />\n```",
     options: [
       { id: "a", label: "px-2, because the later class in the attribute wins" },
-      { id: "b", label: "px-4, because Tailwind's CSS lists px-4 after px-2" },
+      { id: "b", label: "Neither; conflicting utilities cancel each other out" },
       { id: "c", label: "px-4, because the first class in the attribute wins" },
-      { id: "d", label: "Neither; conflicting utilities cancel each other out" },
+      { id: "d", label: "px-4, because Tailwind's CSS lists px-4 after px-2" },
     ],
-    correctId: "b",
+    correctId: "d",
     explanation:
       "Class order in the attribute never matters; both rules have equal specificity, so whichever comes later in the generated stylesheet wins, and Tailwind emits px-2 before px-4. Components that accept overrides should merge classes with tailwind-merge (often a `cn()` helper) so the caller's px-2 replaces px-4.",
   },

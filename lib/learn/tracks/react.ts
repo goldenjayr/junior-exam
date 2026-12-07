@@ -207,7 +207,7 @@ export const reactTrack: Track = {
       slug: "effect-deps-cleanup",
       title: "Effect dependencies and cleanup",
       summary: "The dependency array says when an effect re-runs, and the cleanup must undo what it started.",
-      idea: "An effect remembers the values from the render it was created in. If you list no dependencies it keeps using that first render's values forever, so a timer that does setNow(now + 1000) gets stuck. List every value the effect uses, such as [roomId], so it re-runs when they change, and always return a cleanup function, written as () => clearInterval(id), to stop what you started. React does not check the array at runtime, but the exhaustive-deps lint rule does.",
+      idea: "An effect remembers the values from the render it was created in. If you give it an empty dependency array, [], it runs once and keeps using that first render's values forever, so a timer that does setNow(now + 1000) gets stuck. List every value the effect uses, such as [roomId], so it re-runs when they change, and always return a cleanup function, written as () => clearInterval(id), to stop what you started. React does not check the array at runtime, but the exhaustive-deps lint rule does.",
       mentalModel: "A sticky note you wrote in the morning: it keeps saying what was true then. The dependency array tells React when to throw the note away and write a new one.",
       useWhen: ["Timers, subscriptions and connections that depend on props or state", "Anywhere an effect uses a value that can change"],
       avoidWhen: ["Using an empty [] array while the effect reads changing values", "Returning the result of a cleanup call instead of a function"],

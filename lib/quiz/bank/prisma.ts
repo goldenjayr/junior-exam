@@ -77,11 +77,11 @@ export const prismaQuestions: QuizQuestion[] = [
       "This code loads 100 posts and then each post's author.\n\nHow many database queries run, and what is the fix?\n\n```ts\nconst posts = await prisma.post.findMany({ take: 100 });\nconst authors = [];\nfor (const post of posts) {\n  authors.push(\n    await prisma.user.findUnique({ where: { id: post.authorId } })\n  );\n}\n```",
     options: [
       { id: "a", label: "1 query, because Prisma merges the loop into the first query" },
-      { id: "b", label: "101 queries; add `include: { author: true }` to the `findMany`" },
+      { id: "b", label: "101 queries; wrap the loop in `prisma.$transaction` to batch it" },
       { id: "c", label: "2 queries, because Prisma batches every `findUnique` call" },
-      { id: "d", label: "101 queries; wrap the loop in `prisma.$transaction` to batch it" },
+      { id: "d", label: "101 queries; add `include: { author: true }` to the `findMany`" },
     ],
-    correctId: "b",
+    correctId: "d",
     explanation:
       "This is the N+1 pattern: 1 query for the posts, plus one awaited lookup per post. Prisma batches `findUnique` calls only when they start in the same tick, and awaiting each call in a loop prevents that. `include` (or a single `findMany` with `id: { in: ids }`) loads the authors in one extra query; a transaction makes the queries atomic but does not reduce their number.",
   },
@@ -93,11 +93,11 @@ export const prismaQuestions: QuizQuestion[] = [
     prompt: "Which command should the production deploy pipeline run to apply schema changes?",
     options: [
       { id: "a", label: "`prisma migrate dev`" },
-      { id: "b", label: "`prisma migrate deploy`" },
-      { id: "c", label: "`prisma db push`" },
+      { id: "b", label: "`prisma db push`" },
+      { id: "c", label: "`prisma migrate deploy`" },
       { id: "d", label: "`prisma migrate reset`" },
     ],
-    correctId: "b",
+    correctId: "c",
     explanation:
       "`migrate deploy` applies only the committed, reviewed migration files that haven't run yet, and never resets the database. `migrate dev` is for development: it creates new migrations, uses a shadow database, and can offer to reset when it detects drift. `db push` keeps no history, and `migrate reset` drops all data.",
   },
@@ -146,7 +146,7 @@ export const prismaQuestions: QuizQuestion[] = [
     options: [
       { id: "a", label: "The foreign-key column for this one-to-many relation (`authorId`) is on `User`" },
       { id: "b", label: "`User.posts` is a virtual field with no column in the `User` table" },
-      { id: "c", label: "`Post.tags Tag[]` plus `Tag.posts Post[]` forms an implicit many-to-many" },
+      { id: "c", label: "Adding `tags Tag[]` to `Post` and `posts Post[]` to a new `Tag` model forms an implicit many-to-many" },
       { id: "d", label: "Deleting a user who has posts also deletes those posts by default" },
     ],
     correctIds: ["b", "c"],

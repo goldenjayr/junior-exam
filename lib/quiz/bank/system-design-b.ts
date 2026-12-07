@@ -430,7 +430,7 @@ export const systemDesignBQuestions: QuizQuestion[] = [
     difficulty: "medium",
     scenario: "webhook-delivery",
     prompt:
-      "Webhooks are sent by one shared pool of 500 workers. Each request times out after 30 seconds.\n\n- one customer gets about 10% of all events\n- that customer's endpoint now takes the full 30 seconds every time\n- within minutes, every other customer's webhooks fall behind\n\nWhich change stops this from happening again, without breaking endpoints that are slow but working?",
+      "Webhooks (about 580 per second overall) are sent by one shared pool of 500 workers. Each request times out after 30 seconds.\n\n- one customer gets about 10% of all events\n- that customer's endpoint now takes the full 30 seconds every time\n- within minutes, every other customer's webhooks fall behind\n\nWhich change stops this from happening again, without breaking endpoints that are slow but working?",
     options: [
       { id: "a", label: "Grow the shared pool to 1,500 workers" },
       { id: "b", label: "Cap how many requests each endpoint can have at once" },
