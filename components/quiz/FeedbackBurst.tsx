@@ -4,10 +4,13 @@ export default function FeedbackBurst({
   correct,
   explanation,
   correctAnswer,
+  learnHref,
 }: {
   correct: boolean;
   explanation?: string;
   correctAnswer?: string;
+  /** Opens the beginner "Understand this" page for the question. */
+  learnHref?: string;
 }) {
   return (
     <div
@@ -26,6 +29,16 @@ export default function FeedbackBurst({
         </p>
       )}
       {explanation && <p className="mt-1 max-w-[60ch] leading-relaxed text-pretty opacity-90">{explanation}</p>}
+      {learnHref && (
+        <a
+          href={learnHref}
+          target="_blank"
+          rel="noopener"
+          className="mt-3 inline-flex items-center gap-1.5 rounded-lg border border-current/30 bg-background/60 px-3 py-1.5 text-sm font-bold text-foreground transition-transform hover:bg-background active:scale-95"
+        >
+          <span aria-hidden>💡</span> Understand this properly <span aria-hidden>↗</span>
+        </a>
+      )}
     </div>
   );
 }

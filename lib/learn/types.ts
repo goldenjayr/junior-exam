@@ -1,3 +1,22 @@
+/** A picture the explainer can show; `key` is a quiz diagram key. */
+export type ExplainerDiagram = { key: string; alt: string; caption?: string };
+
+/** A beginner-first walkthrough: plain words, one picture per step, no assumed jargon. */
+export type Explainer = {
+  /** Explain it like they have never heard the term: 2–3 short sentences. */
+  eli5: string;
+  /** The walkthrough: each step has a heading, a few plain sentences and optionally a diagram. */
+  steps: { heading: string; body: string; diagram?: ExplainerDiagram }[];
+  /** Jargon decoded: each term in plain words. */
+  jargon: { term: string; plain: string }[];
+  /** Mistakes beginners (and agents) make. */
+  mistakes: string[];
+  /** Original-wording notes from the source book for readers who want to go deeper. */
+  deeper?: string[];
+  /** Three things to remember. */
+  takeaways: string[];
+};
+
 export type Lesson = {
   slug: string;
   title: string;
@@ -19,6 +38,8 @@ export type Lesson = {
   related?: string[];
   /** Quiz bank ids for "Check yourself". */
   quizIds?: number[];
+  /** Beginner-first walkthrough shown on the lesson page and after answering in practice mode. */
+  explainer?: Explainer;
 };
 
 export type Track = {

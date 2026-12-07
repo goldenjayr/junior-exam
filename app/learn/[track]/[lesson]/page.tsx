@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { tracks, getTrack, getLesson, lessonKey, practiceHref } from "@/lib/learn";
 import { CopyBrief } from "@/components/learn/CopyBrief";
 import { LearnedToggle } from "@/components/learn/progress";
+import { ExplainerView } from "@/components/learn/ExplainerView";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import { lessonDiagram } from "@/lib/learn/diagrams";
 import { TagChips } from "@/components/tags/TagChips";
@@ -81,7 +82,14 @@ export default async function LessonPage({ params }: { params: Params }) {
           </blockquote>
         </section>
 
-        {diagram && (
+        {l.explainer && (
+          <section className="mt-10">
+            <h2 className="mb-4 text-xl font-bold">Start here: the beginner walkthrough</h2>
+            <ExplainerView explainer={l.explainer} />
+          </section>
+        )}
+
+        {diagram && !l.explainer && (
           <div className="mt-8">
             <QuizIllustration illustration={diagram} bleed />
           </div>

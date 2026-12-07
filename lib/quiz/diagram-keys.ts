@@ -85,6 +85,20 @@ export const quizDiagramKeys = [
   "replication-lag",
   "hot-partition",
   "token-bucket",
+  "system-picture",
+  "three-goals",
+  "gradual-rollout",
+  "scaling-levels",
+  "doc-vs-relational",
+  "lost-update",
+  "acid-four",
+  "lsm-vs-btree",
+  "write-ahead-log",
+  "inverted-index",
+  "row-vs-column",
+  "encoding-sizes",
+  "schema-compat",
+  "service-comms",
 ] as const;
 
 export type QuizDiagramKey = (typeof quizDiagramKeys)[number];

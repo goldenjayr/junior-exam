@@ -2,6 +2,7 @@ import { architectureQuestions } from "./bank/architecture.ts";
 import { systemDesignAQuestions } from "./bank/system-design-a.ts";
 import { systemDesignBQuestions } from "./bank/system-design-b.ts";
 import { systemDesignBasicsQuestions } from "./bank/system-design-basics.ts";
+import { dataIntensiveQuestions } from "./bank/data-intensive.ts";
 import { engineeringAQuestions } from "./bank/engineering-a.ts";
 import { engineeringBQuestions } from "./bank/engineering-b.ts";
 import { agenticReviewQuestions } from "./bank/agentic-review.ts";
@@ -65,6 +66,7 @@ export const quizQuestions: QuizQuestion[] = [
   ...systemDesignAQuestions,
   ...systemDesignBQuestions,
   ...systemDesignBasicsQuestions,
+  ...dataIntensiveQuestions,
   ...nextjsQuestions,
   ...devopsQuestions,
   ...renderingQuestions,

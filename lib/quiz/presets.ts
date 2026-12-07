@@ -173,6 +173,14 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 15,
   },
   {
+    name: "Data-Intensive Design",
+    category: "System design & platform",
+    description:
+      "The 11 ideas from Designing Data-Intensive Applications: failure, safe rollouts, scaling, SQL vs NoSQL, ACID, indexes, LSM vs B-tree, special databases, and how services talk.",
+    ids: [587, 588, 589, 590, 591, 592, 593, 594, 595, 596, 597, 598, 599, 600, 601, 602, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617, 618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634, 635, 636, 637, 638, 639, 640],
+    suggestedMinutes: 55,
+  },
+  {
     name: "System Design Basics 2",
     category: "System design & platform",
     description:

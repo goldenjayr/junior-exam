@@ -20,6 +20,21 @@ export const agenticTrack: Track = {
       agentBrief: "Before implementing, restate the goal in your own words, list the decisions this task requires (data model, rendering strategy, error handling, UX states), propose an option for each with one alternative, and wait for my approval.",
       reviewChecklist: ["Did you approve the decisions, or did the agent make them silently?", "Could you explain the design to a teammate?"],
       related: ["writing-briefs", "plan-then-build"],
+      explainer: {
+        eli5: "Imagine you are the director of a film. You do not hold the camera or build the sets, but you decide what story is told and you approve every scene. With an AI agent, you are the director and the agent is the very fast crew.",
+        steps: [
+          { heading: "1. Decide what and why", body: "Before anything gets built, you work out the real goal: what should change, for whom, and why it matters. The agent cannot guess this well, so it is your job." },
+          { heading: "2. Let the agent draft the how", body: "Ask the agent to propose how to build it, with one alternative for each big choice. Seeing two options makes it much easier to judge them.", diagram: { key: "agent-loop", alt: "The agent loop: plan, act, check the result, repeat", caption: "You steer at the plan and review steps; the agent runs the loop in between" } },
+          { heading: "3. Approve before it builds", body: "Read the proposed choices and say yes, no, or change it. If you skip this, the agent quietly makes the decisions for you, and you only find out later." },
+        ],
+        jargon: [
+          { term: "Agent", plain: "An AI that can read files, run commands and edit code on its own to finish a task." },
+          { term: "Decision", plain: "A choice with more than one reasonable answer, such as how to store data or what to show when something fails." },
+          { term: "Brief", plain: "The written instructions you hand the agent before it starts." },
+        ],
+        mistakes: ["Handing over a choice you could not judge, then trusting whatever comes back", "Letting the agent decide things silently instead of asking for options", "Thinking you no longer need to understand the concepts"],
+        takeaways: ["You own the what and why", "The agent drafts the how", "Nothing important is built before you approve it"],
+      },
     },
     {
       slug: "writing-briefs",
@@ -34,6 +49,22 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Could the agent start without asking anything?", "Is 'done' verifiable by a command or screenshot?"],
       related: ["definition-of-done", "context-engineering"],
       quizIds: [413],
+      explainer: {
+        eli5: "A brief is like a note you leave for a babysitter. If it says who, where, what to do and when you are back, they can get on with it without calling you. A good brief means the agent does not need to ask you anything to start.",
+        steps: [
+          { heading: "1. Say the goal", body: "Write what should change, who it is for, and why. One or two sentences is enough." },
+          { heading: "2. Give the context", body: "Point to the files, docs or earlier decisions that matter. The agent only knows what you show it.", diagram: { key: "context-window", alt: "A context window filled with the brief, files and conversation", caption: "Whatever is not in the agent's window, it does not know" } },
+          { heading: "3. Set the limits", body: "Say which patterns to follow and what not to touch, for example no new libraries. Limits stop the agent from wandering." },
+          { heading: "4. Say how you will know it is done", body: "Name something checkable: a test that passes, a command that succeeds, a screenshot to send back. Describe the result you want, and leave tiny implementation details to the agent." },
+        ],
+        jargon: [
+          { term: "Context", plain: "The background information the agent needs, such as relevant files and past decisions." },
+          { term: "Constraint", plain: "A rule about what the agent must or must not do." },
+          { term: "Definition of done", plain: "A check anyone can run to prove the work is finished." },
+        ],
+        mistakes: ["Writing a one-line request and hoping the agent guesses the rest", "Over-specifying every line of code instead of the outcome", "Leaving out how to tell when it is finished"],
+        takeaways: ["Goal, context, limits, approach, done-when", "A good brief needs no questions back", "Specify outcomes, not every detail"],
+      },
     },
     {
       slug: "context-engineering",
@@ -48,6 +79,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Are the commands correct and current?", "Is it short enough that agents actually follow it?", "No secrets?"],
       related: ["writing-briefs", "encode-lessons"],
       quizIds: [414, 421],
+      explainer: {
+        eli5: "When a new teammate joins, a good README and a short tour make their first day easy. An agent starts every session as that new teammate with no memory. Context engineering means setting things up so its first day is always a good one.",
+        steps: [
+          { heading: "1. Keep an instructions file", body: "Put a short file (often named CLAUDE.md or AGENTS.md) in the project. It lists how to run, test and build the app, how the code is organised, and any traps to avoid." },
+          { heading: "2. Show the right files", body: "Point the agent at the few files and docs that matter for this task. Too much material is as bad as too little, because the important parts get buried.", diagram: { key: "context-window", alt: "A context window with limited room for instructions, files and chat", caption: "Space is limited, so fill it with what matters" } },
+          { heading: "3. Prune what is stale", body: "Delete instructions that are out of date or contradict each other. A wrong instruction misleads the agent more than a missing one." },
+        ],
+        jargon: [
+          { term: "Instructions file", plain: "A text file in your project that the agent reads at the start of every session." },
+          { term: "Context", plain: "Everything the agent can see while working: your messages, files and instructions." },
+          { term: "Stale", plain: "Out of date, no longer true." },
+        ],
+        mistakes: ["Pasting every doc you own into the conversation", "Leaving old instructions that disagree with the current code", "Putting passwords or keys in the instructions file"],
+        takeaways: ["Agents are only as good as their context", "Short and current beats long and exhaustive", "Never put secrets in instruction files"],
+      },
     },
     {
       slug: "plan-then-build",
@@ -62,6 +108,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Is each slice independently verifiable?", "Are risky changes (migrations, auth) called out?", "Does the plan reuse existing patterns?"],
       related: ["definition-of-done", "parallel-agents"],
       quizIds: [415, 417],
+      explainer: {
+        eli5: "When building a house, you approve the blueprints first and then check each stage before the walls close up. Fixing a drawing is cheap; fixing a finished wall is not. Do the same with an agent: plan first, then build one small piece at a time.",
+        steps: [
+          { heading: "1. Ask for a plan, not code", body: "Have the agent look around the code and write down the steps, the files it will touch, and the risks. No code yet." },
+          { heading: "2. Review the plan", body: "Read it and fix mistakes now. This is the cheapest moment to catch a wrong turn, such as a risky change to the database or to sign-in." },
+          { heading: "3. Build one slice at a time", body: "A slice is a small piece that works, is tested, and can be reviewed alone. Build slice one, check it, then move on.", diagram: { key: "task-graph", alt: "Tasks as boxes with arrows showing what must finish first", caption: "Slices with arrows between them show the build order" } },
+        ],
+        jargon: [
+          { term: "Slice", plain: "A small, finished piece of the feature that works on its own." },
+          { term: "Plan", plain: "The ordered list of steps, files and risks written before any code." },
+          { term: "Compound", plain: "To grow bigger as it goes: one early error leads to more errors built on top of it." },
+        ],
+        mistakes: ["Letting the agent run for a long time on one huge change without checks", "Planning a one-line fix, which wastes time", "Approving a plan without reading the risky parts"],
+        takeaways: ["Review the plan; it is the cheapest place to catch errors", "Build in small, checkable slices", "Skip planning only for tiny changes"],
+      },
     },
     {
       slug: "definition-of-done",
@@ -76,6 +137,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Did you see the test fail before the fix?", "Is the output pasted, not summarized?"],
       related: ["reviewing-output", "writing-briefs"],
       quizIds: [418, 416],
+      explainer: {
+        eli5: "A building inspector uses a checklist instead of taking the builder's word that everything is fine. Do the same with an agent: before it starts, tell it how it must prove the work is finished. Then you get evidence, not just a confident message.",
+        steps: [
+          { heading: "1. Pick a proof", body: "Choose something that can be checked: a test that must pass, a command that must succeed, or a screenshot at certain screen sizes." },
+          { heading: "2. Watch the test fail first", body: "Write the test before the fix and see it fail. That proves the test really detects the problem, so a later pass means something." },
+          { heading: "3. Fix, then show the output", body: "The agent makes the change and pastes the real output. If it fails, the agent can read the error and try again by itself.", diagram: { key: "ci-cd-pipeline", alt: "A pipeline running tests and checks before code is accepted", caption: "Automatic checks in a row give a clear pass or fail" } },
+        ],
+        jargon: [
+          { term: "Test", plain: "A small program that checks the code does what it should and says pass or fail." },
+          { term: "Exit 0", plain: "A command finishing with code 0 means it succeeded; any other number means a problem." },
+          { term: "Evidence", plain: "Real output you can look at, not a claim that it works." },
+        ],
+        mistakes: ["Accepting 'it should work' without seeing output", "Skipping the failing-test step, so the test may prove nothing", "Taking a summary of the results instead of the pasted results"],
+        takeaways: ["Say how to prove it before the agent starts", "Test first: see it fail, then see it pass", "Ask for output, not claims"],
+      },
     },
     {
       slug: "reviewing-output",
@@ -90,6 +166,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Files outside the plan?", "Tests deleted or loosened?", "New dependencies?", "Did you run it yourself?"],
       related: ["definition-of-done", "encode-lessons"],
       quizIds: [419],
+      explainer: {
+        eli5: "Treat the agent like a fast, eager junior who never tires and is sometimes confidently wrong. You would not merge their work without looking. Look at the overall shape first, then run it, then ask about anything odd.",
+        steps: [
+          { heading: "1. Check the shape of the change", body: "Before reading line by line, ask: did it touch only what the plan said? Were any tests deleted or loosened? Were new libraries added?" },
+          { heading: "2. Run it yourself", body: "Run the tests, open the app and look at the screen at real sizes. A change can look fine in the code and still be broken." },
+          { heading: "3. Ask why", body: "For anything surprising, ask the agent to explain the choice. A second agent with fresh eyes can also catch bugs the first one cannot see.", diagram: { key: "agent-loop", alt: "The agent loop of acting, checking and repeating", caption: "Review is the check step you add on top of the agent's own loop" } },
+        ],
+        jargon: [
+          { term: "Diff", plain: "The list of exactly what lines were added, changed or removed." },
+          { term: "Scope creep", plain: "The agent doing extra things nobody asked for." },
+          { term: "Dependency", plain: "A library your code relies on; adding one adds risk and upkeep." },
+        ],
+        mistakes: ["Reading every line before checking whether the change is even the right shape", "Not noticing that a test was quietly weakened to pass", "Trusting the agent's own 'looks good' without running anything"],
+        takeaways: ["Review in layers: shape, behavior, then explanation", "Always run it yourself", "A fresh reviewer finds what the author misses"],
+      },
     },
     {
       slug: "parallel-agents",
@@ -104,6 +195,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Do any two tasks touch the same files?", "Can each be verified alone?"],
       related: ["plan-then-build"],
       quizIds: [420],
+      explainer: {
+        eli5: "A busy kitchen has one cook per station, and no two cooks share a pan. Several agents can work at the same time in the same way, as long as each has its own job and its own space.",
+        steps: [
+          { heading: "1. Split into independent jobs", body: "Look for tasks that do not need each other's results and do not edit the same files, such as separate features, research or test writing." },
+          { heading: "2. Give each its own space and brief", body: "Each agent gets its own branch or working copy and a self-contained brief, so it never steps on another agent's work.", diagram: { key: "task-graph", alt: "Tasks with arrows showing which can run side by side and which must wait", caption: "Tasks with no arrow between them can run in parallel" } },
+          { heading: "3. Run dependent steps in order", body: "If task B needs what task A produces, or both change the same file, run them one after the other. You then review and combine the results." },
+        ],
+        jargon: [
+          { term: "Branch / worktree", plain: "A separate copy of the project where changes can be made without disturbing the main one." },
+          { term: "Subagent", plain: "A helper agent you hand a side job to, so its long work stays out of your main conversation." },
+          { term: "Merge", plain: "Combining changes from separate branches into one." },
+        ],
+        mistakes: ["Running two agents on the same files, which causes conflicts", "Starting a task that needs another's output before that output exists", "Forgetting that more agents means more code for you to review"],
+        takeaways: ["Parallel for independent work, sequence for overlapping work", "One brief and one branch per agent", "Speed costs extra review and merging"],
+      },
     },
     {
       slug: "encode-lessons",
@@ -118,6 +224,21 @@ export const agenticTrack: Track = {
       reviewChecklist: ["Is the rule enforced mechanically where possible?", "Is the instruction short and specific?"],
       related: ["context-engineering", "reviewing-output"],
       quizIds: [422],
+      explainer: {
+        eli5: "Putting up a wet floor sign works better than warning every person who walks by. If you correct an agent for the same thing twice, do not just say it again; build something that catches it automatically.",
+        steps: [
+          { heading: "1. Notice the repeat", body: "The second time you give the same correction, stop. That is the signal that a one-off chat message is not enough." },
+          { heading: "2. Choose the strongest guard", body: "Best is a test or lint rule that fails every time the mistake appears. Next is a hook or a check in CI (the automatic checks that run on every change). Then a line in the instructions file. Weakest is saying it in chat again." },
+          { heading: "3. Write it down once", body: "Add the rule and fix the existing violations. Every later session starts smarter, for you and for the whole team.", diagram: { key: "ci-cd-pipeline", alt: "A pipeline of automatic checks that every change must pass", caption: "A rule added to the pipeline is enforced on every change" } },
+        ],
+        jargon: [
+          { term: "Lint rule", plain: "An automatic check that flags code which breaks a style or safety rule." },
+          { term: "Hook", plain: "A small script that runs automatically at a certain moment, such as before saving a commit." },
+          { term: "CI", plain: "Automatic checks that run on every change before it is accepted." },
+        ],
+        mistakes: ["Repeating the same correction in chat every session", "Stuffing the instructions file with one-off preferences", "Writing a rule but never enforcing it with a check"],
+        takeaways: ["Correct twice, then encode it", "Automatic checks beat reminders", "Keep instruction lines short and specific"],
+      },
     },
   ],
 };

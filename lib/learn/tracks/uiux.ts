@@ -21,6 +21,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Squint test: can you tell the primary action instantly?", "Is there only one filled primary button per view?", "Is grouping done with space before lines and boxes?"],
       related: ["spacing-type-scales", "design-tokens"],
       quizIds: [393],
+      explainer: {
+        eli5: "When you open a screen, your eyes jump to whatever looks biggest, darkest or boldest first. Visual hierarchy means you decide that order on purpose, like a newspaper where the headline is huge and the small print is small. If everything shouts, nobody knows where to look.",
+        steps: [
+          { heading: "1. Pick the one main thing", body: "Ask what the person should do or see first on this screen. That gets the strongest look: bigger, bolder or more colorful. Everything else gets a calmer look.", diagram: { key: "button-hierarchy", alt: "One filled primary button next to quieter secondary and text buttons", caption: "One loud button, the rest quieter" } },
+          { heading: "2. Use size, weight and color to rank", body: "A title is bigger than a label, and a label is bolder than a hint. Strong contrast against the background pulls the eye. Pale gray text says this part matters less." },
+          { heading: "3. Group with space first", body: "Things that belong together sit close. Unrelated things get a bigger gap. Try space before you add lines or boxes, because extra borders add clutter." },
+          { heading: "4. Squint to check", body: "Blur your eyes or squint at the screen. Whatever you can still make out is what your hierarchy really says. If the wrong thing stands out, adjust." },
+        ],
+        jargon: [
+          { term: "Hierarchy", plain: "The order in which things look important." },
+          { term: "Primary action", plain: "The main button you want most people to press, such as Save." },
+          { term: "Ghost button", plain: "A quiet button with just an outline or text and no fill." },
+          { term: "Contrast", plain: "How different two things look, such as dark text on a light background." },
+        ],
+        mistakes: ["Making every button the loud filled kind", "Making everything bold so nothing stands out", "Drawing boxes around every group instead of using space"],
+        takeaways: ["One main action per view", "Rank with size, weight, color and space", "Squint test: does the right thing stand out?"],
+      },
     },
     {
       slug: "spacing-type-scales",
@@ -35,6 +52,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Any arbitrary [px] values?", "Does spacing follow proximity (related = closer)?", "Is long text constrained to a readable width?"],
       related: ["visual-hierarchy", "design-tokens"],
       quizIds: [395],
+      explainer: {
+        eli5: "A piano has a fixed set of keys, so every tune sounds in tune. A spacing and type scale is the same: a short list of sizes you allow yourself. Instead of picking 13px here and 17px there, you always choose from the list and the page feels tidy.",
+        steps: [
+          { heading: "1. Choose a spacing scale", body: "Pick a short list of gaps, for example 4, 8, 12, 16, 24, 32 and 48 pixels. Every margin and gap must come from that list. In Tailwind this is the built-in spacing classes.", diagram: { key: "spacing-scale", alt: "A row of boxes showing steps in a spacing scale", caption: "A short list of gaps, reused everywhere" } },
+          { heading: "2. Choose a type scale", body: "Do the same for text sizes, such as 12, 14, 16, 20, 24 and 30. A few steps are enough: small, body, subheading, heading, title." },
+          { heading: "3. Related means closer", body: "A label sits near its field. A section sits apart from the next section. This is called proximity: the closer two things are, the more they look like one group." },
+          { heading: "4. Keep lines readable", body: "Long lines of text are tiring. Aim for roughly 60 to 75 characters per line and a line height about one and a half times the font size." },
+        ],
+        jargon: [
+          { term: "Scale", plain: "A fixed list of allowed sizes." },
+          { term: "Proximity", plain: "Things placed close together look related." },
+          { term: "Line height", plain: "The vertical space given to each line of text." },
+          { term: "Arbitrary value", plain: "A one-off number outside your scale, like mt-[13px]." },
+        ],
+        mistakes: ["Typing random pixel values because it looks about right", "Equal gaps everywhere, so groups are impossible to see", "Letting paragraphs stretch across the whole wide screen"],
+        takeaways: ["Choose from a short list of sizes", "Related things sit closer together", "Keep text lines about 60 to 75 characters"],
+      },
     },
     {
       slug: "design-tokens",
@@ -49,6 +83,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Any hard-coded hex or palette colors that break dark mode?", "Does dark mode look designed, not just inverted?"],
       related: ["spacing-type-scales", "accessibility"],
       quizIds: [397],
+      explainer: {
+        eli5: "Imagine painting by numbers: the picture says 3 and you decide what color 3 is. Design tokens are those named colors and sizes. If you change what the name means, every place that uses it changes together, such as in dark mode.",
+        steps: [
+          { heading: "1. Name the decision", body: "Instead of writing a raw color like #1a1a1a everywhere, give it a name such as foreground or background. The name says what it is for, not what it looks like.", diagram: { key: "token-layers", alt: "Layers from raw values up to named meaning tokens used by components", caption: "Components use names; names point to values" } },
+          { heading: "2. Use meaning, not color", body: "Prefer names like surface, muted and danger over blue-500 or gray-200. Then a rebrand or a dark theme only needs the values behind the names changed." },
+          { heading: "3. Swap values per theme", body: "Light mode points background at white. Dark mode points the same name at a dark color. Your components never change, because they only know the name." },
+          { heading: "4. Check both themes", body: "Look at every screen in light and dark. A good dark mode is designed, not just colors flipped, so contrast and shadows need a look too." },
+        ],
+        jargon: [
+          { term: "Token", plain: "A named design value, like a color or a corner radius." },
+          { term: "Semantic name", plain: "A name that says the purpose, such as danger, not the look, such as red." },
+          { term: "CSS variable", plain: "A named value in CSS you can reuse, written like --color-accent." },
+          { term: "Theme", plain: "A full set of values, like the light set or the dark set." },
+        ],
+        mistakes: ["Pasting hex colors into components, which breaks dark mode", "Using palette names like gray-500 instead of meaning names", "Making a token for something used only once"],
+        takeaways: ["Name the decision, not the color", "Swap values per theme, not components", "Always look at light and dark"],
+      },
     },
     {
       slug: "ui-states",
@@ -63,6 +114,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Can you see every state, not just populated?", "Do long strings truncate gracefully?", "Do errors offer a next action?"],
       related: ["perceived-performance", "forms"],
       quizIds: [394],
+      explainer: {
+        eli5: "A shop has more than an open sign: it can be closed, back in five minutes, or sold out. A screen is the same. It is not only the nice full version, but also waiting, empty, broken and half-full. Design each one so users are never left staring at nothing.",
+        steps: [
+          { heading: "1. Meet the five states", body: "Loading (waiting for data), empty (nothing yet), error (something failed), partial (only some data, or odd data like a very long name) and ideal (the happy case). Agents usually only build the last one.", diagram: { key: "ui-states", alt: "The same panel shown in loading, empty, error and filled states", caption: "One screen, several faces" } },
+          { heading: "2. Loading: show the shape", body: "A skeleton is a gray placeholder shaped like the final content. It tells people what is coming and stops the page from jumping around when data arrives." },
+          { heading: "3. Empty: explain and invite", body: "A first-time user sees nothing yet. Say what this area is for and give one button to start, such as Create project. It is a chance to teach." },
+          { heading: "4. Error: say what and what next", body: "Use plain words: what went wrong and what to do, with a Retry button. Never show a raw error stack to a user." },
+        ],
+        jargon: [
+          { term: "Skeleton", plain: "A gray placeholder in the shape of the content that is loading." },
+          { term: "Empty state", plain: "What the screen shows when there is no data yet." },
+          { term: "Edge case", plain: "An unusual input, like zero items or a 60-letter name." },
+          { term: "Happy path", plain: "The case where everything works and data looks normal." },
+        ],
+        mistakes: ["Testing only with perfect sample data", "Showing a blank white screen while loading", "Error messages with no next step"],
+        takeaways: ["Design loading, empty, error, partial and ideal", "Empty states can teach and invite", "Errors say what happened and what to do"],
+      },
     },
     {
       slug: "accessibility",
@@ -77,6 +145,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Tab through it yourself — can you do everything?", "Any div with onClick?", "Does the automated checker pass with no serious issues?"],
       related: ["forms", "motion"],
       quizIds: [399, 396],
+      explainer: {
+        eli5: "Accessibility means making an app usable by everyone, including people who cannot use a mouse, cannot see well or use a screen reader that reads the page aloud. Think of a ramp at a building entrance: made for wheelchairs, but also helpful for strollers and suitcases.",
+        steps: [
+          { heading: "1. Use the right HTML element", body: "A real button gives you keyboard support, focus and a role for free. A plain div with a click handler gives you none of it. Reach for native elements first, and add ARIA only if no native element fits.", diagram: { key: "landmarks", alt: "A page layout with header, nav, main and footer landmarks", caption: "Semantic regions help people jump around the page" } },
+          { heading: "2. Give everything a name", body: "A screen reader reads the name of each control. An icon-only button with no text reads as just button. Add a label such as aria-label=\"Close\" so people know what it does.", diagram: { key: "accessible-name", alt: "An icon button with its accessible name computed from a label", caption: "No name means no meaning for screen readers" } },
+          { heading: "3. Make it work with a keyboard", body: "Press Tab and walk through the page. You should reach everything, in a sensible order, and always see where focus is with a visible ring." },
+          { heading: "4. Contrast and motion", body: "Text needs enough contrast against its background, at least 4.5 to 1 for normal text. Respect the prefers-reduced-motion setting so people sensitive to movement can turn animations off." },
+        ],
+        jargon: [
+          { term: "Screen reader", plain: "Software that reads the page aloud for blind or low-vision users." },
+          { term: "ARIA", plain: "Extra attributes that describe a custom control to assistive tools." },
+          { term: "Focus ring", plain: "The outline showing which element the keyboard is on." },
+          { term: "Semantic HTML", plain: "Elements chosen for their meaning, like button, nav and main." },
+        ],
+        mistakes: ["A div with onClick instead of a button", "Icon buttons with no accessible name", "Removing the focus outline without a replacement"],
+        takeaways: ["Native elements first, ARIA second", "Every control needs a name", "Tab through your own page and check contrast"],
+      },
     },
     {
       slug: "motion",
@@ -91,6 +176,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Does each animation explain something?", "Under 300ms for UI feedback?", "Does reduced-motion turn it off?"],
       related: ["perceived-performance", "accessibility"],
       quizIds: [400],
+      explainer: {
+        eli5: "Animation should be like a good signpost: it shows where something came from and where it went. A drawer that slides in from the side tells you it lives off to the side. Motion for show, with no meaning, just slows people down.",
+        steps: [
+          { heading: "1. Explain a change", body: "Ask what the animation tells the person. A new item sliding into a list shows where it landed. A check icon popping shows that saving worked. If it explains nothing, skip it." },
+          { heading: "2. Keep it short", body: "UI transitions usually feel right between about 150 and 300 milliseconds. Anything longer makes people wait, especially on actions they do many times a day." },
+          { heading: "3. Animate cheap properties", body: "Moving (transform) and fading (opacity) are smooth for the browser. Animating width or top forces the page to re-layout every frame and can look janky." },
+          { heading: "4. Respect reduced motion", body: "Some people get dizzy from movement. When the system setting prefers-reduced-motion is on, turn animations off or reduce them to a simple fade." },
+        ],
+        jargon: [
+          { term: "Easing", plain: "How speed changes during an animation, such as starting fast and slowing down." },
+          { term: "Spring", plain: "Motion that overshoots slightly and settles, like a real object." },
+          { term: "Jank", plain: "Stuttery, uneven animation." },
+          { term: "prefers-reduced-motion", plain: "A device setting that asks apps to cut down on movement." },
+        ],
+        mistakes: ["Fading in every element on the page", "Long animations on actions people repeat all day", "Animating width or height instead of transform"],
+        takeaways: ["Animate to explain, not decorate", "Short, 150 to 300 ms, transform and opacity", "Turn it down for reduced-motion users"],
+      },
     },
     {
       slug: "perceived-performance",
@@ -105,6 +207,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Is there instant feedback on every action?", "What happens when the request fails?", "Do skeletons match final layout?"],
       related: ["ui-states", "motion"],
       quizIds: [398],
+      explainer: {
+        eli5: "A waiter who says right away and nods feels faster than one who stands silent and brings food ten seconds sooner. Apps work the same way. People judge speed by how quickly the app responds, not by the real milliseconds underneath.",
+        steps: [
+          { heading: "1. Respond within a blink", body: "When someone presses something, show a reaction in about 100 milliseconds: a pressed look, a spinner on the button or a changed value. Silence feels broken." },
+          { heading: "2. Update optimistically", body: "For low-risk actions like a like or a done checkbox, change the screen immediately as if it already worked, and send the request in the background. This is optimistic UI.", diagram: { key: "optimistic-ui", alt: "Timeline where the screen updates at once and rolls back if the request fails", caption: "Show success first, undo if it fails" } },
+          { heading: "3. Always plan the rollback", body: "If the request fails, put things back the way they were and say so, ideally with a Retry button. Without this, the screen lies to the user." },
+          { heading: "4. Use skeletons, not blank waits", body: "Gray placeholder shapes that match the final layout feel quicker than a spinner and stop the page from jumping when content arrives." },
+        ],
+        jargon: [
+          { term: "Optimistic UI", plain: "Showing the result before the server confirms it." },
+          { term: "Rollback", plain: "Undoing the optimistic change if the request fails." },
+          { term: "Skeleton", plain: "A gray placeholder shaped like content still loading." },
+          { term: "Prefetch", plain: "Loading something in advance because it will probably be needed." },
+        ],
+        mistakes: ["Being optimistic about payments or deletes with no undo", "Forgetting what happens when the request fails", "Using a spinner that causes a big layout jump later"],
+        takeaways: ["React to every action quickly", "Optimistic only for low-risk actions", "Always handle the failure path"],
+      },
     },
     {
       slug: "forms",
@@ -119,6 +238,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Are errors next to fields and announced?", "Does a server error keep the user's input?", "Is server-side validation present, not just client?"],
       related: ["accessibility", "ui-states"],
       quizIds: [401, 396],
+      explainer: {
+        eli5: "A form is a conversation. A good one is like a helpful clerk who checks your paper when you hand it over and points to the exact spot to fix. A bad one scolds you before you have even picked up the pen, or throws away everything you wrote.",
+        steps: [
+          { heading: "1. Always show a label", body: "Put a visible label above each field. A placeholder, the gray hint inside the box, disappears when you type, so people forget what the field was for.", diagram: { key: "placeholder-label", alt: "A field with a persistent label compared with one that only has a placeholder", caption: "The label stays; the placeholder vanishes" } },
+          { heading: "2. Pick the right input type", body: "Use email, tel, date and similar native types. Phones then show the right keyboard and browsers can autofill. Add autocomplete hints too." },
+          { heading: "3. Validate at the right time", body: "Check a field after the person leaves it (on blur) and again on submit, not while they are still typing or when the page loads.", diagram: { key: "validation-timing", alt: "Timeline of when to show validation errors: not on load, after blur, on submit", caption: "Wait until the person is done with the field" } },
+          { heading: "4. Keep their input, show errors nearby", body: "Show the message next to the field in plain words. If the server rejects the form, keep what they typed. Check again on the server too, because browser checks can be bypassed." },
+        ],
+        jargon: [
+          { term: "Placeholder", plain: "The hint text shown inside an empty field." },
+          { term: "On blur", plain: "The moment someone leaves a field." },
+          { term: "Inline error", plain: "An error message shown right next to the field with the problem." },
+          { term: "Autocomplete", plain: "Hints that let the browser fill in known values." },
+        ],
+        mistakes: ["Using placeholders instead of labels", "Showing red errors before the user has typed anything", "Clearing the whole form after a server error"],
+        takeaways: ["Visible labels, native input types", "Validate on blur and submit, never on load", "Keep input and validate on the server too"],
+      },
     },
     {
       slug: "directing-ui-agents",
@@ -133,6 +269,23 @@ export const uiuxTrack: Track = {
       reviewChecklist: ["Does the screen answer its one job at a glance?", "Did you look at all viewports and both themes?", "Does it look like *your* product, not a template?"],
       related: ["visual-hierarchy", "ui-states"],
       quizIds: [402],
+      explainer: {
+        eli5: "Telling an AI to make a nice settings page is like telling a film crew to shoot a nice scene: you get something generic. A director gives the purpose, shows reference shots, sets the rules and then watches the take. You do the same with an agent.",
+        steps: [
+          { heading: "1. Say who and what for", body: "Name the user and the one job of the screen, for example admins checking whether usage is over budget in five seconds. A clear job drives every layout choice." },
+          { heading: "2. Give references with a purpose", body: "Point to two or three products and say what to borrow from each, like their density or chart clarity. Say what not to copy, so you get ideas rather than a clone." },
+          { heading: "3. Set constraints and states", body: "List the tokens, components and scales it must use, and the states it must build: loading, empty, error and so on. Fewer free choices means less generic output." },
+          { heading: "4. Look at the result yourself", body: "Ask for screenshots at phone, tablet and desktop widths, in light and dark. Then actually look. The agent saying it looks good is not evidence." },
+        ],
+        jargon: [
+          { term: "Brief", plain: "The written instructions you give the agent." },
+          { term: "Reference", plain: "An existing product you point to for inspiration." },
+          { term: "Viewport", plain: "The visible size of the screen or browser window." },
+          { term: "Generic UI", plain: "A design that looks like every other template." },
+        ],
+        mistakes: ["Prompting with just make it look modern", "Trusting the agent's own claim that it looks good", "Checking only one screen size and one theme"],
+        takeaways: ["Brief with job, references and constraints", "Require all states and several viewports", "Taste is your job: look at the screenshots"],
+      },
     },
   ],
 };

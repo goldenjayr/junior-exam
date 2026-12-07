@@ -398,6 +398,7 @@ function QuizPlayer() {
           <FeedbackBurst
             correct={entry.graded.correct}
             explanation={question.explanation}
+            learnHref={`/understand/${question.id}`}
             correctAnswer={
               entry.graded.correct ? undefined : formatCorrectAnswer(question)
             }
