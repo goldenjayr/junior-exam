@@ -24,6 +24,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Are there actual numbers (RPS, storage, latency), not adjectives?", "Is the read/write ratio stated — it drives caching and DB choice?", "Are risks and alternatives listed, not just one happy design?"],
       related: ["horizontal-scaling", "caching-strategies"],
       quizIds: [343, 455, 456],
+      explainer: {
+        eli5: "Before an architect draws a house, they ask how many people will live in it. A house for two and a hotel for 500 are totally different buildings. Software is the same: find out how many users, how fast, and how safe it must be before drawing any boxes.",
+        steps: [
+          { heading: "1. Say what it does", body: "Write down the features in plain words, such as 'a user can shorten a link and open it later'. These are the functional requirements: what the system does." },
+          { heading: "2. Put numbers on how well", body: "Now ask: how many users, how many reads compared with writes, how fast must a page load, how much data after a year, and how bad is it if the system is down for an hour? These are the non-functional requirements, and they are what really shape the design." },
+          { heading: "3. Do rough maths", body: "Back-of-envelope maths means quick, rounded sums. 10 million requests a day is about 100 per second on average, which one server can handle. 10 billion a day is a very different story. The sum tells you whether you need one box or many.", diagram: { key: "scaling-levels", alt: "Steps from one machine up to many machines as load grows", caption: "The numbers tell you which step you are on" } },
+          { heading: "4. Name the risky choices", body: "Pick the two or three decisions that would hurt most if wrong, and write down an alternative for each. Design for roughly ten times today's load, with a known path to a hundred times." },
+        ],
+        jargon: [
+          { term: "Functional requirement", plain: "What the system does, like 'users can post photos'." },
+          { term: "Non-functional requirement", plain: "How well it does it: speed, size, safety, uptime." },
+          { term: "Read/write ratio", plain: "How often data is looked at compared with how often it is changed. It guides caching and database choice." },
+          { term: "Back-of-envelope estimate", plain: "A quick rounded calculation, good enough to choose between designs." },
+        ],
+        mistakes: ["Describing scale with adjectives like 'huge' instead of numbers", "Designing for Google-sized traffic on day one", "Listing one happy design and no alternatives"],
+        takeaways: ["Numbers decide the design, not guesses", "Design for ten times today, with a path to a hundred", "Write the risky decisions and their alternatives down"],
+      },
     },
     {
       slug: "horizontal-scaling",
@@ -38,6 +55,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is any state still kept in process memory or local disk?", "Does the health check verify real dependencies?", "Are sticky sessions being used as a crutch?"],
       related: ["requirements-first", "caching-strategies", "observability"],
       quizIds: [331, 336, 337, 341, 342, 469, 472, 473],
+      explainer: {
+        eli5: "A shop with one till gets a long queue. Open five tills and put a greeter at the door who sends each customer to a free one. The tills are your servers and the greeter is the load balancer. It only works if any till can serve any customer without needing to remember them.",
+        steps: [
+          { heading: "1. Bigger or more", body: "Vertical scaling means buying one bigger machine. Horizontal scaling means adding more ordinary machines. A single big machine has a ceiling and is a single point of failure, so most systems go horizontal.", diagram: { key: "scaling-levels", alt: "Scaling from one bigger machine to many machines", caption: "Up means a bigger box, out means more boxes" } },
+          { heading: "2. Put a load balancer in front", body: "A load balancer receives every request and hands it to one of the servers behind it. If one server stops answering, it stops sending traffic there.", diagram: { key: "load-balancer", alt: "A load balancer spreading requests across three app servers", caption: "One front door, many identical servers" } },
+          { heading: "3. Keep servers forgetful", body: "Stateless means a server keeps nothing important in its own memory or disk. Logins go in a shared store like Redis, uploads go in shared file storage, and data goes in the database. Then any server can handle any request." },
+          { heading: "4. Check health", body: "A health check is a tiny endpoint the balancer calls every few seconds. If a server fails it, the balancer routes around it. Make the check test real things, like the database connection, not just 'I am alive'." },
+        ],
+        jargon: [
+          { term: "Load balancer", plain: "A traffic director that spreads requests over several servers." },
+          { term: "Stateless", plain: "Not remembering anything between requests; the memory lives somewhere shared." },
+          { term: "Health check", plain: "A small request that asks a server 'are you working?'." },
+          { term: "Sticky sessions", plain: "Sending the same user to the same server every time, which hides statefulness instead of fixing it." },
+        ],
+        mistakes: ["Keeping login sessions or uploads in one server's memory or disk", "Adding app servers when the database is the real bottleneck", "A health check that always says OK"],
+        takeaways: ["Many identical servers behind one balancer", "Servers must be stateless; shared things go in shared stores", "Make health checks test real dependencies"],
+      },
     },
     {
       slug: "caching-strategies",
@@ -52,6 +86,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is there an invalidation on every write path (update, delete, bulk import)?", "Is the TTL a deliberate choice?", "Is anything user-specific cached under a shared key?"],
       related: ["horizontal-scaling", "data-scaling"],
       quizIds: [340, 345, 333, 334, 468, 470, 474],
+      explainer: {
+        eli5: "Keep the tools you use every day on your desk, not in the garage. A cache is that desk: a small fast place holding answers you were asked recently. The catch is that when you swap a tool in the garage, you must swap the one on your desk too.",
+        steps: [
+          { heading: "1. Check the cache first", body: "With cache-aside, your code looks in the cache first. If the answer is there (a hit), return it. If not (a miss), ask the database, save the answer in the cache, and return it.", diagram: { key: "cache-layers", alt: "Request checking layers of cache before reaching the database", caption: "Fast layers first, the database last" } },
+          { heading: "2. Decide when answers expire", body: "A TTL (time to live) is a timer that removes an entry after, say, ten minutes. It limits how stale an answer can get even if you forget something else." },
+          { heading: "3. Remove stale answers on change", body: "When the real data is updated or deleted, delete the cached copy too, on every path that changes it. Forgetting one path is the classic bug that shows old data." },
+          { heading: "4. Survive the stampede", body: "A thundering herd is when a popular entry expires and hundreds of requests all miss at once and hit the database together. Let only one of them rebuild it, or serve the old value briefly while it refreshes." },
+        ],
+        jargon: [
+          { term: "Cache hit / miss", plain: "A hit means the answer was in the cache; a miss means it was not." },
+          { term: "TTL", plain: "A countdown after which a cached item is thrown away." },
+          { term: "Invalidation", plain: "Removing or updating a cached copy when the real data changes." },
+          { term: "Thundering herd", plain: "Many requests missing the cache at the same moment and swamping the database." },
+        ],
+        mistakes: ["Caching before measuring what is actually slow", "Forgetting to invalidate on bulk imports or deletes", "Storing user-specific data under a key every user shares"],
+        takeaways: ["Look in the cache first, fill it on a miss", "Use a TTL and invalidate on every write path", "Plan for many misses at once"],
+      },
     },
     {
       slug: "queues-async",
@@ -66,6 +117,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is the job enqueued only after the DB transaction commits?", "Is the worker idempotent?", "Is there a dead-letter path and an alert on it?"],
       related: ["idempotency", "observability"],
       quizIds: [346, 347, 442, 447, 448, 450, 451, 483],
+      explainer: {
+        eli5: "At a restaurant the waiter takes your order, sticks the ticket on a rail and goes back to the floor. The cooks work through tickets at their own speed. A queue is that ticket rail: you hand over the slow job and carry on without waiting.",
+        steps: [
+          { heading: "1. Answer now, work later", body: "When a task is slow or unreliable, like sending an email, put a small job on a queue and reply to the user straight away. A separate program called a worker picks the job up and does it.", diagram: { key: "queue-retry", alt: "A job placed on a queue, picked up by a worker, retried on failure", caption: "The user does not wait for the slow part" } },
+          { heading: "2. Retry failures", body: "If a job fails, try again after a pause, and make the pause longer each time (exponential backoff). This gives a struggling service room to recover." },
+          { heading: "3. Park the hopeless ones", body: "A job that keeps failing, a poison message, would loop forever. After a set number of tries, move it to a dead-letter queue where a human can look at it, and alert on that queue." },
+          { heading: "4. Make jobs safe to repeat", body: "A job may run twice, so the worker should check whether the work is already done, such as 'email already sent', before doing it. Also only enqueue after the database save has committed, or the worker may look for data that is not there yet." },
+        ],
+        jargon: [
+          { term: "Worker", plain: "A background program that takes jobs from the queue and does them." },
+          { term: "Exponential backoff", plain: "Waiting longer after each failed try: 1 second, 2, 4, 8." },
+          { term: "Dead-letter queue", plain: "A side queue for jobs that failed too many times." },
+          { term: "Eventual consistency", plain: "The result shows up a little later, not instantly." },
+        ],
+        mistakes: ["Enqueuing the job before the database transaction commits", "Workers that are not safe to run twice", "No alert when the dead-letter queue fills up"],
+        takeaways: ["Reply fast, do slow work in the background", "Retry with backoff, then dead-letter", "Workers must be safe to repeat"],
+      },
     },
     {
       slug: "idempotency",
@@ -80,6 +148,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is uniqueness enforced by the database, not an in-memory check?", "Is the concurrent case tested?"],
       related: ["queues-async", "consistency"],
       quizIds: [347, 223, 449, 459],
+      explainer: {
+        eli5: "Press the lift button five times and you still get one lift. That is idempotent: doing it again has no extra effect. Payments need the same promise, because networks fail and requests get sent twice, and nobody wants to be charged twice.",
+        steps: [
+          { heading: "1. Why requests repeat", body: "A phone loses signal after sending a payment, so the app does not know if it worked and sends it again. Queues and clients retry on purpose. Repeats are normal, not rare." },
+          { heading: "2. Which actions are already safe", body: "Reading data, setting something to a value (PUT) and deleting something (DELETE) give the same end state however many times you run them. Creating things with POST, such as orders and payments, is not safe by default." },
+          { heading: "3. Add an idempotency key", body: "The client makes a unique code for each real action and sends it with the request. The server saves the code with the result. If the same code arrives again, the server returns the saved result and does nothing new.", diagram: { key: "retry-jitter", alt: "Repeated retry attempts spaced out over time", caption: "Retries happen; the key makes them harmless" } },
+          { heading: "4. Let the database enforce it", body: "Store the key with a unique constraint in the same transaction that creates the order. If two identical requests arrive at the same moment, the database lets only one through." },
+        ],
+        jargon: [
+          { term: "Idempotent", plain: "Running it once or ten times has the same effect." },
+          { term: "Idempotency key", plain: "A unique code that marks one real action so repeats can be spotted." },
+          { term: "Unique constraint", plain: "A database rule that refuses duplicate values." },
+          { term: "Retry", plain: "Sending the same request again after a failure or a timeout." },
+        ],
+        mistakes: ["Checking for duplicates in program memory instead of the database", "Never testing two identical requests arriving at the same time", "Keeping keys forever or never defining how long they last"],
+        takeaways: ["Assume every request may arrive twice", "Use an idempotency key for payments and orders", "Enforce uniqueness in the database"],
+      },
     },
     {
       slug: "data-scaling",
@@ -94,6 +179,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Did the agent measure before and after?", "Was an index added via a migration, not by hand?", "Did it fix N+1 instead of caching around it?"],
       related: ["caching-strategies", "consistency"],
       quizIds: [338, 444, 445, 446, 480, 481, 482],
+      explainer: {
+        eli5: "A library is slow. First add a card catalogue so people find books fast. Then add more reading rooms. Only when the building is truly full do you split the books across several buildings. Databases grow in the same order: indexes, then copies, then splitting.",
+        steps: [
+          { heading: "1. Add indexes and fix N+1", body: "An index is like the catalogue: it lets the database jump to rows instead of reading every one. An N+1 problem is running one query for a list and then one more per item; batch them into one. Use EXPLAIN to see what the database actually does, and measure before and after.", diagram: { key: "index-vs-seqscan", alt: "An index lookup compared with scanning every row", caption: "Indexes are usually the cheapest big win" } },
+          { heading: "2. Add read replicas", body: "A replica is a copy of the database that only answers reads. If most traffic is reads, spread it across replicas. Copies update a moment after the main one, so a read can be slightly out of date (replication lag).", diagram: { key: "replication-lag", alt: "A write on the primary reaching a replica a moment later", caption: "A replica can briefly be behind" } },
+          { heading: "3. Pool connections and cache", body: "Opening a database connection is costly, so reuse a small pool of them. Cache the answers asked for most often so many requests never reach the database." },
+          { heading: "4. Split the data last", body: "Sharding means dividing the data across machines by a key, such as the user id. It scales writes, but queries across shards and moving data around get hard, so leave it until nothing else is enough.", diagram: { key: "hot-partition", alt: "One partition receiving far more traffic than the others", caption: "A bad split key creates a hot spot" } },
+        ],
+        jargon: [
+          { term: "Index", plain: "A lookup structure that lets the database find rows quickly." },
+          { term: "N+1 queries", plain: "One query for a list plus one extra query for every item in it." },
+          { term: "Read replica", plain: "A copy of the database used to answer reads." },
+          { term: "Sharding", plain: "Splitting data across several machines by a key." },
+        ],
+        mistakes: ["Sharding before trying indexes, caching and replicas", "Caching around an N+1 instead of fixing it", "Adding an index without measuring whether it helped"],
+        takeaways: ["Order: index, replicas, then shards", "Measure before and after every change", "Replicas can be slightly stale"],
+      },
     },
     {
       slug: "consistency",
@@ -108,6 +210,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is money/inventory/permission data strongly consistent?", "Does the UX handle lag for eventual data (e.g. user sees their own post immediately)?"],
       related: ["data-scaling", "idempotency"],
       quizIds: [441, 457, 464],
+      explainer: {
+        eli5: "A bank balance must be exactly right the moment you look. A video view counter can be a minute behind and nobody minds. Consistency is how up to date a read must be. Being exact costs speed and availability, so you only buy it where it matters.",
+        steps: [
+          { heading: "1. Two flavours", body: "Strong consistency means every read sees the latest write. Eventual consistency means copies of the data may differ for a short while, then catch up on their own.", diagram: { key: "replication-lag", alt: "A write reaching a replica after a short delay", caption: "During the gap, a read can return old data" } },
+          { heading: "2. The trade", body: "When parts of a network cannot talk to each other (a partition), a system must choose: refuse some requests to stay exact, or keep answering and risk stale data. This is the CAP idea. Strong means more waiting and less uptime; eventual means fast but sometimes old." },
+          { heading: "3. Choose per feature", body: "Money, stock counts and permissions need strong consistency. Feeds, like counts, search and analytics can be eventual. Do not pay for exactness users cannot notice." },
+          { heading: "4. Design for the lag", body: "Where data is eventual, decide what the user sees during the delay. A simple fix is read-your-own-writes: the person who posted sees their post at once, even if others see it a moment later." },
+        ],
+        jargon: [
+          { term: "Strong consistency", plain: "Every read returns the most recent write." },
+          { term: "Eventual consistency", plain: "Copies agree after a short delay, not instantly." },
+          { term: "Network partition", plain: "Parts of the system cannot reach each other." },
+          { term: "Read-your-own-writes", plain: "You always see your own changes immediately." },
+        ],
+        mistakes: ["Making everything strongly consistent and then wondering why it is slow", "Using eventual consistency for money or stock", "Letting a user save something and then not see it"],
+        takeaways: ["Strong for money, stock and permissions", "Eventual for feeds, counters and search", "Show authors their own changes right away"],
+      },
     },
     {
       slug: "rate-limiting",
@@ -122,6 +241,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is the key per user/API key, not global?", "Are counters shared across instances?", "Does the client get a useful 429?"],
       related: ["horizontal-scaling", "observability"],
       quizIds: [432, 433],
+      explainer: {
+        eli5: "A nightclub bouncer lets people in at a steady pace and allows a small queue to build up, but not a stampede. Rate limiting does that for an API: each client gets a fair number of requests per period, so one noisy client cannot swamp everyone else.",
+        steps: [
+          { heading: "1. Why limit", body: "Without limits, a bug, a bot or one greedy client can use all your capacity or run up a huge bill, especially on costly calls like AI generation. A limit protects both the service and your wallet." },
+          { heading: "2. Token bucket", body: "Imagine a bucket that refills with tokens at a steady rate. Each request takes one token. If the bucket has tokens, the request goes through, which allows a short burst. If it is empty, the request waits or is refused.", diagram: { key: "token-bucket", alt: "A bucket of tokens refilling over time and spent by requests", caption: "Steady refill, small bursts allowed" } },
+          { heading: "3. Share the counters", body: "With several servers, each cannot keep its own count, or a client gets the limit multiplied by the number of servers. Keep the counters in one shared place like Redis, keyed by user or API key." },
+          { heading: "4. Tell the client", body: "Reply with status 429 (Too Many Requests) and a Retry-After header saying how long to wait. A clear answer lets well-behaved clients slow down." },
+        ],
+        jargon: [
+          { term: "Token bucket", plain: "A limiter where requests spend tokens that refill steadily." },
+          { term: "Burst", plain: "A short spike of requests above the steady rate." },
+          { term: "429", plain: "The HTTP status meaning 'too many requests'." },
+          { term: "Retry-After", plain: "A header telling the client when to try again." },
+        ],
+        mistakes: ["One global limit instead of one per user or key", "Counters stored in each server's memory", "Returning a vague error with no Retry-After"],
+        takeaways: ["Limit per user or key, not globally", "Keep counters in a shared store", "Reply 429 with Retry-After"],
+      },
     },
     {
       slug: "observability",
@@ -136,6 +272,23 @@ export const systemDesignTrack: Track = {
       reviewChecklist: ["Is there a correlation/request id?", "Are secrets and PII excluded from logs?", "Are alerts tied to user-facing symptoms?"],
       related: ["queues-async", "horizontal-scaling"],
       quizIds: [370, 373, 342, 471],
+      explainer: {
+        eli5: "A car has a dashboard (speed, fuel), a trip log and a map of one journey. Software needs the same three views to answer 'what broke and why' without guessing. Metrics are the dashboard, logs are the diary, traces are the route of one request.",
+        steps: [
+          { heading: "1. Logs say what happened", body: "A log is a written line about an event. Make them structured (key and value pairs, like JSON) and give every request an id, so you can find all the lines that belong to one request." },
+          { heading: "2. Metrics say how much", body: "A metric is a number over time: requests per second, error rate, p95 latency (95 out of 100 requests were faster than this). They show the health of the whole system at a glance." },
+          { heading: "3. Traces follow one request", body: "A trace follows a single request across every service it touches and shows how long each step took. Pass the request id along to each call so the pieces can be joined up.", diagram: { key: "request-path", alt: "A request travelling through several services", caption: "A trace shows where the time went along this path" } },
+          { heading: "4. Alert on what users feel", body: "Watch latency, traffic, errors and saturation (how full things are). Alert when users are hurting, such as a rising error rate, not on every small blip, or people start ignoring alerts." },
+        ],
+        jargon: [
+          { term: "Structured log", plain: "A log line with named fields a computer can search." },
+          { term: "Request id", plain: "A label attached to one request so its logs can be found together." },
+          { term: "p95 latency", plain: "The response time 95 out of 100 requests beat." },
+          { term: "Saturation", plain: "How close a resource such as CPU or a connection pool is to full." },
+        ],
+        mistakes: ["Logging passwords, tokens or personal data", "Alerting on everything until nobody reads alerts", "No request id, so a failing request cannot be traced"],
+        takeaways: ["Logs, metrics and traces answer different questions", "Give every request an id and pass it on", "Alert on symptoms users feel"],
+      },
     },
   ],
 };

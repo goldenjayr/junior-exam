@@ -20,6 +20,16 @@ const map: Record<string, [QuizDiagramKey, string, string]> = {
   "system-design/queues-async": ["queue-retry", "API enqueues; a worker retries with backoff and dead-letters after N tries", "Slow or flaky work moves off the request path"],
   "system-design/idempotency": ["queue-retry", "Retries can repeat work, so the worker checks an idempotency store first", "Retries are safe only if repeats are harmless"],
   "system-design/data-scaling": ["index-vs-seqscan", "An index scan reads a few pages in order; a sequential scan reads every row", "Indexes first, before replicas and shards"],
+  "data-intensive/the-one-picture": ["system-picture", "User, app server and database, with optional cache, search and queue", "Start here; add pieces for a named problem"],
+  "data-intensive/reliable-scalable-maintainable": ["three-goals", "A triangle with reliable, scalable and maintainable at the corners", "Every choice pulls on at least one corner"],
+  "data-intensive/ship-safely": ["gradual-rollout", "Staging, then 5, 20, 50 and 100 percent, with monitoring and rollback", "Widen only while the numbers stay healthy"],
+  "data-intensive/scale-out": ["scaling-levels", "Three levels of scaling from one server to replicas, shards, cache and queues", "Climb one level at a time"],
+  "data-intensive/sql-vs-nosql": ["doc-vs-relational", "A JSON document with copied friend names beside people and friendships tables", "Copy for fast reads, or store once and join"],
+  "data-intensive/transactions-acid": ["lost-update", "Two clients read 1,500; one withdraws 200, the other withdraws 1,500 on stale data", "The second action used a stale read"],
+  "data-intensive/indexes": ["index-vs-seqscan", "An index scan reads a few pages; a sequential scan reads every row", "Faster reads, slightly slower writes"],
+  "data-intensive/lsm-vs-btree": ["lsm-vs-btree", "LSM tree files merged in the background versus a B-tree of pages", "Append and merge, versus find and update in place"],
+  "data-intensive/special-databases": ["inverted-index", "An index from each word to the documents containing it", "Search a word with one lookup"],
+  "data-intensive/how-services-talk": ["service-comms", "REST for public clients, gRPC internally, a queue as a buffer", "Pick the channel by who is on the other end"],
 };
 
 export function lessonDiagram(track: string, lesson: string): QuizIllustration | undefined {

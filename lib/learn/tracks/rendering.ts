@@ -32,6 +32,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Is there a visible loading/skeleton state instead of a blank screen?", "Are heavy libraries lazy-loaded?", "Did the agent put 'use client' at the top of a layout and make the whole tree client-side by accident?"],
       related: ["ssr", "server-components", "hydration"],
       quizIds: [381, 391],
+      explainer: {
+        eli5: "Imagine buying flat-pack furniture. The shop hands you a box of parts and a manual, and you build it at home. Client-side rendering works the same way: the server sends a nearly empty page plus a pile of JavaScript, and your browser assembles the page itself.",
+        steps: [
+          { heading: "1. An empty page arrives", body: "The browser asks for the page and gets a tiny HTML file with an empty box in it and a link to a big JavaScript file. At this moment the screen is blank or shows a spinner.", diagram: { key: "render-timeline", alt: "Timeline of a client-rendered page: empty HTML, then JS, then data, then content", caption: "The user sees nothing useful until the later steps finish" } },
+          { heading: "2. The browser runs the JavaScript", body: "Once the JavaScript file is downloaded, the browser runs it. That code knows how to draw the page, but it usually does not have the data yet." },
+          { heading: "3. Data is fetched, then the page is drawn", body: "The code asks the server for data, waits for the reply, and only then fills the empty box with real content. Every step happens one after the other, which is why the first view feels slow." },
+          { heading: "4. After that, it is quick", body: "Once everything is loaded, clicking around the app is fast because the browser already has the code and only asks for small bits of data." },
+        ],
+        jargon: [
+          { term: "Bundle", plain: "The JavaScript file (or files) the browser must download to run your app. Bigger bundle means longer wait." },
+          { term: "SPA (single-page app)", plain: "A site that loads once and then swaps content with JavaScript instead of loading new pages." },
+          { term: "Skeleton", plain: "A grey placeholder shape shown while real content loads, so the screen is not blank." },
+          { term: "SEO", plain: "Search engine optimization: how easily Google can read and rank your page. Empty HTML is harder for it." },
+        ],
+        mistakes: ["Using client rendering for a public landing page, so visitors and search engines see a blank screen first", "Putting 'use client' on a whole layout when only one button needs it", "Shipping a huge bundle and never checking how long it takes on a slow phone"],
+        takeaways: ["CSR sends an empty page and builds it in the browser", "Great behind a login, weak for public pages", "Always show a skeleton and keep the bundle small"],
+      },
     },
     {
       slug: "ssr",
@@ -46,6 +63,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Are independent fetches parallel, not waterfalls?", "Is private data kept out of any shared cache?", "Are slow parts behind Suspense so the shell isn't blocked?"],
       related: ["ssg", "streaming", "caching-layers"],
       quizIds: [383, 384],
+      explainer: {
+        eli5: "Think of a restaurant that cooks each dish only when you order it. Server-side rendering does the same: for every visit, the server builds a fresh page just for that request and sends it ready to read.",
+        steps: [
+          { heading: "1. The request arrives", body: "Someone opens the page. The server notices who they are (for example from a cookie) and what they asked for." },
+          { heading: "2. The server builds the HTML", body: "The server fetches the data it needs, runs your components and produces full HTML with the real content already inside. Fetches that do not depend on each other should run at the same time, not one after another.", diagram: { key: "waterfall-parallel", alt: "Fetches in a chain (waterfall) versus fetches started together (parallel)", caption: "Parallel fetches make the server answer sooner" } },
+          { heading: "3. The browser shows it straight away", body: "Because the HTML already has the content, the visitor sees the page right away, before any JavaScript has loaded." },
+          { heading: "4. JavaScript wakes the page up", body: "Afterwards, JavaScript loads and attaches clicks and state to the page. This step is called hydration." },
+        ],
+        jargon: [
+          { term: "TTFB", plain: "Time to first byte: how long until the first piece of the response arrives. Slow server work makes it grow." },
+          { term: "Dynamic rendering", plain: "Building the page on each request instead of ahead of time. In Next.js, reading cookies or headers triggers it." },
+          { term: "Hydration", plain: "JavaScript attaching interactivity to HTML that is already on the screen." },
+          { term: "Shared cache", plain: "A cache many users share, such as a CDN. Private pages must never be stored there." },
+        ],
+        mistakes: ["Letting a shared cache store a page that contains one user's private data", "Running slow fetches one after another so the page waits for the sum of them", "Using SSR for a page that is the same for everyone and could be built once"],
+        takeaways: ["SSR builds fresh HTML for every request", "Use it when the page depends on the user or must be live", "Fetch in parallel and keep private pages out of shared caches"],
+      },
     },
     {
       slug: "ssg",
@@ -60,6 +94,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Does the build output show the route as static?", "Did anything accidentally opt the route into dynamic rendering (cookies(), headers(), uncached fetch)?", "Are metadata and Open Graph tags generated per page?"],
       related: ["isr", "ssr", "caching-layers"],
       quizIds: [381, 384],
+      explainer: {
+        eli5: "A printed book is written once, copied cheaply and handed to everyone instantly. Static site generation builds your pages once, ahead of time, and saves them as files that can be handed out very fast.",
+        steps: [
+          { heading: "1. Pages are built at build time", body: "When you run the build, the framework renders each page to a plain HTML file. No visitor is waiting while this happens." },
+          { heading: "2. Files are copied to a CDN", body: "A CDN is a network of servers around the world. The ready-made files are placed on it, so each visitor gets them from a server nearby.", diagram: { key: "cdn-origin", alt: "A visitor getting a page from a nearby CDN server instead of the origin", caption: "The origin server is not needed for each visit" } },
+          { heading: "3. Every visitor gets the same file", body: "Serving a file is cheap and quick, so it handles huge traffic easily. The catch is that everyone sees the same content." },
+          { heading: "4. To change content, rebuild", body: "If you fix a typo, you must build and deploy again. Like reprinting the book." },
+        ],
+        jargon: [
+          { term: "Build time", plain: "The moment you run the build command, before the site goes live." },
+          { term: "CDN", plain: "A set of servers worldwide that keep copies of your files close to visitors." },
+          { term: "generateStaticParams", plain: "A Next.js function that lists which pages (for example every blog slug) to build ahead of time." },
+          { term: "Prerendered", plain: "Already turned into HTML before anyone asked for it." },
+        ],
+        mistakes: ["Reading cookies or headers on a page you wanted static, which quietly makes it dynamic", "Using SSG for thousands of frequently changing pages so builds take forever", "Forgetting that the content is only as fresh as the last build"],
+        takeaways: ["SSG builds once and serves files from a CDN", "Fastest and cheapest, but stale until rebuilt", "Check the build output to confirm the page really is static"],
+      },
     },
     {
       slug: "isr",
@@ -74,6 +125,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Is invalidation on-demand and targeted, not a tiny global revalidate window?", "Are cache tags specific (per entity) rather than one global tag?", "If we run multiple instances, does invalidation reach all of them?"],
       related: ["ssg", "caching-layers", "streaming"],
       quizIds: [382, 388, 384],
+      explainer: {
+        eli5: "Picture a newspaper stand that keeps a stack of today's paper. When the paper gets old, a fresh one is swapped in quietly. Incremental static regeneration does this for web pages: they are served as ready files, but refreshed behind the scenes.",
+        steps: [
+          { heading: "1. Serve the saved page", body: "A visitor gets the pre-built page right away from the cache. It is fast, just like a static page." },
+          { heading: "2. Notice it is old", body: "After a set time, the page counts as stale. The next visitor still gets the old copy, but this triggers a rebuild in the background.", diagram: { key: "swr-timeline", alt: "Timeline showing a stale page served while a fresh one is rebuilt", caption: "Stale-while-revalidate: serve now, refresh behind the scenes" } },
+          { heading: "3. Swap in the fresh page", body: "When the new version is ready, it replaces the old one and later visitors see it. Nobody waited." },
+          { heading: "4. Or refresh on demand", body: "Instead of waiting for the timer, your code can say 'this changed, refresh it now' by calling revalidateTag or revalidatePath, for example when an admin saves a new price." },
+        ],
+        jargon: [
+          { term: "Revalidate", plain: "Check whether saved content is still good and rebuild it if not." },
+          { term: "Stale", plain: "Old content that may no longer be correct." },
+          { term: "Cache tag", plain: "A label on cached data (like product-42) so you can refresh just that item." },
+          { term: "Webhook", plain: "A message another service sends your site when something changes, such as a CMS publishing." },
+        ],
+        mistakes: ["Setting a tiny global timer instead of refreshing exactly what changed", "Using one giant tag so every change refreshes everything", "Forgetting that several servers each have their own cache that must also be refreshed"],
+        takeaways: ["ISR is static speed with automatic refreshing", "Prefer on-demand refresh with specific tags", "Not for per-user data or second-by-second accuracy"],
+      },
     },
     {
       slug: "streaming",
@@ -88,6 +156,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Are Suspense boundaries around the slow parts only?", "Do skeletons match final dimensions (no layout jump)?", "Did the dynamic piece accidentally make the whole route dynamic?"],
       related: ["ssr", "server-components", "isr"],
       quizIds: [385, 392],
+      explainer: {
+        eli5: "At a restaurant, bread and drinks come out right away while the main course is still cooking. Streaming does that for web pages: the fast parts show up immediately and the slow parts arrive when they are ready.",
+        steps: [
+          { heading: "1. Send the quick shell first", body: "The shell is the parts of the page that are the same for everyone or already cached: header, layout, product details. These are sent instantly.", diagram: { key: "ppr-shell", alt: "A static shell with a placeholder for a slow dynamic section", caption: "The shell arrives at once and the dynamic part fills in later" } },
+          { heading: "2. Mark the slow part with Suspense", body: "You wrap the slow section in a Suspense boundary and give it a fallback, such as a grey skeleton. The page does not wait for it." },
+          { heading: "3. Stream the rest as it finishes", body: "When the slow data is ready, the server sends that piece over the same connection and the skeleton is replaced by real content." },
+          { heading: "4. Make the skeleton the right size", body: "If the skeleton is shorter than the final content, the page jumps when it arrives. Match the height to avoid that." },
+        ],
+        jargon: [
+          { term: "Suspense", plain: "A React feature that shows a fallback while part of the page is still loading." },
+          { term: "Shell", plain: "The first, fast part of the page that appears before slow parts are ready." },
+          { term: "PPR (Partial Prerendering)", plain: "Next.js approach where one page is part static, part dynamic." },
+          { term: "Layout shift", plain: "Content jumping around as things load in." },
+        ],
+        mistakes: ["Wrapping the whole page in Suspense instead of just the slow part", "Skeletons that do not match the final size, causing a visible jump", "Accidentally making the whole route dynamic by reading cookies at the top of the page"],
+        takeaways: ["Send the fast shell now, stream slow parts later", "Put Suspense only around the slow sections", "Design skeletons to match the final content"],
+      },
     },
     {
       slug: "server-components",
@@ -102,6 +187,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Is 'use client' only on leaf components that need it?", "Are secrets/DB modules guarded with server-only?", "Are props crossing the boundary serializable?"],
       related: ["hydration", "csr", "streaming"],
       quizIds: [387, 386],
+      explainer: {
+        eli5: "In a theater, the stage set is built backstage before the show, and only the actors who move need to be on stage. Server Components are the set: built on the server, sent as finished results. Client Components are the actors: they run in the browser because they need to react to people.",
+        steps: [
+          { heading: "1. Server by default", body: "In the Next.js App Router every component runs on the server unless you say otherwise. It can read the database and use secrets, and its code is not sent to the browser, so pages stay light." },
+          { heading: "2. Add 'use client' only when needed", body: "If a component needs clicks, state, effects or browser features like localStorage, put 'use client' at the top of its file. That one file and what it imports will be sent to the browser.", diagram: { key: "server-client-boundary", alt: "A component tree with the server and client boundary marked", caption: "Everything under a 'use client' file is shipped to the browser" } },
+          { heading: "3. Keep the client part small", body: "Do not mark a whole layout as client just for one button. Pull the button into its own small file and mark only that." },
+          { heading: "4. Pass plain data across", body: "Props from server to client must be things that can be turned into text, like strings, numbers and plain objects. Functions and class instances cannot cross." },
+        ],
+        jargon: [
+          { term: "Server Component", plain: "A component that runs only on the server and sends no JavaScript of its own." },
+          { term: "Client Component", plain: "A component that runs in the browser so it can handle clicks and state." },
+          { term: "'use client'", plain: "A line at the top of a file marking it, and what it imports, as browser code." },
+          { term: "Serializable", plain: "Able to be turned into plain text and back, like JSON." },
+        ],
+        mistakes: ["Putting 'use client' on a layout and making the whole tree browser code", "Passing a function or a class instance from a Server to a Client Component", "Importing database or secret code into a Client Component instead of guarding it with server-only"],
+        takeaways: ["Server by default, client only for interactivity", "Push 'use client' down to small leaf components", "Only plain data crosses the boundary"],
+      },
     },
     {
       slug: "hydration",
@@ -116,6 +218,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Did the fix remove the mismatch instead of hiding it with suppressHydrationWarning everywhere?", "Is there a stable server placeholder (no layout jump)?"],
       related: ["server-components", "csr"],
       quizIds: [386],
+      explainer: {
+        eli5: "Server HTML is like a mannequin: it looks like a person but cannot move. Hydration is when JavaScript steps inside and gives it life, so buttons start working. If the costume the server dressed it in does not match what JavaScript expects, things tear.",
+        steps: [
+          { heading: "1. HTML shows up first", body: "The server sends finished HTML, so the visitor sees the page quickly. But clicks do nothing yet because no JavaScript is running.", diagram: { key: "hydration-timeline", alt: "Timeline from visible HTML to interactive page", caption: "There is a gap between looking ready and being ready" } },
+          { heading: "2. JavaScript loads", body: "The browser downloads the JavaScript that belongs to the page." },
+          { heading: "3. React attaches to the existing HTML", body: "React runs the components in the browser and compares the result with the HTML already there. If they match, it simply attaches click handlers and state. This is hydration." },
+          { heading: "4. A mismatch causes trouble", body: "If the browser would draw something different (the current time, a random number, a value read from localStorage), React warns about a hydration mismatch. Fix it by reading browser-only things after the page loads, or by using useSyncExternalStore with a server value." },
+        ],
+        jargon: [
+          { term: "Hydration", plain: "Attaching JavaScript behavior to HTML that is already in the page." },
+          { term: "Hydration mismatch", plain: "The server HTML and the browser's first render differ." },
+          { term: "Effect", plain: "Code that runs after the page appears, a safe place for browser-only reads." },
+          { term: "useSyncExternalStore", plain: "A React tool for reading outside data (like localStorage) safely, with a separate value for the server." },
+        ],
+        mistakes: ["Reading window, localStorage or Date.now() directly while rendering", "Hiding mismatch warnings with suppressHydrationWarning instead of fixing the cause", "Using a server placeholder with a different size, so the layout jumps after hydration"],
+        takeaways: ["Hydration makes server HTML interactive", "Server and first browser render must match", "Read browser-only values after mount, not during render"],
+      },
     },
     {
       slug: "edge-vs-node",
@@ -130,6 +249,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Is the matcher excluding static files and _next?", "Is there any slow I/O in the proxy that runs on every request?"],
       related: ["caching-layers", "ssr"],
       quizIds: [389],
+      explainer: {
+        eli5: "Imagine a receptionist in every office lobby and one specialist on a single floor. The receptionist answers quick questions like 'where do I go?' instantly. The specialist handles complex work but is far away for most people. Edge runtimes are the receptionists; Node runtimes are the specialist.",
+        steps: [
+          { heading: "1. Edge runs close to the user", body: "Edge code runs in many locations around the world, so the trip to it is short and it starts fast. The price is a smaller toolbox: not every Node feature is available." },
+          { heading: "2. Node runs in one region with full power", body: "Node can use the full Node API, heavy libraries and long work. But a user far from that region waits longer for each trip.", diagram: { key: "request-path", alt: "A request traveling from user to edge to server to database", caption: "Each hop adds waiting time" } },
+          { heading: "3. Use the edge for small decisions", body: "Redirects, rewrites, language choice and simple login checks fit well. In current Next.js this interception file is called proxy.ts, formerly middleware." },
+          { heading: "4. Keep data work near the data", body: "If your database lives in one region, running many queries from the edge means every query crosses the world. Do that work in Node, near the database." },
+        ],
+        jargon: [
+          { term: "Edge", plain: "Servers spread around the world, close to users." },
+          { term: "Runtime", plain: "The environment your code runs in, with its own available features." },
+          { term: "Cold start", plain: "The delay when code starts up for the first time." },
+          { term: "Matcher", plain: "A setting that says which URLs your proxy should run on." },
+        ],
+        mistakes: ["Making many database queries from the edge when the database is in one region", "Forgetting a matcher so the proxy runs on every image and static file", "Doing slow work in proxy.ts, which runs on every matched request"],
+        takeaways: ["Edge for quick decisions, Node for heavy work", "Keep proxy.ts small and free of database calls", "Put code near the data it talks to"],
+      },
     },
     {
       slug: "caching-layers",
@@ -144,6 +280,23 @@ export const renderingTrack: Track = {
       reviewChecklist: ["Is every cache paired with an invalidation path?", "Are authenticated responses marked private/no-store?", "Can you tell from logs/headers which layer served a response?"],
       related: ["isr", "edge-vs-node"],
       quizIds: [390, 383],
+      explainer: {
+        eli5: "Ask a question at a help desk. If they know, they answer at once. If not, they ask a manager, then head office. A web request works like this: several layers can answer before the database is ever asked. Stale data bugs are often just not knowing which layer answered.",
+        steps: [
+          { heading: "1. The browser may already know", body: "The browser keeps copies of files and responses it has seen. If the copy is still fresh, no request goes out at all.", diagram: { key: "cache-layers", alt: "Stack of cache layers from browser to CDN to server to database", caption: "Each layer answers if it already has a fresh copy" } },
+          { heading: "2. A CDN may answer next", body: "A CDN near the user can hold a copy of public responses and reply without bothering your server." },
+          { heading: "3. Then the server's own cache", body: "Your framework can cache query results and rendered pages, often with tags so one item can be refreshed on its own." },
+          { heading: "4. The database is the last stop", body: "Only when every layer misses does the request reach the database. Each layer has its own lifetime and its own way to be cleared, so you need to know them all." },
+        ],
+        jargon: [
+          { term: "Cache hit / miss", plain: "A hit means the cache had the answer; a miss means it did not." },
+          { term: "Cache-Control", plain: "An HTTP header telling caches how long they may keep a response." },
+          { term: "Invalidation", plain: "Throwing away or refreshing a cached copy because the original changed." },
+          { term: "s-maxage", plain: "How long shared caches such as a CDN may keep a response." },
+        ],
+        mistakes: ["Caching a personalized response in a shared cache, leaking one user's data", "Adding a cache without any plan for clearing it", "Debugging stale data without checking which layer served it"],
+        takeaways: ["Several layers can answer before the database", "Every cache needs an invalidation path", "Never cache private responses in shared caches"],
+      },
     },
   ],
 };

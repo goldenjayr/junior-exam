@@ -85,6 +85,20 @@ import Outbox from "@/components/quiz/diagrams/Outbox";
 import ReplicationLag from "@/components/quiz/diagrams/ReplicationLag";
 import HotPartition from "@/components/quiz/diagrams/HotPartition";
 import TokenBucket from "@/components/quiz/diagrams/TokenBucket";
+import SystemPicture from "@/components/quiz/diagrams/SystemPicture";
+import ThreeGoals from "@/components/quiz/diagrams/ThreeGoals";
+import GradualRollout from "@/components/quiz/diagrams/GradualRollout";
+import ScalingLevels from "@/components/quiz/diagrams/ScalingLevels";
+import DocVsRelational from "@/components/quiz/diagrams/DocVsRelational";
+import LostUpdate from "@/components/quiz/diagrams/LostUpdate";
+import AcidFour from "@/components/quiz/diagrams/AcidFour";
+import LsmVsBtree from "@/components/quiz/diagrams/LsmVsBtree";
+import WriteAheadLog from "@/components/quiz/diagrams/WriteAheadLog";
+import InvertedIndex from "@/components/quiz/diagrams/InvertedIndex";
+import RowVsColumn from "@/components/quiz/diagrams/RowVsColumn";
+import EncodingSizes from "@/components/quiz/diagrams/EncodingSizes";
+import SchemaCompat from "@/components/quiz/diagrams/SchemaCompat";
+import ServiceComms from "@/components/quiz/diagrams/ServiceComms";
 import { quizDiagramKeys, type QuizDiagramKey } from "./diagram-keys";
 
 export { quizDiagramKeys };
@@ -188,6 +202,20 @@ export const quizDiagrams: Record<
   "replication-lag": ReplicationLag,
   "hot-partition": HotPartition,
   "token-bucket": TokenBucket,
+  "system-picture": SystemPicture,
+  "three-goals": ThreeGoals,
+  "gradual-rollout": GradualRollout,
+  "scaling-levels": ScalingLevels,
+  "doc-vs-relational": DocVsRelational,
+  "lost-update": LostUpdate,
+  "acid-four": AcidFour,
+  "lsm-vs-btree": LsmVsBtree,
+  "write-ahead-log": WriteAheadLog,
+  "inverted-index": InvertedIndex,
+  "row-vs-column": RowVsColumn,
+  "encoding-sizes": EncodingSizes,
+  "schema-compat": SchemaCompat,
+  "service-comms": ServiceComms,
 };
 
 export function getQuizDiagram(key: string) {

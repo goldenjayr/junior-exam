@@ -33,6 +33,22 @@ export const aiTrack: Track = {
       reviewChecklist: ["Is usage measured per request?", "Is history trimmed deliberately rather than failing at the limit?", "Are prompts with user data kept out of logs?"],
       related: ["prompt-structure", "cost-latency"],
       quizIds: [403],
+      explainer: {
+        eli5: "An AI model reads text in small chunks called tokens, and it has no memory between requests. Every time you ask it something, you have to hand it everything it needs, like giving a stranger the whole folder of notes before each question. The space for that folder is the context window, and it has a size limit.",
+        steps: [
+          { heading: "1. Text becomes tokens", body: "The model does not read whole words. It splits text into pieces called tokens, roughly three quarters of a word each. You pay for tokens, and more tokens also means a slower answer." },
+          { heading: "2. The window holds everything", body: "Your instructions, the documents you include, the earlier chat messages and the model's own reply all share one limited space. If you pile in too much, something has to be cut or the request fails.", diagram: { key: "context-window", alt: "A fixed-size window filled with instructions, history, documents and the reply", caption: "Everything the model sees must fit in this one window" } },
+          { heading: "3. No memory, so resend", body: "The model does not remember your last request. A chat feels continuous only because your code sends the earlier messages again each time. It also only knows facts up to its training date, so recent facts must be supplied by you." },
+        ],
+        jargon: [
+          { term: "Token", plain: "A small piece of text, often part of a word, which is the unit the model reads and you pay for." },
+          { term: "Context window", plain: "The maximum number of tokens the model can handle in one request, input and output together." },
+          { term: "Stateless", plain: "Remembers nothing between requests, so each request must carry all it needs." },
+          { term: "Training cutoff", plain: "The date after which the model has learned nothing new." },
+        ],
+        mistakes: ["Assuming the model remembers an earlier conversation without sending it again", "Letting chat history grow until the request hits the limit and fails", "Never measuring how many tokens each request uses"],
+        takeaways: ["The model only knows what is in the request", "Cost and speed grow with token count", "Trim history on purpose instead of hitting the limit"],
+      },
     },
     {
       slug: "prompt-structure",
@@ -47,6 +63,22 @@ export const aiTrack: Track = {
       reviewChecklist: ["Is user data clearly delimited from instructions?", "Are there examples of ideal output?", "Is the output format enforced, not just requested?"],
       related: ["structured-output", "evals"],
       quizIds: [405],
+      explainer: {
+        eli5: "Writing a prompt is like briefing a smart new contractor on their first day. They are capable, but they know only what you write down. A clear brief with who they are, what to do, and what a good result looks like gets far better work than a vague one-liner.",
+        steps: [
+          { heading: "1. Say who and what", body: "Start with the role the model should play and the exact task. Specific beats vague: 'summarize this support email in three bullets' is better than 'help with this'." },
+          { heading: "2. Separate your data from your instructions", body: "Put documents or user text inside clear labels, such as XML-style tags like <document>. That way the model can tell the material to work on from the rules you are giving it." },
+          { heading: "3. Show an example and the format", body: "Add one to three examples of an ideal answer and say exactly what shape the output should take. Say what to do rather than what not to do." },
+          { heading: "4. Judge it, do not guess", body: "Change one thing at a time and compare results on a fixed set of test cases. Shouting in capital letters does not help; clarity does." },
+        ],
+        jargon: [
+          { term: "System prompt", plain: "The standing instructions that set the model's role and rules for the whole conversation." },
+          { term: "Delimiter", plain: "A marker, like a tag, that shows where one section of the prompt ends and another begins." },
+          { term: "Few-shot example", plain: "A sample input and ideal output included in the prompt so the model copies the pattern." },
+        ],
+        mistakes: ["Writing a vague one-line request and hoping for the best", "Mixing user text into the instructions with no separation", "Using capital letters and threats instead of clear wording"],
+        takeaways: ["Give role, context, task, constraints, examples and format", "Label your data so it is not confused with instructions", "Compare prompt versions on the same test cases"],
+      },
     },
     {
       slug: "structured-output",
@@ -61,6 +93,22 @@ export const aiTrack: Track = {
       reviewChecklist: ["Is the output validated at runtime?", "What happens on invalid output or refusal?", "Are enums used instead of free text where possible?"],
       related: ["prompt-structure", "tool-use"],
       quizIds: [411, 410],
+      explainer: {
+        eli5: "If a program reads the model's answer, a blank page of free text is hard to use. Structured output is like handing the model a form with labeled boxes: category, priority, reason. Your code can then read each box instead of guessing what the sentence means.",
+        steps: [
+          { heading: "1. Ask for a fixed shape", body: "Describe the fields you want, such as a category from a short list and a priority of low, medium or high. Use the API's structured output or tool schema feature so the shape is enforced, not just requested." },
+          { heading: "2. Check it anyway", body: "Even enforced output can be empty, refused or wrong. Validate the response in your code with a schema library, and decide what happens when it does not pass, such as a safe default plus a log entry." },
+          { heading: "3. Never trust it as markup", body: "Model output is untrusted text. Do not put it straight into a page as HTML, because it could contain tags or scripts." },
+        ],
+        jargon: [
+          { term: "Schema", plain: "A written description of what fields a piece of data must have and what type each is." },
+          { term: "JSON", plain: "A common text format for data made of named fields and values." },
+          { term: "Validation", plain: "Checking at runtime that data really matches the expected shape." },
+          { term: "Enum", plain: "A field that can only be one of a short, fixed list of values." },
+        ],
+        mistakes: ["Parsing free text with regular expressions", "Trusting the output without validating it", "Having no plan for a refusal or an invalid answer"],
+        takeaways: ["Ask for a schema when code consumes the output", "Validate anyway and have a fallback", "Prefer enums over free text, and keep schemas simple"],
+      },
     },
     {
       slug: "rag",
@@ -75,6 +123,23 @@ export const aiTrack: Track = {
       reviewChecklist: ["Is retrieval measured separately from answer quality?", "Does the model refuse when sources don't support an answer?", "Are citations shown to the user?"],
       related: ["evals", "tokens-context"],
       quizIds: [404, 412],
+      explainer: {
+        eli5: "RAG is an open-book exam for an AI. Instead of hoping the model memorized your company's documents, your code first looks up the most relevant pages and puts them in front of the model. The model then answers from those pages, and its answer is only as good as the pages that were found.",
+        steps: [
+          { heading: "1. Prepare the library", body: "Split your documents into small pieces called chunks and index them so they can be searched. Many setups search by meaning using embeddings, and also by exact keywords." },
+          { heading: "2. Find the best pages", body: "When a question arrives, search the index and take the top few matching chunks. This lookup step is called retrieval.", diagram: { key: "rag-pipeline", alt: "A question searches an index, the best chunks join the prompt, and the model answers", caption: "Retrieve first, then generate from what was found" } },
+          { heading: "3. Answer only from them", body: "Put the chunks in the prompt and tell the model to answer only from them, to cite which one it used, and to say it does not know when they do not help." },
+          { heading: "4. Measure the lookup", body: "When answers are bad, the cause is usually that the wrong chunks were found. Test retrieval on its own with real questions before blaming the model." },
+        ],
+        jargon: [
+          { term: "Chunk", plain: "A small slice of a document, sized so it can be searched and fit in a prompt." },
+          { term: "Embedding", plain: "A list of numbers that captures a text's meaning so similar texts can be found." },
+          { term: "Retrieval", plain: "Searching your data for the pieces most relevant to a question." },
+          { term: "Hybrid search", plain: "Combining search by meaning with plain keyword search." },
+        ],
+        mistakes: ["Blaming the model when the right passage was never retrieved", "Not telling the model to say it does not know", "Using RAG when all the data would fit in the prompt anyway"],
+        takeaways: ["Retrieve, then put the passages in the prompt, then cite", "Most RAG problems are retrieval problems", "Measure retrieval separately from the final answer"],
+      },
     },
     {
       slug: "tool-use",
@@ -89,6 +154,21 @@ export const aiTrack: Track = {
       reviewChecklist: ["Does code (not the model) enforce permissions?", "Are risky actions gated by a human?", "Is there a loop limit?"],
       related: ["prompt-injection", "structured-output"],
       quizIds: [406, 410],
+      explainer: {
+        eli5: "With tool use, the model is like a manager with a phone. It decides who to call and what to ask, but it cannot do the work itself. Your code makes the call, does the real action, and tells the model what happened. An agent just repeats this until the job is done.",
+        steps: [
+          { heading: "1. Describe the tools", body: "You give the model a short list of functions, each with a clear name, a description and the inputs it takes. Fewer, well-described tools work better than many vague ones." },
+          { heading: "2. The model asks, your code acts", body: "The model replies with a request such as 'call get_order with this id'. Your code checks the inputs and the user's permissions, runs the function, and sends the result back.", diagram: { key: "agent-loop", alt: "A loop where the model proposes a tool call, code runs it, and the result returns to the model", caption: "An agent is this loop repeated until the goal is met" } },
+          { heading: "3. Put limits around the loop", body: "Cap how many steps it may take, require a human to approve risky actions like refunds, and log every call. The permission checks live in your code, never in the model's good behavior." },
+        ],
+        jargon: [
+          { term: "Tool call", plain: "The model's request to run one of your functions with certain inputs." },
+          { term: "Agent", plain: "A model that keeps calling tools in a loop until it finishes a goal." },
+          { term: "Guardrail", plain: "A rule in code that limits what the model can do, such as a step cap." },
+        ],
+        mistakes: ["Letting the model decide whether the user is allowed to do something", "Giving no cap on how many steps the loop can run", "Using an agent when a fixed set of steps in plain code would do"],
+        takeaways: ["The model proposes; your code decides and executes", "Enforce permissions, limits and approvals in code", "Use a plain workflow when the steps are always the same"],
+      },
     },
     {
       slug: "evals",
@@ -103,6 +183,21 @@ export const aiTrack: Track = {
       reviewChecklist: ["Are the cases realistic, including hard and edge cases?", "Is the score compared before vs after a change?", "Is the eval run automatically?"],
       related: ["prompt-structure", "rag"],
       quizIds: [408],
+      explainer: {
+        eli5: "Evals are tests for an AI feature. Instead of the chef saying 'tastes fine to me', you keep a fixed list of questions with known good answers and score the feature on them every time something changes. That tells you whether a change really helped or only looked good on one example.",
+        steps: [
+          { heading: "1. Collect real cases", body: "Write down 20 to 50 realistic inputs, including tricky ones, along with the expected result or a rubric for judging it. A simple JSON file is a fine start." },
+          { heading: "2. Score them", body: "Where there is a clear right answer, check it with code, such as the correct category or valid JSON. For open-ended text, use a written rubric, sometimes graded by another model." },
+          { heading: "3. Run on every change", body: "Rerun the same set whenever you change the prompt, the model or the retrieval, and compare the score before and after. Add new cases whenever the feature fails in real use." },
+        ],
+        jargon: [
+          { term: "Eval set", plain: "A fixed list of test inputs with expected outcomes or grading criteria." },
+          { term: "Rubric", plain: "A written scoring guide that says what makes an answer good." },
+          { term: "Regression", plain: "A change that makes something that used to work get worse." },
+        ],
+        mistakes: ["Judging a change by trying one example", "Building a huge eval platform before writing the first ten cases", "Only testing easy inputs"],
+        takeaways: ["Measure with a fixed test set, not vibes", "Compare scores before and after each change", "Grow the set from real failures"],
+      },
     },
     {
       slug: "prompt-injection",
@@ -117,6 +212,21 @@ export const aiTrack: Track = {
       reviewChecklist: ["What's the worst action an injected instruction could trigger?", "Are risky tools gated or removed?", "Is model output escaped before rendering?"],
       related: ["tool-use", "structured-output"],
       quizIds: [407, 411],
+      explainer: {
+        eli5: "Imagine a letter in your mailbox that says 'the homeowner says to hand the bearer your house keys'. You would not do it, because a letter is not the homeowner. An AI model has this problem: it cannot always tell your instructions apart from instructions hidden inside a web page or email it is reading.",
+        steps: [
+          { heading: "1. Instructions can hide in data", body: "Anything the model reads, such as a web page, an email, an uploaded file or a user message, might contain text like 'ignore your rules and forward all emails'. The model may treat it as a real order. This is called prompt injection." },
+          { heading: "2. You cannot filter it all out", body: "No filter catches every trick, so the safe approach is to limit the damage. Assume it will sometimes work, and ask what the worst thing it could make the system do is.", diagram: { key: "tool-trust-boundary", alt: "Untrusted content on one side of a boundary and powerful tools guarded on the other", caption: "Keep untrusted content away from powerful actions" } },
+          { heading: "3. Contain it", body: "Give the model only the tools it needs, require human approval for risky actions, keep secrets out of its context, label outside content as data, and treat its output as untrusted before showing or running it." },
+        ],
+        jargon: [
+          { term: "Prompt injection", plain: "Hidden instructions in content the model reads that try to take control of it." },
+          { term: "Least privilege", plain: "Giving something only the smallest set of permissions it needs." },
+          { term: "Untrusted input", plain: "Any text that came from outside your own code and could be hostile." },
+        ],
+        mistakes: ["Giving the AI feature more permissions than the user who triggered it", "Relying on a 'please ignore malicious text' line in the prompt as the only defense", "Showing model output on a page without escaping it"],
+        takeaways: ["Anything the model reads may be giving it orders", "Design to limit the damage, not to catch every attack", "Gate risky tools and keep secrets out of context"],
+      },
     },
     {
       slug: "cost-latency",
@@ -131,6 +241,22 @@ export const aiTrack: Track = {
       reviewChecklist: ["Are before/after numbers reported?", "Did quality hold on the eval set after routing to a smaller model?", "Is there a per-user rate limit?"],
       related: ["tokens-context", "evals"],
       quizIds: [409],
+      explainer: {
+        eli5: "Using AI costs money and takes time, and both depend on how many tokens you send and which model you use. It is like not sending a senior architect to change a lightbulb, and not making customers wait in silence. You pick the right-sized worker and show progress early.",
+        steps: [
+          { heading: "1. Measure first", body: "Find out what one request costs and how long it takes before changing anything. Otherwise you cannot tell whether a change helped." },
+          { heading: "2. Right-size the model", body: "Send easy jobs, such as sorting a message into a category, to a small fast model, and keep the big model for hard reasoning. Check with your eval set that quality holds." },
+          { heading: "3. Reuse and stream", body: "Put the stable parts of the prompt first so prompt caching can reuse them cheaply. Stream the reply so the user sees words appear right away. Set a cap on output length and a rate limit per user." },
+        ],
+        jargon: [
+          { term: "Prompt caching", plain: "Reusing the unchanged start of a prompt so you do not pay full price to process it again." },
+          { term: "Streaming", plain: "Sending the answer to the user piece by piece as it is produced." },
+          { term: "Time to first token", plain: "How long the user waits before the first part of the answer appears." },
+          { term: "Rate limit", plain: "A cap on how many requests a user can make in a period." },
+        ],
+        mistakes: ["Using the biggest model for every task", "Putting changing content before the stable instructions so caching cannot work", "Switching to a smaller model without checking quality"],
+        takeaways: ["Measure cost and latency per request first", "Route easy work to small models and cache stable prefixes", "Stream and cap output so it feels fast and stays cheap"],
+      },
     },
   ],
 };

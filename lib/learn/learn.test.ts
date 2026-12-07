@@ -63,3 +63,16 @@ test("lesson diagrams point at real lessons and known diagram keys", async () =>
     assert.ok(d?.kind === "svg" && (quizDiagramKeys as readonly string[]).includes(d.diagram), key);
   }
 });
+
+test("every question has an Understand page: a topic primer, and explainer diagrams are real", async () => {
+  const { learningForQuestion } = await import("./for-question.ts");
+  const { quizDiagramKeys } = await import("../quiz/diagram-keys.ts");
+  for (const q of quizQuestions) {
+    const l = learningForQuestion(q.id);
+    assert.ok(l && l.primer.ideas.length >= 3, `q${q.id} needs a primer`);
+  }
+  for (const t of tracks)
+    for (const lesson of t.lessons)
+      for (const step of lesson.explainer?.steps ?? [])
+        if (step.diagram) assert.ok((quizDiagramKeys as readonly string[]).includes(step.diagram.key), `${t.slug}/${lesson.slug}: ${step.diagram.key}`);
+});
