@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
 import {
@@ -381,7 +382,7 @@ function QuizPlayer() {
                 </pre>
                 {question.explanation && (
                   <p className="mt-3 max-w-[60ch] text-sm text-pretty text-subtle">
-                    {question.explanation}
+                    <GlossaryText text={question.explanation} />
                   </p>
                 )}
               </div>

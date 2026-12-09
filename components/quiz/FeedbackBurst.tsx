@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 
 export default function FeedbackBurst({
   correct,
@@ -28,7 +29,7 @@ export default function FeedbackBurst({
           <span className="whitespace-pre-wrap font-mono">{correctAnswer}</span>
         </p>
       )}
-      {explanation && <p className="mt-1 max-w-[60ch] leading-relaxed text-pretty opacity-90">{explanation}</p>}
+      {explanation && <p className="mt-1 max-w-[60ch] leading-relaxed text-pretty opacity-90"><GlossaryText text={explanation} /></p>}
       {learnHref && (
         <a
           href={learnHref}

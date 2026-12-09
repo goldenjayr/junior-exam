@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import type { AnswerValue, Labeled } from "@/lib/quiz/types";
 
 export default function SingleChoice({
@@ -30,7 +31,7 @@ export default function SingleChoice({
                 : "border-border bg-card hover:border-border-strong hover:bg-hover"
             }`}
           >
-            {o.label}
+            <GlossaryText text={o.label} />
           </button>
         );
       })}

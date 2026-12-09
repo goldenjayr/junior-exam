@@ -7,6 +7,7 @@ import { explainPrompt, learningForQuestion } from "@/lib/learn/for-question";
 import { practiceHref } from "@/lib/learn";
 import { ExplainerView } from "@/components/learn/ExplainerView";
 import { CopyBrief } from "@/components/learn/CopyBrief";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 
 type Params = Promise<{ id: string }>;
@@ -41,10 +42,10 @@ export default async function UnderstandPage({ params }: { params: Params }) {
 
         <section className="mt-5 rounded-2xl border border-border bg-card p-5">
           <p className="text-xs font-bold uppercase tracking-widest text-muted">The question</p>
-          <p className="mt-2 max-w-[62ch] whitespace-pre-line leading-relaxed text-pretty">{q.prompt}</p>
+          <p className="mt-2 max-w-[62ch] whitespace-pre-line leading-relaxed text-pretty"><GlossaryText text={q.prompt} /></p>
           <p className="mt-4 text-xs font-bold uppercase tracking-widest text-emerald-700 dark:text-emerald-400">Answer</p>
           <pre className="mt-1 whitespace-pre-wrap font-mono text-sm">{answer}</pre>
-          {q.explanation && <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-pretty text-muted">{q.explanation}</p>}
+          {q.explanation && <p className="mt-4 max-w-[62ch] text-sm leading-relaxed text-pretty text-muted"><GlossaryText text={q.explanation} /></p>}
         </section>
 
         {q.explainIllustration && (
