@@ -5,7 +5,6 @@ import { harvested } from "./harvested.ts";
 import { harvest } from "./harvest.ts";
 import { richEntries } from "./entries.ts";
 import { glossaryDiagramSlugs } from "./diagrams.ts";
-import { quizDiagramKeys } from "../quiz/diagram-keys.ts";
 import { segment } from "./match.ts";
 import { tracks } from "../learn/index.ts";
 import { getLesson } from "../learn/index.ts";
@@ -42,11 +41,13 @@ test("longest phrase wins and plurals match", () => {
   assert.equal(segment("two indexes")[1].entry?.slug, "index");
 });
 
-test("glossary diagrams point at real entries and real diagram keys", async () => {
-  const { glossaryDiagram } = await import("./diagrams.ts");
-  for (const slug of glossaryDiagramSlugs) {
-    assert.ok(getEntry(slug), `no glossary entry ${slug}`);
-    const d = glossaryDiagram(slug);
-    assert.ok(d?.kind === "svg" && (quizDiagramKeys as readonly string[]).includes(d.diagram), slug);
+test("glossary diagrams point at real entries", () => {
+  for (const slug of glossaryDiagramSlugs) assert.ok(getEntry(slug), `no glossary entry ${slug}`);
+});
+
+test("stoplisted phrases stay whole and are not auto-linked", () => {
+  for (const slug of ["pull-request", "root-cause"]) {
+    assert.equal(getEntry(slug)?.autoLink, false, slug);
   }
+  assert.equal(getEntry("sql-injection")?.autoLink, true);
 });

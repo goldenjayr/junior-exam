@@ -1,60 +1,42 @@
-export default function CiCdPipeline({
-  className,
-  blankLabels = false,
-}: {
-  className?: string;
-  blankFocus?: boolean;
-  blankLabels?: boolean;
-}) {
+import type { QuizDiagramProps } from "@/lib/quiz/diagrams";
+import { Arrow, Box, Diagram, Text } from "./kit";
+
+const stages = [
+  ["Commit", "small change"],
+  ["Build/Test", "CI checks"],
+  ["Artifact", "built once"],
+  ["Deploy", "staging, prod"],
+] as const;
+
+/** Commit → checks → one artifact → deploy; a failing check stops the line. blankLabels numbers the stages. */
+export default function CiCdPipeline({ className, blankLabels }: QuizDiagramProps) {
   return (
-    <svg
-      viewBox="0 0 480 200"
-      role="img"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <marker
-          id="ci-cd-pipeline-arrow"
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="3"
-          orient="auto"
-        >
-          <path d="M0,0 L6,3 L0,6 Z" className="fill-foreground" />
-        </marker>
-      </defs>
-      <rect x="18" y="70" width="86" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="61" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: blankLabels ? 18 : 12, fontWeight: 700 }}>
-        {blankLabels ? "1" : "Commit"}
-      </text>
-      <line x1="104" y1="100" x2="130" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#ci-cd-pipeline-arrow)" />
-      <rect x="130" y="58" width="100" height="84" rx="10" className="fill-violet-500/15 stroke-violet-500" strokeWidth="2" />
-      {blankLabels ? (
-        <text x="180" y="105" textAnchor="middle" className="fill-foreground" style={{ fontSize: 18, fontWeight: 700 }}>
-          2
-        </text>
-      ) : (
+    <Diagram height={blankLabels ? 84 : 150} className={className}>
+      {stages.map(([label, sub], i) => (
+        <Box
+          key={label}
+          x={8 + i * 100}
+          y={14}
+          w={84}
+          h={56}
+          tone={i === 1 ? "focus" : "base"}
+          label={blankLabels ? String(i + 1) : label}
+          sub={blankLabels ? undefined : sub}
+          size={blankLabels ? 18 : 13}
+        />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <Arrow key={i} from={[92 + i * 100, 42]} to={[106 + i * 100, 42]} />
+      ))}
+      {!blankLabels && (
         <>
-          <text x="180" y="96" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-            Build/Test
-          </text>
-          <text x="180" y="116" textAnchor="middle" className="fill-subtle" style={{ fontSize: 10, fontWeight: 600 }}>
-            CI checks
-          </text>
+          <Arrow from={[150, 72]} to={[150, 98]} tone="bad" />
+          <Box x={96} y={100} w={108} h={26} tone="bad" label="fail: stop, fix" size={12} />
+          <Text x={300} y={92} size={11} tone="subtle">the same image moves</Text>
+          <Text x={300} y={106} size={11} tone="subtle">to each stage</Text>
+          <Text x={200} y={144} size={12} tone="subtle">Each stage runs only if the one before it passed</Text>
         </>
       )}
-      <line x1="230" y1="100" x2="258" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#ci-cd-pipeline-arrow)" />
-      <rect x="258" y="70" width="92" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="304" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: blankLabels ? 18 : 12, fontWeight: 700 }}>
-        {blankLabels ? "3" : "Artifact"}
-      </text>
-      <line x1="350" y1="100" x2="378" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#ci-cd-pipeline-arrow)" />
-      <rect x="378" y="70" width="84" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="420" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: blankLabels ? 18 : 12, fontWeight: 700 }}>
-        {blankLabels ? "4" : "Deploy"}
-      </text>
-    </svg>
+    </Diagram>
   );
 }

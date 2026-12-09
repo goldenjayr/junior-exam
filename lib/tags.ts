@@ -144,38 +144,25 @@ export function questionTags(q: QuizQuestion): Tags {
   );
 }
 
+/** Tracks named after a quiz topic share its domains; only the others (and deliberate differences) are listed. */
 const trackDomains: Record<string, Domain[]> = {
-  agentic: ["agentic-workflow"],
-  rendering: ["frontend"],
   "system-design": ["architecture"],
   "data-intensive": ["architecture", "data"],
-  uiux: ["ui-ux"],
-  ai: ["ai-systems"],
-  "javascript": ["languages"],
-  "typescript": ["languages"],
-  "tailwind": ["frontend"],
-  "react": ["frontend"],
-  "html": ["frontend"],
-  "css": ["frontend"],
-  "nodejs": ["languages"],
-  "postgresql": ["data"],
-  "prisma": ["data"],
-  "supabase": ["data", "security"],
-  "python": ["languages"],
   "architecture-more": ["architecture"],
-  "nextjs": ["frontend"],
-  "devops": ["ci-cd"],
-  "engineering": ["architecture"],
   "agentic-more": ["agentic-workflow"],
   "ai-more": ["ai-systems"],
+  engineering: ["architecture"],
 };
+
+const domainsForTrack = (slug: string): Domain[] =>
+  trackDomains[slug] ?? (topicDomains as Record<string, Domain[]>)[slug] ?? [];
 
 export function lessonTags(trackSlug: string, lessonSlug: string): Tags {
   return merge(
     {
       level: "mid",
       skill: "concept",
-      domains: trackDomains[trackSlug] ?? [],
+      domains: domainsForTrack(trackSlug),
       audience: "general",
       keywords: [],
     },

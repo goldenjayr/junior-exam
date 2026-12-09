@@ -30,7 +30,7 @@ export default function FlexOverflow({ className }: QuizDiagramProps) {
     <Diagram height={176} className={className}>
       <Row y={26} fixed={false} />
       <Text x={10} y={18} size={12} weight={700} tone="bad" anchor="start">flex items won&apos;t shrink below their content</Text>
-      <Text x={10} y={102} size={12} weight={700} tone="good" anchor="start">min-w-0 · truncate · shrink-0</Text>
+      <Text x={10} y={102} size={12} weight={700} tone="good" anchor="start">fix: name min-w-0 truncate, time shrink-0</Text>
       <Row y={110} fixed />
       <Text x={300} y={140} size={11} tone="subtle" anchor="start">name shrinks</Text>
       <Text x={300} y={156} size={11} tone="subtle" anchor="start">time stays whole</Text>

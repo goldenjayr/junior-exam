@@ -1,7 +1,6 @@
 // Run with: npm test — structural checks every quiz question must pass.
 import assert from "node:assert/strict";
 import test from "node:test";
-import { quizDiagramKeys } from "./diagram-keys.ts";
 import { quizQuestions } from "./index.ts";
 import { combinePresets, quizPresets as presets } from "./presets.ts";
 import { explainDiagrams } from "./explain-diagrams.ts";
@@ -90,8 +89,6 @@ function checkQuestion(q: (typeof quizQuestions)[number]) {
       }
     }
     for (const ill of [q.illustration, q.explainIllustration]) {
-      if (ill?.kind === "svg")
-        assert.ok((quizDiagramKeys as readonly string[]).includes(ill.diagram), `${at} diagram ${ill.diagram}`);
       if (ill) assert.ok(ill.alt.trim().length > 0, `${at} alt`);
     }
   }

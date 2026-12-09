@@ -7,9 +7,9 @@ export default function ToolTrustBoundary({ className }: QuizDiagramProps) {
     <Diagram height={226} className={className}>
       <rect x={8} y={10} width={116} height={190} rx={10} className="fill-red-500/5 stroke-red-500" strokeDasharray="5 4" strokeWidth={1.5} />
       <Text x={66} y={28} size={11} weight={700} tone="bad">untrusted text</Text>
-      <Box x={18} y={42} w={96} h={34} tone="muted" label="user message" size={11} />
-      <Box x={18} y={90} w={96} h={34} tone="muted" label="email body" size={11} />
-      <Box x={18} y={138} w={96} h={34} tone="muted" label="web page" size={11} />
+      <Box x={18} y={42} w={96} h={34} tone="muted" label="user message" size={12} />
+      <Box x={18} y={90} w={96} h={34} tone="muted" label="email body" size={12} />
+      <Box x={18} y={138} w={96} h={34} tone="muted" label="web page" size={12} />
 
       <Box x={150} y={78} w={92} h={60} label="Model" sub="proposes calls" />
 

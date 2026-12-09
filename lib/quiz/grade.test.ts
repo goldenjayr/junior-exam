@@ -1,7 +1,6 @@
 // Run with: npm test
 import assert from "node:assert";
 import test from "node:test";
-import { quizDiagramKeys } from "./diagram-keys.ts";
 import { gradeAnswer, normalizeText, parseNumber, summarizeAnswer } from "./grade.ts";
 import { quizQuestions, quizTopics } from "./index.ts";
 import type { QuizQuestion } from "./types.ts";
@@ -298,29 +297,6 @@ test("registers TS deep-dive questions 319–330", () => {
   );
 });
 
-test("architecture topic is part of QuizTopic union via bank registration shape", () => {
-  const allowed = [
-    "javascript",
-    "typescript",
-    "tailwind",
-    "react",
-    "html",
-    "nodejs",
-    "css",
-    "postgresql",
-    "prisma",
-    "python",
-    "architecture",
-    "nextjs",
-    "devops",
-    "rendering",
-    "uiux",
-    "ai",
-    "agentic",
-  ] as const;
-  assert.ok(allowed.includes("architecture"));
-});
-
 test("registers the architecture question bank 331–348", () => {
   const questions = quizQuestions.filter((q) => q.topic === "architecture" && q.id <= 348);
 
@@ -346,29 +322,6 @@ test("registers the devops question bank 365–380", () => {
   assert.strictEqual(questions.length, 16);
   assert.strictEqual(questions[0]?.id, 365);
   assert.strictEqual(questions.at(-1)?.id, 380);
-});
-
-test("platform quiz illustrations use known svg keys or image src", () => {
-  const platform = quizQuestions.filter((q) =>
-    ["architecture", "nextjs", "devops"].includes(q.topic)
-  );
-  const withArt = platform.filter((q) => q.illustration);
-
-  assert.ok(withArt.length >= 20, "expected ~half illustrated");
-  for (const q of withArt) {
-    const illustration = q.illustration!;
-
-    if (illustration.kind === "svg") {
-      assert.ok(
-        (quizDiagramKeys as readonly string[]).includes(illustration.diagram),
-        `unknown diagram ${illustration.diagram} on q ${q.id}`
-      );
-      assert.ok(illustration.alt.length > 0);
-    } else {
-      assert.ok(illustration.src.startsWith("/"));
-      assert.ok(illustration.alt.length > 0);
-    }
-  }
 });
 
 test("platform single-choice answers are not stuck in the first option slot", () => {

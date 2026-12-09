@@ -1,24 +1,30 @@
+import type { QuizDiagramKey } from "./diagram-keys.ts";
+
 import type { TagOverride } from "../tags.ts";
-export type QuizTopic =
-  | "javascript"
-  | "typescript"
-  | "tailwind"
-  | "react"
-  | "html"
-  | "nodejs"
-  | "css"
-  | "postgresql"
-  | "prisma"
-  | "supabase"
-  | "python"
-  | "architecture"
-  | "nextjs"
-  | "devops"
-  | "rendering"
-  | "uiux"
-  | "ai"
-  | "agentic"
-  | "engineering";
+/** Every quiz topic, in display order. The QuizTopic type is derived from this list. */
+export const quizTopics = [
+  "javascript",
+  "typescript",
+  "tailwind",
+  "react",
+  "html",
+  "css",
+  "nodejs",
+  "postgresql",
+  "prisma",
+  "supabase",
+  "python",
+  "architecture",
+  "nextjs",
+  "devops",
+  "rendering",
+  "uiux",
+  "ai",
+  "agentic",
+  "engineering",
+] as const;
+
+export type QuizTopic = (typeof quizTopics)[number];
 
 export type QuizDifficulty = "easy" | "medium" | "hard";
 
@@ -27,7 +33,7 @@ export type QuizMode = "assessment" | "practice";
 export type QuizIllustration =
   | {
       kind: "svg";
-      diagram: string;
+      diagram: QuizDiagramKey;
       alt: string;
       caption?: string;
       /** Hide the highlighted focal box label (show "?") so the diagram doesn't spoil the answer. */

@@ -8,14 +8,14 @@ export default function TokenLayers({ className }: QuizDiagramProps) {
   return (
     <Diagram height={198} className={className}>
       <Text x={10} y={44} size={12} weight={700} anchor="start">Components</Text>
-      {["Button", "Card", "Input"].map((l, i) => (
+      {["Card", "Input", "Button"].map((l, i) => (
         <Box key={l} x={XS[i]} y={26} w={88} h={30} label={l} size={12} />
       ))}
 
       <Text x={10} y={102} size={12} weight={700} anchor="start">Tokens</Text>
       <Text x={10} y={117} size={11} tone="subtle" anchor="start">role, not colour</Text>
       {["--surface", "--text-muted", "--accent"].map((l, i) => (
-        <Box key={l} x={XS[i]} y={88} w={88} h={30} tone="focus" label={l} size={11} />
+        <Box key={l} x={XS[i]} y={88} w={88} h={30} tone="focus" label={l} size={12} />
       ))}
 
       <Text x={10} y={170} size={12} weight={700} anchor="start">Values</Text>

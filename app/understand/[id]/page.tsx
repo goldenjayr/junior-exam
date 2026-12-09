@@ -50,7 +50,7 @@ export default async function UnderstandPage({ params }: { params: Params }) {
 
         {q.explainIllustration && (
           <div className="mt-6">
-            <QuizIllustration illustration={q.explainIllustration} />
+            <QuizIllustration illustration={q.explainIllustration} bleed="page" />
           </div>
         )}
 

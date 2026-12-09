@@ -21,7 +21,7 @@ export default function FlexMath({ className }: QuizDiagramProps) {
       {seg(10 + 328 * K, 96, "fill-card stroke-border-strong", "96", "w-24")}
       <Text x={200} y={130} size={12} weight={700}>424 − 96 = 328, then 328 ÷ 2 = 164 each</Text>
       <Text x={200} y={152} size={12} tone="subtle">the label text does not change the split</Text>
-      <Text x={200} y={170} size={12} tone="subtle">with grow (basis auto) the longer label would win more</Text>
+      <Text x={200} y={170} size={12} tone="subtle">flex-grow alone (basis auto) gives longer text more room</Text>
     </Diagram>
   );
 }

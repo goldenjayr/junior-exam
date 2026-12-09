@@ -8,7 +8,7 @@ const MS = 300 / 113; // ms per px: 300 ms = 113 px
 /** Sequential awaits add up; independent calls with Promise.all overlap. */
 export default function WaterfallParallel({ className }: QuizDiagramProps) {
   const bar = (i: number, x: number, y: number, tone: "base" | "focus") => (
-    <Box key={`${x}-${y}`} x={x} y={y} w={113} h={20} tone={tone} label={calls[i]} size={11} />
+    <Box key={`${x}-${y}`} x={x} y={y} w={113} h={20} tone={tone} label={calls[i]} size={12} />
   );
   return (
     <Diagram height={222} className={className}>

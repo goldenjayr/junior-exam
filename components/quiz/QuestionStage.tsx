@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import type { AnswerValue, QuizQuestion } from "@/lib/quiz/types";
 import { TagChips } from "@/components/tags/TagChips";
 import { questionTags } from "@/lib/tags";
@@ -73,17 +74,17 @@ export default function QuestionStage({
             {scenarios[question.scenario].title}
           </h2>
           <p className="mt-1 max-w-[30rem] text-sm leading-relaxed text-foreground [text-wrap:pretty]">
-            {scenarios[question.scenario].body}
+            <GlossaryText text={scenarios[question.scenario].body} />
           </p>
         </section>
       ) : null}
       {question.illustration ? (
-        <QuizIllustration illustration={question.illustration} />
+        <QuizIllustration illustration={question.illustration} bleed="page" />
       ) : null}
       <QuizPrompt prompt={question.prompt} />
       {showHint && question.hint && (
         <p className="mt-3 rounded-lg bg-amber-50 px-3 py-2 text-sm text-amber-800">
-          Hint: {question.hint}
+          Hint: <GlossaryText text={question.hint} />
         </p>
       )}
       <div className="mt-6">

@@ -29,29 +29,9 @@ import { uiuxQuestions } from "./bank/uiux.ts";
 import { aiQuestions } from "./bank/ai.ts";
 import { agenticQuestions } from "./bank/agentic.ts";
 import { explainDiagrams } from "./explain-diagrams.ts";
-import type { QuizQuestion, QuizTopic } from "./types.ts";
+import { quizTopics, type QuizQuestion } from "./types.ts";
 
-export const quizTopics = [
-  "javascript",
-  "typescript",
-  "tailwind",
-  "react",
-  "html",
-  "css",
-  "nodejs",
-  "postgresql",
-  "prisma",
-  "supabase",
-  "python",
-  "architecture",
-  "nextjs",
-  "devops",
-  "rendering",
-  "uiux",
-  "ai",
-  "agentic",
-  "engineering",
-] as const satisfies readonly QuizTopic[];
+export { quizTopics };
 
 export const quizQuestions: QuizQuestion[] = [
   ...javascriptQuestions,
@@ -85,6 +65,8 @@ export const quizQuestions: QuizQuestion[] = [
   ...authFlowsQuestions,
   ...supabaseQuestions,
 ].map((q) => {
+  if (q.explainIllustration && explainDiagrams.has(q.id))
+    throw new Error(`q${q.id} has an inline explain diagram and one in explain-diagrams.ts`);
   const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
   return explainIllustration ? { ...q, explainIllustration } : q;
 });

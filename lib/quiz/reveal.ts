@@ -1,11 +1,5 @@
+import { labelOf } from "./grade.ts";
 import type { QuizQuestion } from "./types.ts";
-
-function labelOf(
-  items: { id: string; label: string }[],
-  id: string
-): string {
-  return items.find((item) => item.id === id)?.label ?? id;
-}
 
 /** Human-readable correct answer for cheat reveal (read-only). */
 export function formatCorrectAnswer(q: QuizQuestion): string {
@@ -41,7 +35,5 @@ export function formatCorrectAnswer(q: QuizQuestion): string {
         ? `${region.label} (lines ${region.startLine}–${region.endLine})`
         : q.correctRegionId;
     }
-    default:
-      return "(unknown)";
   }
 }

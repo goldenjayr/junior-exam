@@ -3,7 +3,7 @@ import { Diagram, Text, blank } from "./kit";
 
 /** CSS box model: margin › border › padding › content. blankLabels numbers them outside-in. */
 export default function BoxModel({ className, blankLabels }: QuizDiagramProps) {
-  const size = blankLabels ? 18 : 11;
+  const size = blankLabels ? 18 : 12;
   return (
     <Diagram height={blankLabels ? 198 : 222} className={className}>
       <rect x={12} y={10} width={376} height={180} rx={6} className={blankLabels ? "fill-card-muted stroke-border-strong" : "fill-amber-500/10 stroke-amber-500"} strokeDasharray="5 4" strokeWidth={1.5} />

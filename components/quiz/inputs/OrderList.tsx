@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import { useState } from "react";
 import { Reorder } from "motion/react";
 import { shuffleOrderIds } from "@/lib/shuffle";
@@ -84,7 +85,7 @@ export default function OrderList({
             </span>
             <span className="w-6 text-xs font-bold text-muted-fg">{i + 1}</span>
             <span className="min-w-0 flex-1 text-sm font-semibold">
-              {byId[id]?.label ?? id}
+              <GlossaryText text={byId[id]?.label ?? id} />
             </span>
             <button
               type="button"

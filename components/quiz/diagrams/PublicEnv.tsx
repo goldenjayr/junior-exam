@@ -5,7 +5,8 @@ import { Arrow, Box, Diagram, Text } from "./kit";
 export default function PublicEnv({ className }: QuizDiagramProps) {
   return (
     <Diagram height={228} className={className}>
-      <Box x={10} y={22} w={110} h={50} label="next build" sub="API_URL = staging" size={12} subSize={11} />
+      <Text x={70} y={14} size={11} weight={700} tone="focus">NEXT_PUBLIC_API_URL</Text>
+      <Box x={10} y={22} w={110} h={50} label="next build" sub="value: staging" size={12} subSize={11} />
       <Arrow from={[120, 47]} to={[148, 47]} />
       <Box x={148} y={14} w={238} h={66} tone="focus" label="one Docker image" sub="the bundle has the URL written into it" size={13} subSize={11} />
       <Arrow from={[200, 82]} to={[104, 118]} />

@@ -91,7 +91,7 @@ export default async function LessonPage({ params }: { params: Params }) {
 
         {diagram && !l.explainer && (
           <div className="mt-8">
-            <QuizIllustration illustration={diagram} bleed />
+            <QuizIllustration illustration={diagram} bleed="page" />
           </div>
         )}
 

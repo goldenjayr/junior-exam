@@ -29,6 +29,7 @@ export function ExplainerView({ explainer: e }: { explainer: Explainer }) {
             {s.diagram && (
               <div className="mt-4">
                 <QuizIllustration
+                  bleed="card"
                   illustration={{ kind: "svg", diagram: s.diagram.key, alt: s.diagram.alt, caption: s.diagram.caption }}
                 />
               </div>
