@@ -12,17 +12,11 @@ import QuizIllustration from "@/components/quiz/QuizIllustration";
 import QuizPrompt from "@/components/quiz/QuizPrompt";
 
 const difficulties = ["easy", "medium", "hard"] as const;
-const types: QuizQuestion["type"][] = [
-  "single",
-  "multi",
-  "boolean",
-  "fill",
-  "order",
-  "snippet",
-  "match",
-  "hotspot",
-  "output",
-];
+// A Record so a new question type is a compile error here until it is listed.
+const types = Object.keys({ single: 1, multi: 1, boolean: 1, fill: 1, order: 1, snippet: 1, match: 1, hotspot: 1, output: 1 } satisfies Record<
+  QuizQuestion["type"],
+  1
+>) as QuizQuestion["type"][];
 
 const difficultyBadge: Record<QuizQuestion["difficulty"], string> = {
   easy: "bg-blue-50 text-blue-600 dark:bg-blue-950 dark:text-blue-300",

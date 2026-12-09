@@ -53,26 +53,34 @@ test("new learn quiz topics are registered with ids 381–422", () => {
   assert.equal(new Set(quizQuestions.map((q) => q.id)).size, quizQuestions.length, "quiz ids unique");
 });
 
-test("lesson diagrams point at real lessons and known diagram keys", async () => {
-  const { lessonDiagramKeys, lessonDiagram } = await import("./diagrams.ts");
-  const { quizDiagramKeys } = await import("../quiz/diagram-keys.ts");
+test("lesson diagrams point at real lessons", async () => {
+  const { lessonDiagramKeys } = await import("./diagrams.ts");
   for (const key of lessonDiagramKeys) {
     const [track, lesson] = key.split("/");
     assert.ok(getLesson(track, lesson), `no lesson ${key}`);
-    const d = lessonDiagram(track, lesson);
-    assert.ok(d?.kind === "svg" && (quizDiagramKeys as readonly string[]).includes(d.diagram), key);
   }
 });
 
-test("every question has an Understand page: a topic primer, and explainer diagrams are real", async () => {
+test("every question has an Understand page with a topic primer", async () => {
   const { learningForQuestion } = await import("./for-question.ts");
-  const { quizDiagramKeys } = await import("../quiz/diagram-keys.ts");
   for (const q of quizQuestions) {
     const l = learningForQuestion(q.id);
     assert.ok(l && l.primer.ideas.length >= 3, `q${q.id} needs a primer`);
   }
+});
+
+test("practice quiz links point at real questions and their counts are true", () => {
   for (const t of tracks)
-    for (const lesson of t.lessons)
-      for (const step of lesson.explainer?.steps ?? [])
-        if (step.diagram) assert.ok((quizDiagramKeys as readonly string[]).includes(step.diagram.key), `${t.slug}/${lesson.slug}: ${step.diagram.key}`);
+    for (const p of t.practice ?? []) {
+      const q = new URL(p.href, "http://x").searchParams.get("q");
+      if (!q) continue;
+      const ids = q.split(",").map(Number);
+      for (const id of ids) assert.ok(getQuizById(id), `${t.slug}: q${id} in "${p.label}"`);
+      const n = p.label.match(/\bAll (\d+)\b/)?.[1];
+      if (n) assert.equal(ids.length, Number(n), `${t.slug}: "${p.label}" lists ${ids.length} ids`);
+      if (/^All \d+ /.test(p.label) && quizTopics.includes(t.slug as never)) {
+        const topicIds = quizQuestions.filter((x) => x.topic === t.slug).map((x) => x.id);
+        assert.deepEqual([...ids].sort((a, b) => a - b), topicIds.sort((a, b) => a - b), `${t.slug}: "${p.label}" misses topic questions`);
+      }
+    }
 });

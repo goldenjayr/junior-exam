@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import type { AnswerValue, Labeled } from "@/lib/quiz/types";
 
 export default function MatchPairs({
@@ -30,7 +31,7 @@ export default function MatchPairs({
           key={l.id}
           className="flex flex-col gap-1 rounded-xl border border-border bg-card p-3 sm:flex-row sm:items-center sm:gap-3"
         >
-          <span className="min-w-0 flex-1 text-sm font-semibold">{l.label}</span>
+          <span className="min-w-0 flex-1 text-sm font-semibold"><GlossaryText text={l.label} /></span>
           <select
             disabled={disabled}
             value={pairs[l.id] ?? ""}

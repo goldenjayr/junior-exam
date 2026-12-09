@@ -2,11 +2,8 @@
 import GlossaryText from "@/components/glossary/GlossaryText";
 import { Suspense, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useSearchParams } from "next/navigation";
-import {
-  quizQuestions,
-  parseQuizIds,
-} from "@/lib/quiz/index";
-import { gradeAnswer, summarizeAnswer } from "@/lib/quiz/grade";
+import { getQuizById, parseQuizIds } from "@/lib/quiz/index";
+import { correctCount as countCorrect, finishSession, hasAnswerValue, lockAnswer, setAnswer } from "@/lib/quiz/session";
 import type { AnswerEntry, AnswerValue, QuizMode } from "@/lib/quiz/types";
 import QuestionStage from "@/components/quiz/QuestionStage";
 import QuizProgress from "@/components/quiz/QuizProgress";
@@ -27,30 +24,6 @@ function parseMode(raw: string | null): QuizMode {
   return raw === "practice" ? "practice" : "assessment";
 }
 
-function hasAnswerValue(v: AnswerValue | null | undefined): boolean {
-  if (!v) return false;
-  switch (v.type) {
-    case "single":
-    case "snippet":
-      return Boolean(v.id);
-    case "multi":
-      return v.ids.length > 0;
-    case "boolean":
-      return typeof v.value === "boolean";
-    case "fill":
-    case "output":
-      return v.text.trim().length > 0;
-    case "order":
-      return v.order.length > 0;
-    case "match":
-      return Object.keys(v.pairs).length > 0;
-    case "hotspot":
-      return Boolean(v.regionId);
-    default:
-      return false;
-  }
-}
-
 function QuizPlayer() {
   const searchParams = useSearchParams();
   const mode = parseMode(searchParams.get("mode"));
@@ -66,13 +39,12 @@ function QuizPlayer() {
   const sessionQuestions = useMemo(() => {
     const ids = parseQuizIds(searchParams.get("q"));
     if (!ids.length) return [];
-    const byId = new Map(quizQuestions.map((q) => [q.id, q]));
     const orderedIds =
       typeof window === "undefined"
         ? ids
         : sessionItemOrder(sessionStorage, orderSessionKey, ids, shuffle);
     return orderedIds
-      .map((id) => byId.get(id))
+      .map((id) => getQuizById(id))
       .filter((q): q is NonNullable<typeof q> => Boolean(q))
       .map((q) =>
         typeof window === "undefined"
@@ -110,21 +82,7 @@ function QuizPlayer() {
 
   function lockCurrentIfNeeded(fromIndex: number) {
     const q = sessionQuestions[fromIndex];
-    if (!q) return;
-    setAnswers((prev) => {
-      const entry = prev[q.id];
-      if (!entry || entry.locked || !hasAnswerValue(entry.value)) return prev;
-      const correct = gradeAnswer(q, entry.value);
-      return {
-        ...prev,
-        [q.id]: {
-          ...entry,
-          locked: true,
-          graded:
-            mode === "practice" ? { correct } : entry.graded,
-        },
-      };
-    });
+    if (q) setAnswers((prev) => lockAnswer(prev, q, mode));
   }
 
   function goTo(nextIndex: number) {
@@ -137,64 +95,14 @@ function QuizPlayer() {
 
   function setValue(v: AnswerValue) {
     if (!question || frozen) return;
-    setAnswers((prev) => {
-      const entry = prev[question.id];
-      if (entry?.locked) return prev;
-      return {
-        ...prev,
-        [question.id]: { value: v, locked: false },
-      };
-    });
+    setAnswers((prev) => setAnswer(prev, question, v));
   }
 
   async function submitResults() {
     if (submitState === "sending" || submitState === "sent") return;
     setSubmitState("sending");
-    // Snapshot + lock current answer synchronously for grading
-    const snapshot: Record<number, AnswerEntry> = { ...answers };
-    const current = sessionQuestions[index];
-    if (current) {
-      const entry = snapshot[current.id];
-      if (entry && !entry.locked && hasAnswerValue(entry.value)) {
-        snapshot[current.id] = {
-          ...entry,
-          locked: true,
-          graded:
-            mode === "practice"
-              ? { correct: gradeAnswer(current, entry.value) }
-              : entry.graded,
-        };
-      }
-    }
-
-    const graded = sessionQuestions.map((q) => {
-      const entry = snapshot[q.id];
-      const value = entry?.value ?? null;
-      const correct = gradeAnswer(q, value);
-      return {
-        id: q.id,
-        prompt: q.prompt,
-        topic: q.topic,
-        difficulty: q.difficulty,
-        type: q.type,
-        correct,
-        answer: summarizeAnswer(q, value),
-        explanation: q.explanation,
-      };
-    });
-
-    setAnswers(() => {
-      const next: Record<number, AnswerEntry> = { ...snapshot };
-      for (const q of sessionQuestions) {
-        const entry = next[q.id] ?? { value: null, locked: true };
-        next[q.id] = {
-          value: entry.value,
-          locked: true,
-          graded: { correct: gradeAnswer(q, entry.value) },
-        };
-      }
-      return next;
-    });
+    const { answers: finished, results: graded } = finishSession(answers, sessionQuestions);
+    setAnswers(finished);
 
     const timeUsed = elapsed ?? undefined;
     try {
@@ -255,9 +163,7 @@ function QuizPlayer() {
 
   const entry = answers[question.id];
   const locked = Boolean(entry?.locked) || frozen;
-  const correctCount = sessionQuestions.filter(
-    (q) => answers[q.id]?.graded?.correct
-  ).length;
+  const correctCount = countCorrect(answers, sessionQuestions);
   const answeredFlags = sessionQuestions.map((q) =>
     hasAnswerValue(answers[q.id]?.value)
   );
@@ -389,7 +295,7 @@ function QuizPlayer() {
             )}
             {showAnswer && question.explainIllustration && (
               <div className="mt-3">
-                <QuizIllustration illustration={question.explainIllustration} bleed />
+                <QuizIllustration illustration={question.explainIllustration} bleed="page" />
               </div>
             )}
           </div>
@@ -407,7 +313,7 @@ function QuizPlayer() {
         )}
         {mode === "practice" && entry?.locked && entry.graded && question.explainIllustration && (
           <div className="mt-4">
-            <QuizIllustration illustration={question.explainIllustration} bleed />
+            <QuizIllustration illustration={question.explainIllustration} bleed="page" />
           </div>
         )}
 

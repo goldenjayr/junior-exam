@@ -78,12 +78,10 @@ export function gradeAnswer(
         answer.type === "output" &&
         q.accept.some((a) => normalizeText(a) === normalizeText(answer.text))
       );
-    default:
-      return false;
   }
 }
 
-function labelOf(list: { id: string; label: string }[], id: string): string {
+export function labelOf(list: { id: string; label: string }[], id: string): string {
   return list.find((x) => x.id === id)?.label ?? id;
 }
 

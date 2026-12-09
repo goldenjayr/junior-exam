@@ -1,5 +1,6 @@
 "use client";
 
+import GlossaryText from "@/components/glossary/GlossaryText";
 import { createElement } from "react";
 import type { QuizIllustration as Illustration } from "@/lib/quiz/types";
 import { getQuizDiagram } from "@/lib/quiz/diagrams";
@@ -10,8 +11,12 @@ export default function QuizIllustration({
   bleed = false,
 }: {
   illustration: Illustration;
-  /** On phones, run edge to edge (parent has 24px side padding) so diagram text stays legible. */
-  bleed?: boolean;
+  /**
+   * On phones, run edge to edge so diagram text stays legible: "page" undoes a
+   * px-6 parent, "card" undoes a p-5 card. A 400-unit diagram squeezed to 260px
+   * makes its 11-unit text about 7px.
+   */
+  bleed?: false | "page" | "card";
 }) {
   const { settings } = useSettings();
   if (!settings.diagrams) return null;
@@ -26,7 +31,7 @@ export default function QuizIllustration({
         />
         {illustration.caption ? (
           <figcaption className="border-t border-border px-3 py-2 text-center text-xs text-subtle">
-            {illustration.caption}
+            <GlossaryText text={illustration.caption} />
           </figcaption>
         ) : null}
       </figure>
@@ -37,10 +42,12 @@ export default function QuizIllustration({
   return (
     <figure
       className={`mb-5 overflow-hidden border-border bg-background ${
-        bleed ? "-mx-6 border-y sm:mx-0 sm:rounded-xl sm:border" : "rounded-xl border"
+        bleed === "page" ? "-mx-6 border-y sm:mx-0 sm:rounded-xl sm:border"
+          : bleed === "card" ? "-mx-5 border-y sm:mx-0 sm:rounded-xl sm:border"
+          : "rounded-xl border"
       }`}
     >
-      <div className={bleed ? "px-2.5 py-2 sm:p-4" : "p-3 sm:p-4"}>
+      <div className={bleed ? "px-1.5 py-2 sm:p-4" : "p-3 sm:p-4"}>
         {Diagram ? (
           createElement(Diagram, {
             className: "mx-auto h-auto w-full max-w-xl",
@@ -55,7 +62,7 @@ export default function QuizIllustration({
       </div>
       {illustration.caption ? (
         <figcaption className="border-t border-border px-3 py-2 text-center text-xs text-subtle">
-          {illustration.caption}
+          <GlossaryText text={illustration.caption} />
         </figcaption>
       ) : null}
       <span className="sr-only">{illustration.alt}</span>

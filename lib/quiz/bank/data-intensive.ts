@@ -1,4 +1,5 @@
 import type { QuizQuestion } from "../types.ts";
+import type { QuizDiagramKey } from "../diagram-keys.ts";
 
 /**
  * Set: "Data-Intensive Design" (ids 587–640).
@@ -7,7 +8,7 @@ import type { QuizQuestion } from "../types.ts";
  * systems break, safe rollouts, scale out, SQL vs NoSQL, transactions, indexes, LSM vs B-tree,
  * special databases, and how services talk. Written in our own words.
  */
-const sd = (diagram: string, alt: string, caption: string) => ({
+const sd = (diagram: QuizDiagramKey, alt: string, caption: string) => ({
   kind: "svg" as const,
   diagram,
   alt,

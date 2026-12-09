@@ -1,5 +1,7 @@
+import type { QuizDiagramKey } from "../quiz/diagram-keys.ts";
+
 /** A picture the explainer can show; `key` is a quiz diagram key. */
-export type ExplainerDiagram = { key: string; alt: string; caption?: string };
+export type ExplainerDiagram = { key: QuizDiagramKey; alt: string; caption?: string };
 
 /** A beginner-first walkthrough: plain words, one picture per step, no assumed jargon. */
 export type Explainer = {
