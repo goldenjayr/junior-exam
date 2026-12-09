@@ -21,7 +21,7 @@ export const architectureQuestions: QuizQuestion[] = [
       kind: "svg",
       diagram: "load-balancer",
       blankFocus: true,
-      alt: "Clients connect through a highlighted middle box that fans out to App 1–3",
+      alt: "Clients connect through a highlighted middle box that sends requests to App 1–2 and skips an unhealthy App 3",
       caption: "What is the highlighted box?",
     },
   },

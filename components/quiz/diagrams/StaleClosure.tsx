@@ -5,8 +5,8 @@ import { Arrow, Box, Diagram, Text } from "./kit";
 export default function StaleClosure({ className }: QuizDiagramProps) {
   const ticks = [
     ["tick 1", "setNow(2000)", "1000 → 2000", "good"],
-    ["tick 2", "setNow(2000)", "same value: no render", "bad"],
-    ["tick 3", "setNow(2000)", "same value: no render", "bad"],
+    ["tick 2", "setNow(2000)", "same value: skipped", "bad"],
+    ["tick 3", "setNow(2000)", "same value: skipped", "bad"],
   ] as const;
   return (
     <Diagram height={214} className={className}>
@@ -18,7 +18,7 @@ export default function StaleClosure({ className }: QuizDiagramProps) {
           <Text x={10 + i * 130 + 55} y={92} size={12} weight={700}>{t}</Text>
           <Box x={10 + i * 130} y={100} w={110} h={40} tone="muted" label={call} size={12} />
           <Arrow from={[65 + i * 130, 142]} to={[65 + i * 130, 158]} />
-          <Text x={65 + i * 130} y={174} size={11} tone={tone}>{res}</Text>
+          <Text x={65 + i * 130} y={174} size={12} tone={tone}>{res}</Text>
         </g>
       ))}
       <Text x={200} y={204} size={12} weight={700} tone="good">fix: setNow(n =&gt; n + 1000)</Text>

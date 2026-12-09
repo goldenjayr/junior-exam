@@ -35,7 +35,7 @@ export default function ExpandContract({ className, blankLabels }: QuizDiagramPr
         <>
           <Text x={8} y={94} size={11} tone="subtle" anchor="start">old column</Text>
           <Text x={8} y={144} size={11} tone="subtle" anchor="start">new column (dashed = not backfilled yet)</Text>
-          <Text x={200} y={200} size={12} tone="subtle">Old and new app versions both work at every step</Text>
+          <Text x={200} y={200} size={12} tone="subtle">No step breaks the app version that is still running</Text>
         </>
       )}
     </Diagram>

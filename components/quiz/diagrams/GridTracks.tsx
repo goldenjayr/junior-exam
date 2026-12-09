@@ -10,7 +10,7 @@ function Row({ y, widths, label, tone }: { y: number; widths: number[]; label: s
           <g key={i}>
             <rect x={x} y={y} width={w} height={44} rx={6} className={i === 1 ? "fill-violet-500/15 stroke-violet-500" : "fill-card stroke-border-strong"} strokeWidth={1.5} />
             <Text x={x + w / 2} y={y + 26} size={12} weight={600} tone={i === 1 ? "focus" : "subtle"}>
-              {i === 1 ? (w > 150 ? "https://long-unbreakable-url" : "https://long-url") : "text"}
+              {i === 1 ? (w > 150 ? "https://long-unbreakable-url" : "https://long-unb…") : "text"}
             </Text>
           </g>
         );

@@ -10,7 +10,7 @@ export default function SkipLocked({ className }: QuizDiagramProps) {
       <Text x={254} y={16} size={12} weight={700}>jobs</Text>
       {[
         ["job 1", "locked by A", "bad"],
-        ["job 2", "free", "good"],
+        ["job 2", "now locked by B", "good"],
         ["job 3", "free", "base"],
       ].map(([a, b, t], i) => (
         <Box key={a} x={190} y={22 + i * 50} w={130} h={40} tone={t as "bad" | "good" | "base"} dashed={t === "bad"} label={a} sub={b} size={12} subSize={11} />

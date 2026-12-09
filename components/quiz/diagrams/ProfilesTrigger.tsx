@@ -7,9 +7,9 @@ export default function ProfilesTrigger({ className }: QuizDiagramProps) {
     <Diagram height={216} className={className}>
       <Box x={8} y={24} w={70} h={48} label="Sign up" size={12} />
       <Arrow from={[78, 48]} to={[104, 48]} />
-      <Box x={104} y={20} w={108} h={56} label="auth.users" sub="private, no API" size={12} subSize={10} />
+      <Box x={104} y={20} w={108} h={56} label="auth.users" sub="private, no API" size={12} subSize={11} />
       <Arrow from={[212, 48]} to={[266, 48]} tone="focus" label="trigger" labelAt={[239, 40]} />
-      <Box x={266} y={20} w={126} h={56} tone="good" label="public.profiles" sub="id → auth.users(id)" size={12} subSize={10} />
+      <Box x={266} y={20} w={126} h={56} tone="good" label="public.profiles" sub="id → auth.users(id)" size={12} subSize={11} />
       <Text x={200} y={96} size={11} tone="subtle">your own columns live in profiles, protected by RLS</Text>
 
       <Text x={200} y={124} size={12} weight={700}>Which claim may a policy trust?</Text>

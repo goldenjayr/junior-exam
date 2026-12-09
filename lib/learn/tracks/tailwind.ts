@@ -91,7 +91,7 @@ export const tailwindTrack: Track = {
       explainer: {
         eli5: "Think of Lego bricks that are all the same small size. Tailwind says every length is a number of those bricks. `p-4` means four bricks of padding. You count bricks instead of measuring in pixels.",
         steps: [
-          { heading: "1. One unit for everything", body: "The base unit is `--spacing`, 0.25rem. With a 16px root that is 4px. Padding, margin, gap, width and height all multiply this unit by the number you write.", diagram: { key: "spacing-scale", alt: "Spacing steps growing as multiples of the base unit", caption: "Each number is a count of 0.25rem steps" } },
+          { heading: "1. One unit for everything", body: "The base unit is `--spacing`, 0.25rem. With a 16px root that is 4px. Padding, margin, gap, width and height all multiply this unit by the number you write.", diagram: { key: "spacing-scale", alt: "Spacing steps growing as multiples of the base unit", caption: "A short list of spacing steps (4px = one 0.25rem step)" } },
           { heading: "2. Do the math", body: "`px-4` is 4 x 4px = 16px of left and right padding. `w-72` is 72 x 4px = 288px. For a 44px button, divide: 44 / 4 = 11, so `size-11` sets both width and height." },
           { heading: "3. Pick the side", body: "`m-4` is margin on all sides, `mt-2` is top only, `px-4` is left and right, `py-4` is top and bottom. The same pattern works for padding with `p`." },
           { heading: "4. Other scales moved in v4", body: "Radius and shadow names shifted in v4: what was `shadow-sm` in v3 is now `shadow-xs`. When an agent ports old code, check these names." },

@@ -1,49 +1,32 @@
-export default function LoadBalancer({
-  className,
-  blankFocus = false,
-}: {
-  className?: string;
-  blankFocus?: boolean;
-}) {
+import type { QuizDiagramProps } from "@/lib/quiz/diagrams";
+import { Arrow, Box, Diagram, Text } from "./kit";
+
+/** One front door spreading requests over identical app copies, skipping an unhealthy one. */
+export default function LoadBalancer({ className, blankFocus }: QuizDiagramProps) {
   return (
-    <svg
-      viewBox="0 0 480 200"
-      role="img"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <marker
-          id="load-balancer-arrow"
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="3"
-          orient="auto"
-        >
-          <path d="M0,0 L6,3 L0,6 Z" className="fill-foreground" />
-        </marker>
-      </defs>
-      <rect x="16" y="70" width="88" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="60" y="105" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        Clients
-      </text>
-      <line x1="104" y1="100" x2="160" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#load-balancer-arrow)" />
-      <rect x="160" y="60" width="110" height="80" rx="10" className="fill-violet-500/15 stroke-violet-500" strokeWidth="2" />
-      <text x="215" y="105" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        {blankFocus ? "?" : "Load balancer"}
-      </text>
-      <line x1="270" y1="80" x2="330" y2="50" className="stroke-foreground" strokeWidth="2" markerEnd="url(#load-balancer-arrow)" />
-      <line x1="270" y1="100" x2="330" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#load-balancer-arrow)" />
-      <line x1="270" y1="120" x2="330" y2="150" className="stroke-foreground" strokeWidth="2" markerEnd="url(#load-balancer-arrow)" />
-      {[50, 100, 150].map((y, i) => (
-        <g key={y}>
-          <rect x="330" y={y - 22} width="120" height="44" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-          <text x="390" y={y + 4} textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-            {`App ${i + 1}`}
-          </text>
-        </g>
-      ))}
-    </svg>
+    <Diagram height={196} className={className}>
+      <Box x={8} y={66} w={72} h={50} label="Clients" sub="one address" />
+      <Arrow from={[80, 91]} to={[124, 91]} width={3.5} />
+      <Box
+        x={126}
+        y={56}
+        w={104}
+        h={70}
+        tone="focus"
+        label={blankFocus ? "?" : "Load balancer"}
+        sub={blankFocus ? undefined : "picks an app"}
+        size={blankFocus ? 18 : 13}
+      />
+
+      <Box x={290} y={10} w={102} h={46} label="App 1" sub="healthy" />
+      <Box x={290} y={68} w={102} h={46} label="App 2" sub="healthy" />
+      <Box x={290} y={126} w={102} h={46} tone="bad" label="App 3" sub="unhealthy" />
+      <Arrow from={[230, 78]} to={[288, 36]} />
+      <Arrow from={[230, 91]} to={[288, 91]} />
+      <line x1={230} y1={104} x2={288} y2={146} className="stroke-red-500" strokeWidth={1.75} strokeDasharray="5 4" />
+      <Text x={262} y={112} size={14} weight={700} tone="bad">✕</Text>
+      <Text x={240} y={152} size={11} tone="bad">skipped</Text>
+      <Text x={200} y={190} size={12} tone="subtle">Requests go only to copies that pass their health check</Text>
+    </Diagram>
   );
 }

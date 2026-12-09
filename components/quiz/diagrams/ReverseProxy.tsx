@@ -1,43 +1,24 @@
-export default function ReverseProxy({ className }: { className?: string }) {
+import type { QuizDiagramProps } from "@/lib/quiz/diagrams";
+import { Arrow, Box, Diagram, Text } from "./kit";
+
+/** The proxy is the only public door; app processes stay on the private side. */
+export default function ReverseProxy({ className }: QuizDiagramProps) {
   return (
-    <svg
-      viewBox="0 0 480 200"
-      role="img"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <marker
-          id="reverse-proxy-arrow"
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="3"
-          orient="auto"
-        >
-          <path d="M0,0 L6,3 L0,6 Z" className="fill-foreground" />
-        </marker>
-      </defs>
-      <rect x="24" y="70" width="100" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="74" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        Internet
-      </text>
-      <line x1="124" y1="100" x2="185" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#reverse-proxy-arrow)" />
-      <rect x="185" y="55" width="125" height="90" rx="12" className="fill-violet-500/15 stroke-violet-500" strokeWidth="2" />
-      <text x="247.5" y="96" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        Reverse proxy
-      </text>
-      <text x="247.5" y="116" textAnchor="middle" className="fill-subtle" style={{ fontSize: 10, fontWeight: 600 }}>
-        routes requests
-      </text>
-      <line x1="310" y1="100" x2="365" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#reverse-proxy-arrow)" />
-      <rect x="365" y="70" width="95" height="60" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="412.5" y="96" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        App
-      </text>
-      <text x="412.5" y="114" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        process
-      </text>
-    </svg>
+    <Diagram height={188} className={className}>
+      <Box x={8} y={62} w={88} h={50} label="Internet" sub="visitors" />
+
+      <Box x={132} y={52} w={112} h={70} tone="focus" label="Reverse proxy" sub="one public door" />
+
+      <rect x={268} y={8} width={124} height={156} rx={10} className="fill-card-muted stroke-border-strong" strokeDasharray="5 4" strokeWidth={1.5} />
+      <Text x={330} y={26} size={11} weight={700} tone="subtle">private network</Text>
+      <Box x={282} y={38} w={96} h={50} label="App 1" sub="process" />
+      <Box x={282} y={100} w={96} h={50} label="App 2" sub="process" />
+
+      <Arrow from={[96, 87]} to={[130, 87]} />
+      <Arrow from={[244, 80]} to={[280, 64]} />
+      <Arrow from={[244, 94]} to={[280, 122]} />
+
+      <Text x={200} y={182} size={12} tone="subtle">Shared chores happen once, at the door, not in every app</Text>
+    </Diagram>
   );
 }

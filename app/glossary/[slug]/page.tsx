@@ -54,7 +54,7 @@ export default async function GlossaryTermPage({ params }: { params: Params }) {
 
         {diagram && (
           <div className="mt-6">
-            <QuizIllustration illustration={diagram} />
+            <QuizIllustration illustration={diagram} bleed="page" />
           </div>
         )}
 

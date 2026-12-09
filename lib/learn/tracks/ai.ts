@@ -158,7 +158,7 @@ export const aiTrack: Track = {
         eli5: "With tool use, the model is like a manager with a phone. It decides who to call and what to ask, but it cannot do the work itself. Your code makes the call, does the real action, and tells the model what happened. An agent just repeats this until the job is done.",
         steps: [
           { heading: "1. Describe the tools", body: "You give the model a short list of functions, each with a clear name, a description and the inputs it takes. Fewer, well-described tools work better than many vague ones." },
-          { heading: "2. The model asks, your code acts", body: "The model replies with a request such as 'call get_order with this id'. Your code checks the inputs and the user's permissions, runs the function, and sends the result back.", diagram: { key: "agent-loop", alt: "A loop where the model proposes a tool call, code runs it, and the result returns to the model", caption: "An agent is this loop repeated until the goal is met" } },
+          { heading: "2. The model asks, your code acts", body: "The model replies with a request such as 'call get_order with this id'. Your code checks the inputs and the user's permissions, runs the function, and sends the result back.", diagram: { key: "tool-trust-boundary", alt: "A loop where the model proposes a tool call, code runs it, and the result returns to the model", caption: "An agent is this loop repeated until the goal is met" } },
           { heading: "3. Put limits around the loop", body: "Cap how many steps it may take, require a human to approve risky actions like refunds, and log every call. The permission checks live in your code, never in the model's good behavior." },
         ],
         jargon: [

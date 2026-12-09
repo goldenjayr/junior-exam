@@ -1,48 +1,29 @@
-export default function CacheLayers({ className }: { className?: string }) {
+import type { QuizDiagramProps } from "@/lib/quiz/diagrams";
+import { Arrow, Box, Diagram, Text } from "./kit";
+
+const layers = [
+  ["Browser", "cache"],
+  ["CDN", "edge copy"],
+  ["App cache", "e.g. Redis"],
+  ["Database", "the truth"],
+] as const;
+
+/** A request falls through cache layers until one has a copy; each layer keeps and expires its own copy. */
+export default function CacheLayers({ className }: QuizDiagramProps) {
   return (
-    <svg
-      viewBox="0 0 480 200"
-      role="img"
-      aria-hidden="true"
-      className={className}
-    >
-      <defs>
-        <marker
-          id="cache-layers-arrow"
-          markerWidth="8"
-          markerHeight="8"
-          refX="6"
-          refY="3"
-          orient="auto"
-        >
-          <path d="M0,0 L6,3 L0,6 Z" className="fill-foreground" />
-        </marker>
-      </defs>
-      <rect x="12" y="64" width="100" height="72" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="62" y="96" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        Browser
-      </text>
-      <text x="62" y="116" textAnchor="middle" className="fill-subtle" style={{ fontSize: 10, fontWeight: 600 }}>
-        cache
-      </text>
-      <line x1="112" y1="100" x2="138" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#cache-layers-arrow)" />
-      <rect x="138" y="64" width="78" height="72" rx="10" className="fill-violet-500/15 stroke-violet-500" strokeWidth="2" />
-      <text x="177" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        CDN
-      </text>
-      <line x1="216" y1="100" x2="242" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#cache-layers-arrow)" />
-      <rect x="242" y="64" width="100" height="72" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="292" y="96" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        App
-      </text>
-      <text x="292" y="116" textAnchor="middle" className="fill-subtle" style={{ fontSize: 10, fontWeight: 600 }}>
-        cache
-      </text>
-      <line x1="342" y1="100" x2="384" y2="100" className="stroke-foreground" strokeWidth="2" markerEnd="url(#cache-layers-arrow)" />
-      <rect x="384" y="64" width="80" height="72" rx="10" className="fill-card stroke-border" strokeWidth="2" />
-      <text x="424" y="104" textAnchor="middle" className="fill-foreground" style={{ fontSize: 12, fontWeight: 700 }}>
-        DB
-      </text>
-    </svg>
+    <Diagram height={146} className={className}>
+      {layers.map(([label, sub], i) => (
+        <Box key={label} x={8 + i * 100} y={20} w={84} h={56} tone={i === 3 ? "muted" : "base"} label={label} sub={sub} />
+      ))}
+      {[0, 1, 2].map((i) => (
+        <Arrow key={i} from={[92 + i * 100, 48]} to={[106 + i * 100, 48]} />
+      ))}
+      <Text x={99} y={14} size={11} tone="subtle">miss →</Text>
+      <Text x={199} y={14} size={11} tone="subtle">miss →</Text>
+      <Text x={299} y={14} size={11} tone="subtle">miss →</Text>
+      <Arrow from={[150, 80]} via={[100, 112]} to={[52, 80]} tone="good" />
+      <Text x={100} y={116} size={11} tone="good">CDN hit: sent straight back</Text>
+      <Text x={200} y={140} size={12} tone="subtle">A request falls through the layers until one of them answers</Text>
+    </Diagram>
   );
 }
