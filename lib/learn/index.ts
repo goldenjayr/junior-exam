@@ -12,6 +12,7 @@ import { htmlTrack } from "./tracks/html.ts";
 import { cssTrack } from "./tracks/css.ts";
 import { nodejsTrack } from "./tracks/nodejs.ts";
 import { postgresqlTrack } from "./tracks/postgresql.ts";
+import { supabaseTrack } from "./tracks/supabase.ts";
 import { prismaTrack } from "./tracks/prisma.ts";
 import { pythonTrack } from "./tracks/python.ts";
 import { architectureMoreTrack } from "./tracks/architecture-more.ts";
@@ -40,6 +41,7 @@ export const tracks: Track[] = [
   nodejsTrack,
   postgresqlTrack,
   prismaTrack,
+  supabaseTrack,
   pythonTrack,
   architectureMoreTrack,
   nextjsTrack,

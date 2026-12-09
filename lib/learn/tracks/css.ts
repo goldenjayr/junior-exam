@@ -68,7 +68,7 @@ export const cssTrack: Track = {
           { term: "Initial value", plain: "A property's default when no valid value is given. For width that is auto." },
         ],
         mistakes: ["Forgetting the dot, so card matches an element named card instead of a class", "Expecting an error message for a bad value", "Gluing px onto var(--size)"],
-        takeaways: ["Space means inside, comma means and", "Bad declarations are dropped silently", "Use calc(var(--x) * 1px) for variable units"],
+        takeaways: ["Space means inside, comma makes a list", "Bad declarations are dropped silently", "Use calc(var(--x) * 1px) for variable units"],
       },
     },
     {

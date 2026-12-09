@@ -22,16 +22,16 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     topic: "architecture",
     difficulty: "easy",
     prompt:
-      "Your app is one app server talking to one database. In a design review someone asks: \"What happens if this server dies?\"\n\nWhich reply is a design answer, not a wish?",
+      "Your app is one app server talking to one database. In a design review someone asks: \"What happens if this server dies?\"\n\nWhich reply is a design answer that keeps users served while that server is down?",
     options: [
-      { id: "b", label: "Write the server code more carefully so it never dies" },
-      { id: "c", label: "Restart it as fast as we can and apologise to users" },
-      { id: "d", label: "Tell users to retry in a few minutes" },
-      { id: "a", label: "Run a second copy behind a load balancer so the other one keeps serving" },
+      { id: "b", label: "Buy a much more powerful server, so it is less likely to die" },
+      { id: "c", label: "Back up the server's disk every night so it can be rebuilt" },
+      { id: "d", label: "Add alerts that page an engineer the moment it stops responding" },
+      { id: "a", label: "Run a second copy behind a load balancer so the other keeps serving" },
     ],
     correctId: "a",
     explanation:
-      "Every system starts as the same picture: a user, an app server, a database. System design is what you add on top for three things: the data, how it flows, and what happens when a part fails. A single server is a single point of failure, so a design answer adds redundancy (a second copy plus something that spreads traffic and notices a dead one). Writing careful code, restarting fast or asking users to retry may help, but none of them changes the shape of the system.",
+      "Every system starts as the same picture: a user, an app server, a database. System design is what you add on top for three things: the data, how it flows, and what happens when a part fails. A single server is a single point of failure, so a design answer adds redundancy (a second copy plus something that spreads traffic and notices a dead one). A bigger server is still one server, backups help you recover but not keep serving, and alerts tell a human sooner but do not keep users served in the meantime. All of these are useful, but none of them changes the shape of the system.",
     explainIllustration: sd("system-picture", "User, app server and database, with optional cache, search and queue added on the side", "Start with this picture; add pieces only when the problem asks"),
     tags: { level: "junior", skill: "concept", domains: ["architecture"] },
   },
@@ -65,10 +65,10 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "Traffic doubled, so a teammate adds 10 more app servers. Latency is fine again.\n\nWhich statement about the three goals (reliable, scalable, maintainable) is most accurate?",
     options: [
-      { id: "b", label: "It improves all three goals equally" },
-      { id: "a", label: "It helps scalability, but there are now more parts that can break and more to operate" },
-      { id: "c", label: "It only changes cost, not any of the three goals" },
-      { id: "d", label: "It hurts scalability, because servers must now coordinate" },
+      { id: "b", label: "It improves scalability, reliability and maintainability about equally" },
+      { id: "a", label: "It helps scalability, but adds more parts that can break and more to operate" },
+      { id: "c", label: "It only changes the monthly cost, not any of the three goals" },
+      { id: "d", label: "It makes the system less scalable, because servers must now coordinate" },
     ],
     correctId: "a",
     explanation:
@@ -139,7 +139,7 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     items: [
       { id: "stg", label: "Test the change in a staging copy of production" },
       { id: "five", label: "Release to 5% of users" },
-      { id: "watch", label: "Watch error rates and latency; roll back if they jump" },
+      { id: "watch", label: "Watch error rates and latency at 5%; roll back if they jump" },
       { id: "mid", label: "Widen to 20%, then 50%, watching at each step" },
       { id: "all", label: "Release to everyone" },
     ],
@@ -157,10 +157,10 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "A security vendor shipped one faulty update to every customer machine at nearly the same moment, and millions of Windows computers crashed. Afterwards the vendor said it would release updates in stages, starting with a small test group.\n\nWhy does a staged release limit this kind of damage?",
     options: [
-      { id: "b", label: "Staged updates are smaller files, so they contain fewer bugs" },
-      { id: "c", label: "It lets the vendor skip testing, since problems show up later anyway" },
-      { id: "a", label: "A bad update reaches only a small group first, so it is noticed and stopped before it reaches everyone" },
-      { id: "d", label: "It makes each machine apply the update faster" },
+      { id: "b", label: "Staged updates are split into smaller files, so each one contains fewer bugs" },
+      { id: "c", label: "It lets the vendor spend less time testing, since any problem will show up in the first group anyway" },
+      { id: "a", label: "A bad update reaches only a small group first, so it can be noticed and stopped" },
+      { id: "d", label: "It makes each machine apply the update faster and more safely" },
     ],
     correctId: "a",
     explanation:
@@ -210,14 +210,14 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "A team moves from one server to fifty smaller ones behind a load balancer. Compared with one computer, what is the new kind of problem they must now handle?",
     options: [
-      { id: "b", label: "Each server is now slower at handling a single request" },
-      { id: "a", label: "Parts must coordinate: one may get far more traffic than the rest, or be up but only half-working" },
+      { id: "b", label: "Every request is now guaranteed to be slower, because it crosses a load balancer" },
+      { id: "a", label: "Parts must coordinate: one may get more traffic than the rest, or be up but half-working" },
       { id: "c", label: "The database can no longer be shared by several app servers" },
-      { id: "d", label: "The code must be rewritten in a different language" },
+      { id: "d", label: "The code must be rewritten in a different language to run on many machines" },
     ],
     correctId: "a",
     explanation:
-      "One computer is simple: it works or it does not. Fifty computers can be partly broken, unevenly loaded, or disagree with each other, and the system has to cope with all of that. That coordination cost is the real price of scaling out. Per-request speed is unchanged, many app servers can share one database (that is the usual setup), and no language change is needed.",
+      "One computer is simple: it works or it does not. Fifty computers can be partly broken, unevenly loaded, or disagree with each other, and the system has to cope with all of that. That coordination cost is the real price of scaling out. The load balancer adds only a small hop and is not the new kind of problem, many app servers can share one database (that is the usual setup), and no language change is needed.",
     explainIllustration: sd("scaling-levels", "Three levels of scaling, from one server to replicas, shards, cache and queues", "More boxes, more things that can go wrong"),
     tags: { level: "mid", skill: "tradeoff", domains: ["architecture"] },
   },
@@ -232,11 +232,11 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
       { id: "l1", label: "One app server and one database" },
       { id: "l2", label: "A load balancer in front of several app servers" },
       { id: "l3", label: "Read replicas for the database" },
-      { id: "l4", label: "Shards, plus caches and queues on top" },
+      { id: "l4", label: "Shards that split the data across several databases" },
     ],
     correctOrder: ["l1", "l2", "l3", "l4"],
     explanation:
-      "Each level solves a bottleneck the previous one hit: more app servers when one cannot keep up, read replicas when reads overload the main database, shards when the data no longer fits on one machine, and caches and queues for hot data and slow work. Each step also adds coordination cost, so add it when the traffic asks for it, not before.",
+      "Each level solves a bottleneck the previous one hit: more app servers when one cannot keep up, read replicas when reads overload the main database, and shards when the data or write load no longer fits on one machine. Sharding is the biggest step, so it comes last. Caches and queues can join at any level, whenever hot data or slow work shows up. Each step also adds coordination cost, so add it when the traffic asks for it, not before.",
     explainIllustration: sd("scaling-levels", "Three levels of scaling, from one server to replicas, shards, cache and queues", "Climb one level at a time"),
     tags: { level: "junior", skill: "design", domains: ["architecture"] },
   },
@@ -249,9 +249,9 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
       "You ask an AI agent to design the backend for a new app that has 100 users. It proposes sharded databases, read replicas, a Kafka cluster and three microservices.\n\nWhat is the best response?",
     options: [
       { id: "b", label: "Accept it; designing for scale up front saves rework later" },
-      { id: "c", label: "Accept the replicas and shards but drop the queue" },
-      { id: "d", label: "Ask it to add a cache in front of everything as well" },
-      { id: "a", label: "Start with one app server and one database, and add each level only when traffic needs it" },
+      { id: "c", label: "Keep the replicas and shards, but drop the Kafka cluster and the extra services" },
+      { id: "d", label: "Ask it to add a cache in front of everything as well, to be safe" },
+      { id: "a", label: "Start with one app server and one database; add each level when traffic needs it" },
     ],
     correctId: "a",
     explanation:
@@ -268,14 +268,14 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "You store each user's profile as a single document, and each document embeds a copy of the names of that user's 100 friends so the profile page loads in one read.\n\nOne friend changes their name. What is the problem?",
     options: [
-      { id: "a", label: "That name is copied into many documents, and every copy must be found and updated or it stays stale" },
-      { id: "b", label: "Documents cannot be updated once written" },
-      { id: "c", label: "The profile page now needs a join" },
-      { id: "d", label: "Document databases cannot store lists" },
+      { id: "a", label: "The name is copied into many documents, and any copy that is missed stays stale" },
+      { id: "b", label: "Each profile document is now too big to read in a single request" },
+      { id: "c", label: "The profile page now needs a join to show the names" },
+      { id: "d", label: "The database can no longer tell which documents belong to which user" },
     ],
     correctId: "a",
     explanation:
-      "Copying data into many places (denormalizing) makes reads fast but moves the cost to writes: one change must touch every copy, and a missed copy means different pages disagree. A relational database stores each person once with an id and links people through a separate friendships table, so a name change is one update that shows up everywhere through a join. Documents can be updated and can hold lists; the issue is the duplication.",
+      "Copying data into many places (denormalizing) makes reads fast but moves the cost to writes: one change must touch every copy, and a missed copy means different pages disagree. A relational database stores each person once with an id and links people through a separate friendships table, so a name change is one update that shows up everywhere through a join. In the copied design no join is needed on read (that is the point), and 100 short names do not make a document too big; the issue is the duplication.",
     explainIllustration: sd("doc-vs-relational", "A JSON document with copied friend names beside people and friendships tables linked by id", "Copy for fast reads, or store once and join"),
     tags: { level: "mid", skill: "tradeoff", domains: ["data"] },
   },
@@ -325,14 +325,14 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "Document databases are often called \"schemaless\". A more accurate description of what actually happens is:",
     options: [
-      { id: "b", label: "There is genuinely no structure, so the code can read anything safely" },
-      { id: "c", label: "Schema-on-write: every document is validated when stored, as in SQL" },
-      { id: "d", label: "The schema is stored on the client and sent with every request" },
-      { id: "a", label: "Schema-on-read: the database does not enforce a structure when you write, but the code that reads the data still assumes one" },
+      { id: "b", label: "There is genuinely no structure at all, so any code can read any document safely" },
+      { id: "c", label: "Schema-on-write: every document is checked when it is stored, as in SQL" },
+      { id: "d", label: "The structure is fixed forever by the first document that is stored" },
+      { id: "a", label: "Schema-on-read: nothing is enforced on write, but the code that reads the data still assumes a structure" },
     ],
     correctId: "a",
     explanation:
-      "Your code always assumes some shape (a `name` field, an `email` field), so a schema exists; the question is only where it is checked. A relational database checks it when you write (schema-on-write) and refuses bad data. A document database typically checks nothing on write, so a mismatch shows up later, when something reads an old or odd document. Flexible is the benefit; surprises at read time is the cost.",
+      "Your code always assumes some shape (a `name` field, an `email` field), so a schema exists; the question is only where it is checked. A relational database checks it when you write (schema-on-write) and refuses bad data. A document database by default checks nothing on write (many offer optional validation), so a mismatch shows up later, when something reads an old or odd document. Flexible is the benefit; surprises at read time is the cost.",
     tags: { level: "senior", skill: "concept", domains: ["data"] },
   },
 
@@ -390,7 +390,7 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     options: [
       { id: "b", label: "The subtraction is kept and the addition is retried by hand later" },
       { id: "c", label: "Both accounts are frozen until a person checks them" },
-      { id: "a", label: "Neither change is kept: the subtraction is undone, as if the transfer never started" },
+      { id: "a", label: "Neither change is kept: the subtraction is undone" },
       { id: "d", label: "Nothing; atomicity only concerns two users at once" },
     ],
     correctId: "a",
@@ -424,10 +424,10 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     prompt:
       "An AI agent builds the checkout for a concert app and says: \"I clicked around, and buying the last seat works perfectly.\" The code reads the seat, checks it is free, then marks it sold in two separate steps.\n\nWhat should you ask for before accepting it?",
     options: [
-      { id: "a", label: "Wrap the check-and-update in a transaction or conditional update, and test two buyers at the same instant" },
-      { id: "b", label: "More clicking around, at different times of day" },
-      { id: "c", label: "A bigger server so requests finish faster and rarely overlap" },
-      { id: "d", label: "A cache in front of the seat lookup" },
+      { id: "a", label: "Make the check and the update one atomic step, and test with two buyers at the same instant" },
+      { id: "b", label: "Run more manual click-through tests, at different times of day and on different devices" },
+      { id: "c", label: "Move to a bigger server, so requests finish faster and rarely overlap" },
+      { id: "d", label: "Put a cache in front of the seat lookup, so the check is quicker" },
     ],
     correctId: "a",
     explanation:
@@ -449,7 +449,7 @@ export const dataIntensiveQuestions: QuizQuestion[] = [
     right: [
       { id: "r1", label: "You read another transaction's change before it has committed" },
       { id: "r2", label: "Two read-modify-write cycles overlap and one silently overwrites the other" },
-      { id: "r3", label: "The same query run twice in one transaction returns different rows because someone committed in between" },
+      { id: "r3", label: "Reading the same row twice in one transaction gives two different values because someone committed in between" },
       { id: "r4", label: "Two transactions each check a shared rule, then update different rows, and together break the rule" },
     ],
     pairs: { dirty: "r1", lost: "r2", nonrep: "r3", skew: "r4" },
@@ -508,7 +508,7 @@ if (balance >= amount) {
       { id: "b", label: "Nothing; an index is free speed" },
       { id: "c", label: "Reads on other columns get slower" },
       { id: "d", label: "The table can no longer be written to" },
-      { id: "a", label: "Extra storage, and every write must also update the index, so writes get a little slower" },
+      { id: "a", label: "Extra storage, and every write must also update the index" },
     ],
     correctId: "a",
     explanation:
@@ -553,7 +553,7 @@ if (balance >= amount) {
     difficulty: "easy",
     prompt:
       "Imagine the simplest database: a text file where every save adds a line to the end. Writing is fast, but finding \"Jessica\" means reading the whole file.\n\nWhat small lookup table, saying where Jessica's data starts, fixes that?",
-    accept: ["index", "an index", "database index"],
+    accept: ["index", "an index", "database index", "a database index", "indexes", "hash index", "a hash index"],
     placeholder: "one word",
     explanation:
       "An index. It maps a value (an email, a name) to where the row lives, so the database jumps straight there instead of reading everything. Real databases keep the index in a structure such as a B-tree, so the lookup stays fast even with millions of rows.",
@@ -612,14 +612,14 @@ if (balance >= amount) {
     prompt:
       "A service ingests hundreds of thousands of log events per second and queries them only occasionally. Which storage design is the natural lean?",
     options: [
-      { id: "b", label: "A B-tree engine: every write updates a page in place, which is cheaper for heavy writes" },
-      { id: "a", label: "An LSM-tree engine: writes are appends, so heavy write load is cheap" },
+      { id: "b", label: "A B-tree engine: updating a page in place is cheaper than appending when writes are heavy" },
+      { id: "a", label: "An LSM-tree engine: writes are appends, so a heavy write load is cheap" },
       { id: "c", label: "A search engine, because logs are text" },
-      { id: "d", label: "Either; storage engines only matter for reads" },
+      { id: "d", label: "Either one; the engine only affects how fast reads are" },
     ],
     correctId: "a",
     explanation:
-      "LSM trees turn random writes into sequential appends and background merges, which suits write-heavy workloads such as logging and event streams. B-trees update pages in place, so each write costs a read-modify-write of a page and possible page splits. Engines matter for both reads and writes, which is the whole reason there are two designs.",
+      "LSM trees turn random writes into sequential appends and background merges, which suits write-heavy workloads such as logging and event streams (compaction does add background write work, which is the cost to watch). B-trees update pages in place, so each write costs a read-modify-write of a page and possible page splits. Engines matter for both reads and writes, which is the whole reason there are two designs.",
     explainIllustration: sd("lsm-vs-btree", "LSM tree: memtable flushed to sorted files then merged; B-tree: pages in a tree split when full", "Write-heavy leans LSM; read-heavy leans B-tree"),
     tags: { level: "senior", skill: "tradeoff", domains: ["data"] },
   },
@@ -631,14 +631,14 @@ if (balance >= amount) {
     prompt:
       "An online store is read-heavy: people browse and search all day, and a small share of requests are orders. Reads must be fast and predictable.\n\nWhich design is the natural lean?",
     options: [
-      { id: "b", label: "An LSM engine, because browsing is mostly writes" },
-      { id: "c", label: "A text file with a line per product" },
+      { id: "b", label: "An LSM engine, because it is the fastest choice for every workload" },
+      { id: "c", label: "An append-only log file, scanned from the start for each lookup" },
       { id: "a", label: "A B-tree engine: finding a key is a short, predictable walk down the tree" },
       { id: "d", label: "A time-series database" },
     ],
     correctId: "a",
     explanation:
-      "A B-tree keeps data in sorted, fixed-size pages, so a lookup visits a handful of pages from the root to the right leaf, and reads are fast and predictable. The price is that each write updates a page in place. Browsing is reads, not writes, and a time-series database is for timestamped measurements, not a product catalogue.",
+      "A B-tree keeps data in sorted, fixed-size pages, so a lookup visits a handful of pages from the root to the right leaf, and reads are fast and predictable. The price is that each write updates a page in place. No engine is best for every workload (LSM trades read cost for write speed), a log scan is far too slow for lookups, and a time-series database is for timestamped measurements, not a product catalogue.",
     tags: { level: "mid", skill: "tradeoff", domains: ["data"] },
   },
   {
@@ -650,13 +650,13 @@ if (balance >= amount) {
       "What is the main read-side downside of an LSM-tree engine compared with a B-tree?",
     options: [
       { id: "b", label: "Reads cannot be served while a merge is running" },
-      { id: "c", label: "Data cannot be sorted by key" },
-      { id: "d", label: "Reads always go to the write-ahead log" },
+      { id: "c", label: "Data can only be found by exact key, never scanned in key order" },
+      { id: "d", label: "Every read must first replay the write-ahead log" },
       { id: "a", label: "A read may have to check several files to find the newest version of a key" },
     ],
     correctId: "a",
     explanation:
-      "Because the same key can appear in several immutable files (an old value and newer ones), a read looks in the memtable and then in files from newest to oldest. Engines reduce this with merging (compaction) and with Bloom filters that quickly say \"this file definitely does not contain that key\". Merges run in the background and do not block reads, data is kept sorted, and normal reads do not use the log.",
+      "Because the same key can appear in several immutable files (an old value and newer ones), a read looks in the memtable and then in files from newest to oldest. Engines reduce this with merging (compaction) and with Bloom filters that quickly say \"this file definitely does not contain that key\". Merges run in the background and do not stop reads (though they compete for disk), files are sorted so range scans work, and normal reads do not replay the log.",
     tags: { level: "senior", skill: "tradeoff", domains: ["data"] },
   },
   {
@@ -668,7 +668,7 @@ if (balance >= amount) {
       "A database server crashes in the middle of changing a page. On restart it replays a record it wrote before making the change.\n\nWhat is that record called, and what does it protect?",
     options: [
       { id: "a", label: "The write-ahead log, which lets the database finish or undo half-done changes after a crash" },
-      { id: "b", label: "The index, which stores a second copy of each row" },
+      { id: "b", label: "The index, which keeps a sorted second structure to speed up lookups after a crash" },
       { id: "c", label: "The cache, which keeps recently used rows in memory" },
       { id: "d", label: "The replica, which takes over reads when the main one fails" },
     ],
@@ -707,10 +707,10 @@ if (balance >= amount) {
     prompt:
       "You need to search the text of millions of documents for a word like \"cat\". A search engine such as Elasticsearch answers this with one lookup instead of reading every document. Why?",
     options: [
-      { id: "b", label: "It keeps every document in memory" },
+      { id: "b", label: "It keeps every document in memory, so scanning them all is instant" },
       { id: "c", label: "It compresses documents so that scans are fast" },
       { id: "a", label: "It flips the index: for each word it stores the list of documents that contain it" },
-      { id: "d", label: "It splits each document into one table row per letter" },
+      { id: "d", label: "It stores each document as one table row per sentence" },
     ],
     correctId: "a",
     explanation:
@@ -753,7 +753,7 @@ if (balance >= amount) {
       { id: "a", label: "It stores each column together, so the query reads only the one column it needs" },
       { id: "b", label: "It stores only the most recent rows" },
       { id: "c", label: "It never writes to disk" },
-      { id: "d", label: "It runs the query on every customer at once, using one thread per customer" },
+      { id: "d", label: "It precomputes the answer to every possible question when data is written" },
     ],
     correctId: "a",
     explanation:
@@ -783,9 +783,9 @@ if (balance >= amount) {
     prompt:
       "A two-person team is starting a new product. Someone suggests splitting it into ten microservices from the beginning.\n\nWhat is the usual better starting point, and when do you split?",
     options: [
-      { id: "b", label: "Ten services, because splitting later is impossible" },
-      { id: "c", label: "One service per database table" },
-      { id: "a", label: "One app (a monolith); split a piece out when it must scale on its own or a separate team owns it" },
+      { id: "b", label: "Ten services, so every feature can scale independently from day one" },
+      { id: "c", label: "One service per database table, so each service owns its data" },
+      { id: "a", label: "One app (a monolith); split a piece out when it must scale alone or another team owns it" },
       { id: "d", label: "Two services: one for reads and one for writes" },
     ],
     correctId: "a",
@@ -835,14 +835,14 @@ if (balance >= amount) {
     prompt:
       "A Python API returns an order id as a JSON number: `9007199254740993`. A browser app that parses the response shows the id as `9007199254740992`, and a lookup by that id fails.\n\nWhat is the most robust fix?",
     options: [
-      { id: "b", label: "Ask users to retype the id" },
+      { id: "b", label: "Send the id as a JSON number with a decimal part, such as 9007199254740993.0" },
       { id: "a", label: "Send the id as a string in the JSON, which is why some big services send ids as text" },
-      { id: "c", label: "Parse the response with a different JSON library on the server" },
-      { id: "d", label: "Round ids to the nearest even number everywhere" },
+      { id: "c", label: "Switch the server to a different JSON library" },
+      { id: "d", label: "Shorten ids to 15 digits when sending them to the browser" },
     ],
     correctId: "a",
     explanation:
-      "JavaScript represents every number as a 64-bit float, which holds integers exactly only up to 2^53 − 1 (9007199254740991); beyond that, nearby integers collapse together. The precision is lost on the client, so no server-side change to the number can fix it. Sending large ids as strings (as Twitter did for its tweet ids) avoids the problem completely. Rounding ids or asking users to retype them just moves the bug.",
+      "JavaScript represents every number as a 64-bit float, which holds integers exactly only up to 2^53 − 1 (9007199254740991); beyond that, nearby integers collapse together. The precision is lost when the browser parses the number, so no server-side formatting of it (a decimal part, another library) can fix it. Sending large ids as strings (as Twitter did for its tweet ids) avoids the problem completely. Shortening ids would make different ids collide.",
     tags: { level: "mid", skill: "spot-the-flaw", domains: ["languages", "architecture"] },
   },
   {
@@ -854,9 +854,9 @@ if (balance >= amount) {
       "During a rolling deploy, half your servers run the new version, which adds an optional field `nickname` to a message. The other half still run the old code and receive messages with the new field.\n\nWhat must be true for this to work?",
     options: [
       { id: "b", label: "Every server must be upgraded at exactly the same moment" },
-      { id: "c", label: "Old code must reject messages that contain unknown fields so mistakes are caught" },
-      { id: "a", label: "Old code must ignore fields it does not know (forward compatibility), and new code must still read old messages without the field (backward compatibility)" },
-      { id: "d", label: "Messages must be sent twice, once per version" },
+      { id: "c", label: "Old code must reject messages that contain unknown fields, so that mistakes are caught early" },
+      { id: "a", label: "Old code must ignore fields it does not know, and new code must still read old messages without the field" },
+      { id: "d", label: "A translator service must re-encode every message between old and new servers" },
     ],
     correctId: "a",
     explanation:
@@ -893,12 +893,12 @@ if (balance >= amount) {
     options: [
       { id: "a", label: "gRPC with Protocol Buffers: compact binary messages and generated clients" },
       { id: "b", label: "Public REST endpoints with JSON, shared with outside developers" },
-      { id: "c", label: "Email between the services" },
-      { id: "d", label: "A shared spreadsheet that both services poll" },
+      { id: "c", label: "REST endpoints that return XML, which is easy to read in a browser" },
+      { id: "d", label: "A shared database table that each service polls for new rows" },
     ],
     correctId: "a",
     explanation:
-      "Between services you control, you can afford generated clients and a schema file, and in return get smaller messages, faster encoding and strict typing. That is gRPC's usual home. JSON over REST works but costs more bytes and CPU at this rate, and the last two are not real options at that volume.",
+      "Between services you control, you can afford generated clients and a schema file, and in return get smaller messages, faster encoding and strict typing. That is gRPC's usual home. JSON or XML over REST works but costs more bytes and CPU at this rate, and polling a shared table adds load and delay and couples the services to one schema.",
     explainIllustration: sd("service-comms", "REST for public clients, gRPC between internal services, a queue as a buffer between a producer and a worker", "Compact and typed between your own services"),
     tags: { level: "mid", skill: "tradeoff", domains: ["architecture"] },
   },
@@ -913,7 +913,7 @@ if (balance >= amount) {
       { id: "b", label: "Send the email inside the request, so the user waits for it" },
       { id: "a", label: "Put a job on a queue, answer the user straight away, and let a background worker send the email" },
       { id: "c", label: "Skip the email whenever the mail server is slow" },
-      { id: "d", label: "Have the browser send the email itself" },
+      { id: "d", label: "Retry the email in a loop inside the request until it succeeds" },
     ],
     correctId: "a",
     explanation:
@@ -932,7 +932,7 @@ if (balance >= amount) {
       { id: "b", label: "They are dropped, because nobody was listening" },
       { id: "c", label: "The sender gets an error for each one, as with a direct call" },
       { id: "a", label: "They wait in the queue and are processed when the worker comes back" },
-      { id: "d", label: "They are delivered to the sender again as replies" },
+      { id: "d", label: "The sender must pause and resend them once the worker confirms it is back" },
     ],
     correctId: "a",
     explanation:
@@ -1026,12 +1026,12 @@ if (balance >= amount) {
     options: [
       { id: "b", label: "Operability" },
       { id: "c", label: "Evolvability" },
-      { id: "d", label: "Durability" },
+      { id: "d", label: "Reliability" },
       { id: "a", label: "Simplicity" },
     ],
     correctId: "a",
     explanation:
-      "Simplicity is about managing complexity: good abstractions and removing complexity that comes from the implementation rather than the problem. Operability is making life easy for the people who run the system (monitoring, deploys, clear failure modes), and evolvability is making it easy to change as requirements shift. Durability is a transaction property, not part of maintainability. Messy code makes an AI agent struggle in it just as it does a new hire.",
+      "Simplicity is about managing complexity: good abstractions and removing complexity that comes from the implementation rather than the problem. Operability is making life easy for the people who run the system (monitoring, deploys, clear failure modes), and evolvability is making it easy to change as requirements shift. Reliability is a separate goal, not one of the three parts of maintainability. Messy code makes an AI agent struggle in it just as it does a new hire.",
     explainIllustration: sd("three-goals", "A triangle with reliable, scalable and maintainable at the corners", "Maintainable has three parts of its own"),
     tags: { level: "mid", skill: "concept", domains: ["architecture"] },
   },
@@ -1044,7 +1044,7 @@ if (balance >= amount) {
       "Every night, an analyst runs a report that scans 500 million order rows on the same database that serves checkout. At that time, checkouts slow down.\n\nWhat is the standard fix?",
     options: [
       { id: "a", label: "Copy the data into a separate analytics store, ideally column-oriented, and run reports there" },
-      { id: "b", label: "Ask the analyst to run the report during the day instead" },
+      { id: "b", label: "Add more app servers in front of the database" },
       { id: "c", label: "Index every column of the orders table" },
       { id: "d", label: "Delete old orders so the table is smaller" },
     ],

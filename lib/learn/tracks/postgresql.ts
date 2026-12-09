@@ -11,7 +11,7 @@ export const postgresqlTrack: Track = {
   why: "An AI agent writes SQL that runs without errors, and a query that runs is not the same as a query that is right. It can return a wrong count, skip rows, or crawl once the table grows, and the only warning is a reviewer who knows where these traps hide.",
   accent: "text-blue-700 dark:text-blue-400",
   practice: [
-    { label: "All 24 PostgreSQL questions in this track", href: "/quiz?q=211,212,213,214,215,216,217,218,219,220,221,222,224,225,226,227,228,229,230,231,232,233,234,235&mode=practice" },
+    { label: "All 25 PostgreSQL questions in this track", href: "/quiz?q=211,212,213,214,215,216,217,218,219,220,221,222,223,224,225,226,227,228,229,230,231,232,233,234,235&mode=practice" },
   ],
   lessons: [
     {
@@ -187,7 +187,7 @@ export const postgresqlTrack: Track = {
         steps: [
           { heading: "1. Index versus full scan", body: "Without a useful index the database reads every row (a sequential scan). With one, it jumps to the matching rows. On millions of rows, that is the difference between a blink and a long wait.", diagram: { key: "index-vs-seqscan", alt: "A full table scan compared with an index lookup", caption: "An index lets the database skip the rows it does not need" } },
           { heading: "2. Column order matters", body: "An index on (customer_id, created_at) is sorted by customer, then by time inside each customer. 'WHERE customer_id = 42 ORDER BY created_at DESC LIMIT 20' can read the latest 20 entries and stop, with no extra sort. A filter on created_at alone skips the leading column and cannot use it that way." },
-          { heading: "3. Do not hide the column", body: "ILIKE cannot use a plain B-tree, and neither can 'customer_id::text = 42', because the query no longer looks like the indexed column. Query 'lower(email) = lower($1)' and index lower(email) instead. LIKE is still case-sensitive and a second identical index does nothing." },
+          { heading: "3. Do not hide the column", body: "ILIKE cannot use a plain B-tree, and neither can the cast in customer_id::text = '42', because the query no longer looks like the indexed column. Query 'lower(email) = lower($1)' and index lower(email) instead. LIKE is still case-sensitive and a second identical index does nothing." },
           { heading: "4. Build it without blocking writes", body: "Plain CREATE INDEX blocks all writes to the table until it finishes. CREATE INDEX CONCURRENTLY lets writes continue. It cannot run inside a transaction block, so migration tools must run it outside, and a failed build leaves an INVALID index you drop." },
         ],
         jargon: [
@@ -235,7 +235,7 @@ export const postgresqlTrack: Track = {
       slug: "transactions-and-safe-writes",
       title: "Transactions, RETURNING and safe job claiming",
       summary: "How to group writes, get new ids safely, and let many workers share a queue without collisions.",
-      idea: "A transaction groups statements so they succeed or fail together. In PostgreSQL, once one statement inside a transaction errors, the transaction is aborted, every later command is rejected, and COMMIT turns into a ROLLBACK; a SAVEPOINT lets you recover from one failure. INSERT ... RETURNING hands back the generated id in the same round trip. For a job table shared by workers, SELECT ... FOR UPDATE SKIP LOCKED inside a short transaction lets each worker claim a different job.",
+      idea: "A transaction groups statements so they succeed or fail together. In PostgreSQL, once one statement inside a transaction errors, the transaction is aborted, every later command is rejected, and COMMIT turns into a ROLLBACK; a SAVEPOINT lets you recover from one failure. INSERT ... RETURNING hands back the generated id in the same round trip, and INSERT ... ON CONFLICT DO NOTHING makes a repeated insert (such as a webhook delivered twice) a silent no-op. For a job table shared by workers, SELECT ... FOR UPDATE SKIP LOCKED inside a short transaction lets each worker claim a different job.",
       mentalModel: "A shopping cart at checkout: either everything goes through or nothing does, and a worker who grabs an item takes it off the shelf so the next worker reaches for a different one.",
       useWhen: ["Several writes must succeed or fail together: wrap them in a transaction", "You need the new row's id: RETURNING", "Multiple workers pull from one jobs table: FOR UPDATE SKIP LOCKED"],
       avoidWhen: ["Assuming the rest of a transaction runs after one statement fails", "Reading max(id) after an insert to find your row", "Doing slow work while a row lock is held"],
@@ -243,13 +243,13 @@ export const postgresqlTrack: Track = {
       agentBrief: "Wrap related writes in BEGIN ... COMMIT and handle an error by rolling back, or use a SAVEPOINT if one statement may fail. Use INSERT ... RETURNING id instead of a follow-up select. To claim a job: BEGIN; SELECT id ... WHERE status = 'queued' LIMIT 1 FOR UPDATE SKIP LOCKED; UPDATE the row to running; COMMIT; then do the slow work after the commit.",
       reviewChecklist: ["Does the code roll back after any error inside a transaction?", "Is RETURNING used instead of select max(id)?", "Is the job row marked running before COMMIT?", "Is slow work done outside the transaction?"],
       related: ["keys-and-constraints"],
-      quizIds: [222, 225, 227],
+      quizIds: [222, 223, 225, 227],
       explainer: {
         eli5: "A transaction is a promise that a set of changes will all happen or none will. If one step breaks halfway, you tear up the whole attempt rather than keeping half a job. For a shared to-do list, each worker puts a sticky note on the task they take so nobody else picks the same one.",
         steps: [
           { heading: "1. All or nothing", body: "Between BEGIN and COMMIT, the changes are a package. If a statement errors, PostgreSQL marks the transaction as aborted and rejects every later command with 'current transaction is aborted'. COMMIT then rolls everything back instead of saving the rest.", diagram: { key: "txn-abort", alt: "A transaction that errors midway and ends in rollback", caption: "After one error, later statements are rejected and COMMIT becomes a rollback" } },
           { heading: "2. Recovering from one failed statement", body: "If you want to try something risky and carry on, set a SAVEPOINT first and roll back to it on failure. The rest of the transaction survives." },
-          { heading: "3. Get the new id in the same statement", body: "'INSERT INTO users (email) VALUES (...) RETURNING id' sends the generated id back right away. Running 'SELECT max(id)' afterwards is unsafe because another insert may land in between, and it costs a second trip." },
+          { heading: "3. Get the new id in the same statement", body: "'INSERT INTO users (email) VALUES (...) RETURNING id' sends the generated id back right away. Running 'SELECT max(id)' afterwards is unsafe because another insert may land in between, and it costs a second trip. For a repeat-safe insert, add 'ON CONFLICT (event_id) DO NOTHING': a duplicate delivery is skipped instead of raising a unique-violation error." },
           { heading: "4. Claiming a job safely", body: "BEGIN, then 'SELECT id ... WHERE status = queued LIMIT 1 FOR UPDATE SKIP LOCKED', then update the row to running, then COMMIT. The lock lasts until the transaction ends, and SKIP LOCKED makes other workers move on to a different row instead of waiting. Commit quickly and do the slow work afterwards.", diagram: { key: "skip-locked", alt: "Several workers each claiming a different locked job", caption: "SKIP LOCKED makes each worker take a job nobody else holds" } },
         ],
         jargon: [

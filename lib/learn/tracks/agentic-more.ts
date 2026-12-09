@@ -92,7 +92,7 @@ export const agenticMoreTrack: Track = {
         eli5: "A friend recommends a restaurant from memory, but the name is slightly wrong. If someone opened a fake place with that name, you would walk into it. Package names work the same way.",
         steps: [
           { heading: "1. Invented package names", body: "Models sometimes invent names that sound right. Attackers register those names (and typo versions of popular ones) with harmful code and wait. This trick is called slopsquatting." },
-          { heading: "2. A working install proves little", body: "An install that succeeds only shows someone published something under that name, maybe the attacker. Install scripts run on your machine during the install itself. npm audit lists known problems, so a brand-new malicious package usually comes back clean." },
+          { heading: "2. A working install proves little", body: "An install that succeeds only shows someone published something under that name, maybe the attacker. Install scripts run on your machine during the install itself. npm audit lists known problems, so a brand-new malicious package usually comes back clean. Team controls help too: a human review of package.json and lockfile changes, trying unfamiliar packages with install scripts disabled, and reading the lockfile diff for extra packages." },
           { heading: "3. Invented options", body: "The standard fetch in browsers and Node 18 and later has no timeout option and ignores names it does not know, so the agent's 5-second timeout did nothing. The real way is signal: AbortSignal.timeout(5000). A TypeScript check would have flagged the unknown name." },
         ],
         jargon: [

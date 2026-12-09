@@ -9,6 +9,7 @@ export type QuizTopic =
   | "css"
   | "postgresql"
   | "prisma"
+  | "supabase"
   | "python"
   | "architecture"
   | "nextjs"

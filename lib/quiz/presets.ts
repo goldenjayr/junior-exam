@@ -149,6 +149,14 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 15,
   },
   {
+    name: "Supabase & Postgres Security",
+    category: "Backend & data",
+    description:
+      "Row Level Security, USING vs WITH CHECK, anon vs service_role keys, signup triggers, connection pooling and supabase-js gotchas.",
+    ids: [641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651, 652, 653, 654, 655, 656, 657],
+    suggestedMinutes: 25,
+  },
+  {
     name: "Python Essentials",
     category: "Backend & data",
     description:

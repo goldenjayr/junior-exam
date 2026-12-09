@@ -80,10 +80,10 @@ export const devopsQuestions: QuizQuestion[] = [
     difficulty: "medium",
     prompt: "What is the best reason to put nginx or Caddy in front of a Node app on a single VM?",
     options: [
-      { id: "a", label: "It lets Node's event loop run CPU-heavy work in parallel" },
-      { id: "b", label: "It can replace authorization checks inside the app" },
-      { id: "c", label: "TLS, static files, and buffering slow clients" },
-      { id: "d", label: "It caches database query results automatically" },
+      { id: "a", label: "It lets Node's single thread run CPU-heavy work in parallel" },
+      { id: "b", label: "It can replace the authorization checks inside the app" },
+      { id: "c", label: "It handles TLS, serves static files and buffers slow clients" },
+      { id: "d", label: "It caches the app's database query results automatically" },
     ],
     correctId: "c",
     explanation:
@@ -123,7 +123,7 @@ export const devopsQuestions: QuizQuestion[] = [
     prompt: "What makes rollback fast in a blue-green deployment?",
     options: [
       { id: "a", label: "It first sends the new version to a small slice of users" },
-      { id: "b", label: "The old version keeps running, so rollback is a traffic switch" },
+      { id: "b", label: "The old version stays running, so rollback is a traffic switch" },
       { id: "c", label: "It replaces instances in small batches, one group at a time" },
       { id: "d", label: "It automatically reverses the release's database migrations" },
     ],

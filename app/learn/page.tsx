@@ -48,6 +48,9 @@ export default function LearnHubPage() {
           >
             Take the Architect Blitz →
           </Link>
+          <Link href="/glossary" className="rounded-xl border border-border px-3 py-2 font-semibold hover:bg-hover">
+            Glossary →
+          </Link>
         </div>
 
         <div className="mt-8 grid gap-6 sm:grid-cols-[1fr_220px] sm:items-end">

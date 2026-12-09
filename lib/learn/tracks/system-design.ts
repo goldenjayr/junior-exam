@@ -46,13 +46,13 @@ export const systemDesignTrack: Track = {
       slug: "horizontal-scaling",
       title: "Load balancing & horizontal scaling",
       summary: "Many stateless app instances behind a load balancer.",
-      idea: "Vertical scaling buys a bigger machine; horizontal scaling adds more machines behind a load balancer. Horizontal scaling only works cleanly if app servers are stateless — sessions, uploads, and caches live in shared stores (DB, Redis, object storage), not in a server's memory or disk. Health checks let the balancer route around broken instances.",
+      idea: "Vertical scaling buys a bigger machine; horizontal scaling adds more machines behind a load balancer. Horizontal scaling only works cleanly if app servers are stateless — sessions, uploads, and caches live in shared stores (DB, Redis, object storage), not in a server's memory or disk. Health checks let the balancer route around broken instances, as long as each check asks only whether that instance can serve.",
       mentalModel: "More checkout lanes at a supermarket, with a greeter sending you to an open one.",
       useWhen: ["Traffic exceeds one machine or you need redundancy", "Zero-downtime deploys (rolling, blue-green)"],
       avoidWhen: ["The bottleneck is the database — more app servers just push harder on it"],
       tradeoffs: ["Redundancy and elastic capacity", "Requires stateless services and shared state stores", "More moving parts to observe"],
-      agentBrief: "Make the API horizontally scalable: remove in-memory session storage and local-disk uploads; move sessions to Redis and uploads to object storage. Add a /healthz endpoint that checks DB connectivity. Done when two instances behind a load balancer serve the same user without session loss.",
-      reviewChecklist: ["Is any state still kept in process memory or local disk?", "Does the health check verify real dependencies?", "Are sticky sessions being used as a crutch?"],
+      agentBrief: "Make the API horizontally scalable: remove in-memory session storage and local-disk uploads; move sessions to Redis and uploads to object storage. Add a /healthz endpoint that reports whether this instance has started and loaded its config (not whether the shared database is up; watch that with metrics). Done when two instances behind a load balancer serve the same user without session loss.",
+      reviewChecklist: ["Is any state still kept in process memory or local disk?", "Does the health check report only on this instance, so a shared-database blip cannot fail every instance at once?", "Are sticky sessions being used as a crutch?"],
       related: ["requirements-first", "caching-strategies", "observability"],
       quizIds: [331, 336, 337, 341, 342, 469, 472, 473],
       explainer: {
@@ -61,7 +61,7 @@ export const systemDesignTrack: Track = {
           { heading: "1. Bigger or more", body: "Vertical scaling means buying one bigger machine. Horizontal scaling means adding more ordinary machines. A single big machine has a ceiling and is a single point of failure, so most systems go horizontal.", diagram: { key: "scaling-levels", alt: "Scaling from one bigger machine to many machines", caption: "Up means a bigger box, out means more boxes" } },
           { heading: "2. Put a load balancer in front", body: "A load balancer receives every request and hands it to one of the servers behind it. If one server stops answering, it stops sending traffic there.", diagram: { key: "load-balancer", alt: "A load balancer spreading requests across three app servers", caption: "One front door, many identical servers" } },
           { heading: "3. Keep servers forgetful", body: "Stateless means a server keeps nothing important in its own memory or disk. Logins go in a shared store like Redis, uploads go in shared file storage, and data goes in the database. Then any server can handle any request." },
-          { heading: "4. Check health", body: "A health check is a tiny endpoint the balancer calls every few seconds. If a server fails it, the balancer routes around it. Make the check test real things, like the database connection, not just 'I am alive'." },
+          { heading: "4. Check health", body: "A health check is a tiny endpoint the balancer calls every few seconds. If a server fails it, the balancer routes around it. Make it check this instance's own readiness, such as config loaded and ready to serve, not just 'the port is open'. Do not make it query the shared database: if the database blips, every instance fails the check at once and the balancer removes them all. Watch shared dependencies with metrics and alerts instead." },
         ],
         jargon: [
           { term: "Load balancer", plain: "A traffic director that spreads requests over several servers." },
@@ -69,8 +69,8 @@ export const systemDesignTrack: Track = {
           { term: "Health check", plain: "A small request that asks a server 'are you working?'." },
           { term: "Sticky sessions", plain: "Sending the same user to the same server every time, which hides statefulness instead of fixing it." },
         ],
-        mistakes: ["Keeping login sessions or uploads in one server's memory or disk", "Adding app servers when the database is the real bottleneck", "A health check that always says OK"],
-        takeaways: ["Many identical servers behind one balancer", "Servers must be stateless; shared things go in shared stores", "Make health checks test real dependencies"],
+        mistakes: ["Keeping login sessions or uploads in one server's memory or disk", "Adding app servers when the database is the real bottleneck", "A health check that only checks the port is open, or one that fails every instance when the shared database blips"],
+        takeaways: ["Many identical servers behind one balancer", "Servers must be stateless; shared things go in shared stores", "Health checks report on this instance, not shared dependencies"],
       },
     },
     {
@@ -123,7 +123,7 @@ export const systemDesignTrack: Track = {
           { heading: "1. Answer now, work later", body: "When a task is slow or unreliable, like sending an email, put a small job on a queue and reply to the user straight away. A separate program called a worker picks the job up and does it.", diagram: { key: "queue-retry", alt: "A job placed on a queue, picked up by a worker, retried on failure", caption: "The user does not wait for the slow part" } },
           { heading: "2. Retry failures", body: "If a job fails, try again after a pause, and make the pause longer each time (exponential backoff). This gives a struggling service room to recover." },
           { heading: "3. Park the hopeless ones", body: "A job that keeps failing, a poison message, would loop forever. After a set number of tries, move it to a dead-letter queue where a human can look at it, and alert on that queue." },
-          { heading: "4. Make jobs safe to repeat", body: "A job may run twice, so the worker should check whether the work is already done, such as 'email already sent', before doing it. Also only enqueue after the database save has committed, or the worker may look for data that is not there yet." },
+          { heading: "4. Make jobs safe to repeat", body: "A job may run twice, so the worker should check whether the work is already done, such as 'email already sent', before doing it. Also only enqueue after the database save has committed, or the worker may look for data that is not there yet. If the save and the event must never disagree, write the event into an outbox table in the same transaction and let a separate relay publish it. Acknowledge a message only after the work is done, so a crash causes a resend instead of lost work." },
         ],
         jargon: [
           { term: "Worker", plain: "A background program that takes jobs from the queue and does them." },
@@ -185,7 +185,7 @@ export const systemDesignTrack: Track = {
           { heading: "1. Add indexes and fix N+1", body: "An index is like the catalogue: it lets the database jump to rows instead of reading every one. An N+1 problem is running one query for a list and then one more per item; batch them into one. Use EXPLAIN to see what the database actually does, and measure before and after.", diagram: { key: "index-vs-seqscan", alt: "An index lookup compared with scanning every row", caption: "Indexes are usually the cheapest big win" } },
           { heading: "2. Add read replicas", body: "A replica is a copy of the database that only answers reads. If most traffic is reads, spread it across replicas. Copies update a moment after the main one, so a read can be slightly out of date (replication lag).", diagram: { key: "replication-lag", alt: "A write on the primary reaching a replica a moment later", caption: "A replica can briefly be behind" } },
           { heading: "3. Pool connections and cache", body: "Opening a database connection is costly, so reuse a small pool of them. Cache the answers asked for most often so many requests never reach the database." },
-          { heading: "4. Split the data last", body: "Sharding means dividing the data across machines by a key, such as the user id. It scales writes, but queries across shards and moving data around get hard, so leave it until nothing else is enough.", diagram: { key: "hot-partition", alt: "One partition receiving far more traffic than the others", caption: "A bad split key creates a hot spot" } },
+          { heading: "4. Split the data last", body: "Sharding means dividing the data across machines by a key, such as the user id. It scales writes, but queries across shards and moving data around get hard, so leave it until nothing else is enough. Choose a key your main queries filter on, such as the tenant id. One very busy key (a single huge account) stays on one shard whatever the hash, so it needs to be split into sub-keys.", diagram: { key: "hot-partition", alt: "One partition receiving far more traffic than the others", caption: "A bad split key creates a hot spot" } },
         ],
         jargon: [
           { term: "Index", plain: "A lookup structure that lets the database find rows quickly." },
@@ -245,7 +245,7 @@ export const systemDesignTrack: Track = {
         eli5: "A nightclub bouncer lets people in at a steady pace and allows a small queue to build up, but not a stampede. Rate limiting does that for an API: each client gets a fair number of requests per period, so one noisy client cannot swamp everyone else.",
         steps: [
           { heading: "1. Why limit", body: "Without limits, a bug, a bot or one greedy client can use all your capacity or run up a huge bill, especially on costly calls like AI generation. A limit protects both the service and your wallet." },
-          { heading: "2. Token bucket", body: "Imagine a bucket that refills with tokens at a steady rate. Each request takes one token. If the bucket has tokens, the request goes through, which allows a short burst. If it is empty, the request waits or is refused.", diagram: { key: "token-bucket", alt: "A bucket of tokens refilling over time and spent by requests", caption: "Steady refill, small bursts allowed" } },
+          { heading: "2. Token bucket", body: "Imagine a bucket that refills with tokens at a steady rate. Each request takes one token. If the bucket has tokens, the request goes through, which allows a short burst. If it is empty, the request waits or is refused. A fixed window that resets each clock minute is simpler, but a client can send a full limit just before the reset and another just after, so about double for a moment.", diagram: { key: "token-bucket", alt: "A bucket of tokens refilling over time and spent by requests", caption: "Steady refill, small bursts allowed" } },
           { heading: "3. Share the counters", body: "With several servers, each cannot keep its own count, or a client gets the limit multiplied by the number of servers. Keep the counters in one shared place like Redis, keyed by user or API key." },
           { heading: "4. Tell the client", body: "Reply with status 429 (Too Many Requests) and a Retry-After header saying how long to wait. A clear answer lets well-behaved clients slow down." },
         ],

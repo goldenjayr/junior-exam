@@ -11,7 +11,7 @@ export const javascriptQuestions: QuizQuestion[] = [
       { id: "a", label: "var" },
       { id: "b", label: "let" },
       { id: "c", label: "const" },
-      { id: "d", label: "static" },
+      { id: "d", label: "function" },
     ],
     correctId: "c",
     explanation:
@@ -26,11 +26,11 @@ export const javascriptQuestions: QuizQuestion[] = [
       "An agent wrote this guard. What happens when it is called with `null`?\n\n```js\nfunction getId(input) {\n  if (typeof input === \"object\") {\n    return input.id;\n  }\n  return undefined;\n}\n\ngetId(null);\n```",
     options: [
       { id: "a", label: "It returns undefined" },
-      { id: "b", label: "It throws a TypeError" },
-      { id: "c", label: "It returns null" },
-      { id: "d", label: "It returns the string \"object\"" },
+      { id: "b", label: "It returns null" },
+      { id: "c", label: "It throws a ReferenceError" },
+      { id: "d", label: "It throws a TypeError" },
     ],
-    correctId: "b",
+    correctId: "d",
     explanation:
       "`typeof null` is `\"object\"`, so the guard lets `null` through and `null.id` throws a TypeError. The check needs `input !== null` (or `input?.id`) to reach the `return undefined` branch.",
   },
@@ -61,11 +61,11 @@ export const javascriptQuestions: QuizQuestion[] = [
       "What is `names` after this runs?\n\n```js\nconst users = [{ name: \"Ada\" }, { name: \"Grace\" }];\nconst names = users.map((u) => {\n  u.name.toUpperCase();\n});\n```",
     options: [
       { id: "a", label: "[\"ADA\", \"GRACE\"]" },
-      { id: "b", label: "[undefined, undefined]" },
-      { id: "c", label: "undefined" },
+      { id: "b", label: "undefined" },
+      { id: "c", label: "[undefined, undefined]" },
       { id: "d", label: "The original two user objects" },
     ],
-    correctId: "b",
+    correctId: "c",
     explanation:
       "An arrow function with a `{ }` body needs an explicit `return`, so each callback returns `undefined`. `map` still builds a new array of the same length, so you get `[undefined, undefined]`, not `undefined`.",
   },
@@ -78,9 +78,9 @@ export const javascriptQuestions: QuizQuestion[] = [
       "What happens when this runs?\n\n```js\nclass Cart {\n  constructor() {\n    this.items = [];\n  }\n  addAll(list) {\n    list.forEach(function (item) {\n      this.items.push(item);\n    });\n  }\n}\n\nnew Cart().addAll([\"apple\"]);\n```",
     options: [
       { id: "a", label: "The cart's items become [\"apple\"]" },
-      { id: "b", label: "It throws a TypeError reading items" },
-      { id: "c", label: "It pushes onto a global items array" },
-      { id: "d", label: "It silently does nothing" },
+      { id: "b", label: "It throws a TypeError" },
+      { id: "c", label: "It pushes onto a global array" },
+      { id: "d", label: "It does nothing and no error appears" },
     ],
     correctId: "b",
     explanation:
@@ -224,10 +224,10 @@ export const javascriptQuestions: QuizQuestion[] = [
     difficulty: "easy",
     prompt: "Order the steps to safely load JSON with `fetch`:",
     items: [
-      { id: "fetch", label: "const res = await fetch(url)" },
-      { id: "ok", label: "if (!res.ok) throw new Error(res.statusText)" },
       { id: "parse", label: "const data = await res.json()" },
+      { id: "fetch", label: "const res = await fetch(url)" },
       { id: "use", label: "render(data)" },
+      { id: "ok", label: "if (!res.ok) throw new Error(res.statusText)" },
     ],
     correctOrder: ["fetch", "ok", "parse", "use"],
     explanation:
@@ -242,20 +242,20 @@ export const javascriptQuestions: QuizQuestion[] = [
     snippets: [
       {
         id: "a",
-        code: `typeof value === "object" && value !== null && !Array.isArray(value)`,
+        code: `typeof value === "object" && value !== null`,
       },
       {
         id: "b",
-        code: `typeof value === "object"`,
+        code: `value instanceof Object && value.length === undefined`,
       },
       {
         id: "c",
-        code: `value instanceof Object && value.length === undefined`,
+        code: `typeof value === "object" && value !== null && !Array.isArray(value)`,
       },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
-      "`typeof` reports `\"object\"` for both `null` and arrays, so both must be excluded explicitly. The `instanceof` version misses objects created with `Object.create(null)` and wrongly rejects any object that has a `length` property.",
+      "`typeof` reports `\"object\"` for both `null` and arrays, so both must be excluded explicitly; the first snippet still lets arrays through. The `instanceof` version misses objects created with `Object.create(null)` and wrongly rejects any object that has a `length` property.",
   },
   {
     id: 18,
@@ -415,12 +415,12 @@ console.log(a.join(""), b.join(""), arr.join(""));`,
     difficulty: "easy",
     prompt: "Which check reliably tells you that `value` is an array?",
     options: [
-      { id: "a", label: "Array.isArray(value)" },
-      { id: "b", label: "typeof value === \"array\"" },
-      { id: "c", label: "value instanceof Object" },
-      { id: "d", label: "value.length !== undefined" },
+      { id: "a", label: "typeof value === \"array\"" },
+      { id: "b", label: "value instanceof Object" },
+      { id: "c", label: "value.length !== undefined" },
+      { id: "d", label: "Array.isArray(value)" },
     ],
-    correctId: "a",
+    correctId: "d",
     explanation:
       "`Array.isArray` is the dedicated check. `typeof []` is `\"object\"`, so the `\"array\"` check is never true; `instanceof Object` also matches plain objects; and strings and many objects have a `length` too.",
   },
@@ -433,11 +433,11 @@ console.log(a.join(""), b.join(""), arr.join(""));`,
       "What is logged?\n\n```js\nfunction greet(name = \"guest\") {\n  return `hi ${name}`;\n}\n\nconsole.log(greet(undefined), greet(null));\n```",
     options: [
       { id: "a", label: "hi guest hi guest" },
-      { id: "b", label: "hi guest hi null" },
-      { id: "c", label: "hi undefined hi null" },
+      { id: "b", label: "hi undefined hi null" },
+      { id: "c", label: "hi guest hi null" },
       { id: "d", label: "hi null hi guest" },
     ],
-    correctId: "b",
+    correctId: "c",
     explanation:
       "Default parameters apply only when the argument is `undefined` (missing). `null` is an intentional value, so it is passed through and interpolated as `\"null\"`.",
   },
@@ -464,10 +464,10 @@ console.log(a.join(""), b.join(""), arr.join(""));`,
     topic: "javascript",
     difficulty: "easy",
     prompt:
-      "True or false: this logs `User: [object Object]`.\n\n```js\nconst user = { id: 1 };\nconsole.log(`User: ${user}`);\n```",
-    correct: true,
+      "True or false: this logs `User: { id: 1 }`.\n\n```js\nconst user = { id: 1 };\nconsole.log(`User: ${user}`);\n```",
+    correct: false,
     explanation:
-      "Template literals convert each embedded value to a string, and a plain object's default string form is `[object Object]`. Log `user.id` or `JSON.stringify(user)` instead.",
+      "Template literals convert each embedded value to a string, and a plain object's default string form is `[object Object]`, so it logs `User: [object Object]`. Log `user.id` or `JSON.stringify(user)` instead.",
   },
   {
     id: 30,
@@ -513,7 +513,7 @@ const g = obj.get;
 console.log(g());`,
     accept: ["undefined"],
     explanation:
-      "Copying the method into `g` loses its receiver, and a plain call in strict mode sets `this` to `undefined`, so the guard short-circuits to `undefined`. Getting `1` would need `obj.get()` or `obj.get.bind(obj)`.",
+      "Copying the method into `g` loses its receiver, and a plain call in strict mode sets `this` to `undefined`, so `this && this.n` short-circuits to `undefined` (sloppy mode would also print `undefined`, since the global object has no `n`). Getting `1` would need `obj.get()` or `obj.get.bind(obj)`.",
   },
   {
     id: 303,
@@ -523,9 +523,9 @@ console.log(g());`,
     prompt:
       "A script logs something right away, schedules a `Promise.then` callback, and schedules a `setTimeout(fn, 0)` callback.\n\nIn what order do they run?",
     items: [
+      { id: "timeout", label: "setTimeout(fn, 0) callback" },
       { id: "sync", label: "Synchronous console.log" },
       { id: "promise", label: "Promise.then callback" },
-      { id: "timeout", label: "setTimeout(fn, 0) callback" },
     ],
     correctOrder: ["sync", "promise", "timeout"],
     explanation:
@@ -573,10 +573,10 @@ console.log(a.x);`,
     prompt:
       'Order the logged labels from earliest to latest.\n\n```js\nconsole.log("S");\nPromise.resolve()\n  .then(() => {\n    console.log("M1");\n    return Promise.resolve();\n  })\n  .then(() => console.log("M2"));\nsetTimeout(() => console.log("T"), 0);\n```',
     items: [
-      { id: "S", label: '"S"' },
-      { id: "M1", label: '"M1"' },
-      { id: "M2", label: '"M2"' },
       { id: "T", label: '"T"' },
+      { id: "M1", label: '"M1"' },
+      { id: "S", label: '"S"' },
+      { id: "M2", label: '"M2"' },
     ],
     correctOrder: ["S", "M1", "M2", "T"],
     explanation:
@@ -643,9 +643,9 @@ console.log(sorted);`,
     prompt:
       'Only three of the four labels are logged. Order those three from earliest to latest.\n\n```js\nPromise.reject(new Error("x"))\n  .then(() => console.log("then"))\n  .catch(() => console.log("catch"))\n  .finally(() => console.log("finally"));\nconsole.log("sync");\n```',
     items: [
+      { id: "finally", label: '"finally"' },
       { id: "sync", label: '"sync"' },
       { id: "catch", label: '"catch"' },
-      { id: "finally", label: '"finally"' },
     ],
     correctOrder: ["sync", "catch", "finally"],
     explanation:
@@ -696,11 +696,11 @@ console.log(sorted);`,
     prompt:
       'Order the logged labels from earliest to latest.\n\n```js\nsetTimeout(() => console.log("T1"), 0);\nPromise.resolve().then(() => {\n  console.log("P1");\n  setTimeout(() => console.log("T2"), 0);\n  Promise.resolve().then(() => console.log("P2"));\n});\nconsole.log("S");\n```',
     items: [
-      { id: "S", label: '"S"' },
       { id: "P1", label: '"P1"' },
-      { id: "P2", label: '"P2"' },
-      { id: "T1", label: '"T1"' },
       { id: "T2", label: '"T2"' },
+      { id: "S", label: '"S"' },
+      { id: "T1", label: '"T1"' },
+      { id: "P2", label: '"P2"' },
     ],
     correctOrder: ["S", "P1", "P2", "T1", "T2"],
     explanation:

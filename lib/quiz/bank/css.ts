@@ -251,12 +251,12 @@ export const cssQuestions: QuizQuestion[] = [
     difficulty: "easy",
     prompt: "Which snippet selects every paragraph inside elements with class `card` (at any depth)?",
     snippets: [
-      { id: "a", code: `.card p { color: navy; }` },
-      { id: "b", code: `card > p { color: navy; }` },
-      { id: "c", code: `#card p { color: navy; }` },
+      { id: "a", code: `card > p { color: navy; }` },
+      { id: "b", code: `#card p { color: navy; }` },
+      { id: "c", code: `.card p { color: navy; }` },
       { id: "d", code: `.card, p { color: navy; }` },
     ],
-    correctId: "a",
+    correctId: "c",
     explanation:
       "The space is the descendant combinator, so `.card p` matches paragraphs at any depth inside a `.card`. A comma makes a list, so `.card, p` styles every card and every paragraph on the page; `card` without a dot is a type selector and `#card` is an ID.",
   },

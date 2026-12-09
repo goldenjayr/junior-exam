@@ -113,6 +113,18 @@ export const topicPrimers: Record<QuizTopic, TopicPrimer> = {
     ],
     practice: "Run EXPLAIN on a slow query, add an index, and compare the plan before and after.",
   },
+  supabase: {
+    title: "Supabase and Postgres security",
+    eli5: "Supabase gives your app a ready-made database and sign-in system, and lets the browser talk to the database directly. Because the browser is not trusted, the database itself must decide who may see or change each row.",
+    analogy: "A building where the front door is open to the street, so every room has its own lock that checks your badge before it lets you in.",
+    ideas: [
+      { heading: "Row Level Security", body: "RLS is a set of rules on a table that the database checks for every row. With RLS on and no rule, nobody gets in." },
+      { heading: "Keys and roles", body: "The anon key is public. The service_role key skips every rule, so it stays on the server." },
+      { heading: "Who is calling", body: "Policies read the signed-in user from the JWT with auth.uid(). Only claims users cannot edit are safe to trust." },
+      { heading: "Connections", body: "Serverless apps open many connections, so they go through a pooler, and a few session features stop working there." },
+    ],
+    practice: "Create a table, turn RLS on, and try to read it as the anon role, then as a signed-in user, before and after you add a policy.",
+  },
   prisma: {
     title: "Prisma",
     eli5: "Prisma lets you work with your database from TypeScript, using typed methods instead of writing raw SQL for every query.",

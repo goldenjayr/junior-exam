@@ -439,6 +439,48 @@ const groups: { diagram: QuizDiagramKey; alt: string; caption: string; ids: numb
     caption: "NEXT_PUBLIC values are frozen at build time",
     ids: [353, 354, 359],
   },
+  {
+    diagram: "rls-gate",
+    alt: "With RLS off the anon key opens every row; with RLS on a policy lets Alice see only her own row",
+    caption: "RLS is the lock; the anon key is only the door",
+    ids: [641, 642, 655],
+  },
+  {
+    diagram: "using-with-check",
+    alt: "USING allows or hides existing rows; WITH CHECK allows or blocks the values being inserted or updated",
+    caption: "USING judges rows already there; WITH CHECK judges the row being saved",
+    ids: [643, 644, 645],
+  },
+  {
+    diagram: "supabase-keys",
+    alt: "The anon key and the user's JWT pass through RLS; the service_role key and the database password skip it",
+    caption: "Only the first two belong in the browser",
+    ids: [647, 648],
+  },
+  {
+    diagram: "profiles-trigger",
+    alt: "A signup trigger copies a user into public.profiles; user_metadata is editable by the user, app_metadata only by the server",
+    caption: "Trust only claims the user cannot write",
+    ids: [649, 650],
+  },
+  {
+    diagram: "pooler-modes",
+    alt: "Many serverless functions share a few real Postgres connections through a transaction-mode pooler",
+    caption: "Shared connections mean session state does not follow you",
+    ids: [651, 652],
+  },
+  {
+    diagram: "team-policy",
+    alt: "A policy looks up Alice's teams in team_members, then shows only notes belonging to those teams",
+    caption: "Look up the caller's own memberships, then match",
+    ids: [657],
+  },
+  {
+    diagram: "supabase-client-rows",
+    alt: ".single() errors on zero or many rows, .maybeSingle() returns null for none, and the API caps results at 1,000 rows by default",
+    caption: "Two quiet client behaviours",
+    ids: [653, 654],
+  },
 ];
 
 export const explainDiagrams = new Map<number, QuizIllustration>();

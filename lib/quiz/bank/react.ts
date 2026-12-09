@@ -63,7 +63,7 @@ export const reactQuestions: QuizQuestion[] = [
       { id: "a", label: '`{ name: "Ada", email: "" }`' },
       { id: "b", label: '`{ name: "", email: "" }` until the next event' },
       { id: "c", label: '`{ name: "Ada" }`' },
-      { id: "d", label: '`{ email: "", name: "Ada" }` with keys reordered' },
+      { id: "d", label: "React throws an error because `email` is missing from the new object" },
     ],
     correctId: "c",
     explanation:
@@ -209,7 +209,7 @@ export const reactQuestions: QuizQuestion[] = [
     accept: ["useRef", "React.useRef"],
     placeholder: "hook name",
     explanation:
-      "`useRef` returns an object whose `.current` React points at the DOM node, and it persists across renders without causing them. `useState` would work less well because each update re-renders for no visual change.",
+      "`useRef` returns an object whose `.current` React points at the DOM node, and it persists across renders without causing them. `useState` is the wrong tool here because storing a DOM node in state would trigger a needless re-render.",
   },
   {
     id: 104,

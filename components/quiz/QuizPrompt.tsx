@@ -1,4 +1,5 @@
 "use client";
+import GlossaryText from "@/components/glossary/GlossaryText";
 import { bulletItems, parseQuizPrompt, splitLead } from "@/lib/quiz/prompt";
 
 export default function QuizPrompt({ prompt }: { prompt: string }) {
@@ -32,17 +33,17 @@ export default function QuizPrompt({ prompt }: { prompt: string }) {
                 return items ? (
                   <ul key={j} className="list-disc space-y-1 pl-5 text-base leading-relaxed text-foreground">
                     {items.map((item, k) => (
-                      <li key={k}>{item}</li>
+                      <li key={k}><GlossaryText text={item} /></li>
                     ))}
                   </ul>
                 ) : (
                   <p key={j} className="whitespace-pre-wrap text-base leading-relaxed text-foreground">
-                    {para}
+                    <GlossaryText text={para} />
                   </p>
                 );
               })}
               <h2 className="text-xl font-bold leading-snug whitespace-pre-wrap text-foreground sm:text-2xl">
-                {question}
+                <GlossaryText text={question} />
               </h2>
             </div>
           );
@@ -52,7 +53,7 @@ export default function QuizPrompt({ prompt }: { prompt: string }) {
             key={i}
             className="whitespace-pre-wrap text-base leading-relaxed text-subtle"
           >
-            {text}
+            <GlossaryText text={text} />
           </p>
         );
       })}

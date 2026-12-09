@@ -1,3 +1,4 @@
+import GlossaryText from "@/components/glossary/GlossaryText";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import type { Explainer } from "@/lib/learn/types";
 
@@ -7,7 +8,7 @@ export function ExplainerView({ explainer: e }: { explainer: Explainer }) {
     <div className="space-y-8">
       <div className="rounded-2xl border border-sky-300/60 bg-sky-500/10 p-5 dark:border-sky-700/60">
         <p className="text-xs font-bold uppercase tracking-widest text-sky-700 dark:text-sky-300">In plain words</p>
-        <p className="mt-2 max-w-[60ch] text-lg leading-relaxed text-pretty">{e.eli5}</p>
+        <p className="mt-2 max-w-[60ch] text-lg leading-relaxed text-pretty"><GlossaryText text={e.eli5} /></p>
       </div>
 
       <ol className="space-y-6">
@@ -22,7 +23,7 @@ export function ExplainerView({ explainer: e }: { explainer: Explainer }) {
               </span>
               <div className="min-w-0 flex-1">
                 <h3 className="text-lg font-bold text-balance">{s.heading.replace(/^\d+\.\s*/, "")}</h3>
-                <p className="mt-2 max-w-[62ch] leading-relaxed text-pretty">{s.body}</p>
+                <p className="mt-2 max-w-[62ch] leading-relaxed text-pretty"><GlossaryText text={s.body} /></p>
               </div>
             </div>
             {s.diagram && (
