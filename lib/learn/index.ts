@@ -18,6 +18,7 @@ import { pythonTrack } from "./tracks/python.ts";
 import { architectureMoreTrack } from "./tracks/architecture-more.ts";
 import { nextjsTrack } from "./tracks/nextjs.ts";
 import { devopsTrack } from "./tracks/devops.ts";
+import { cloudTrack } from "./tracks/cloud.ts";
 import { engineeringTrack } from "./tracks/engineering.ts";
 import { agenticMoreTrack } from "./tracks/agentic-more.ts";
 import { aiMoreTrack } from "./tracks/ai-more.ts";
@@ -46,6 +47,7 @@ export const tracks: Track[] = [
   architectureMoreTrack,
   nextjsTrack,
   devopsTrack,
+  cloudTrack,
   engineeringTrack,
   agenticMoreTrack,
   aiMoreTrack,

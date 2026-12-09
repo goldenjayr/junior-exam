@@ -112,6 +112,7 @@ const topicDomains: Record<QuizTopic, Domain[]> = {
   supabase: ["data", "security"],
   architecture: ["architecture"],
   devops: ["ci-cd"],
+  cloud: ["architecture", "security"],
   ai: ["ai-systems"],
   agentic: ["agentic-workflow"],
   engineering: ["testing"],

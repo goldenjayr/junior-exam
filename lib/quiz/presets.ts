@@ -53,6 +53,14 @@ export const quizPresets: QuizPreset[] = [
     suggestedMinutes: 20,
   },
   {
+    name: "Cloud Security",
+    category: "Web security & auth",
+    description:
+      "The security half of Cloud Fundamentals: least-privilege IAM, private buckets and signed URLs, encryption at rest, secrets, short-lived CI credentials, SSRF, open database ports and leaked keys.",
+    ids: [658, 659, 660, 661, 662, 663, 664, 666, 667],
+    suggestedMinutes: 15,
+  },
+  {
     name: "Quick JS Screen",
     category: "JavaScript & TypeScript",
     description:
@@ -243,6 +251,14 @@ export const quizPresets: QuizPreset[] = [
       "CI/CD, containers, proxies, health checks, and blue-green/rolling intros.",
     ids: [365, 366, 367, 368, 369, 371, 372, 373, 374, 376, 378, 380],
     suggestedMinutes: 15,
+  },
+  {
+    name: "Cloud Fundamentals",
+    category: "System design & platform",
+    description:
+      "Shared responsibility, IAM and least privilege, private buckets and signed URLs, secrets, VPCs and security groups, SSRF and the metadata service, leaked keys, autoscaling, zones, cost and infrastructure as code.",
+    ids: [658, 659, 660, 661, 662, 663, 664, 665, 666, 667, 668, 669, 670, 671, 672],
+    suggestedMinutes: 25,
   },
   {
     name: "Platform Blitz",
