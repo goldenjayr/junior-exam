@@ -7,12 +7,13 @@ const escape = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Acronyms like RLS or JWT match only in capitals, so "rls" in prose is left alone. */
 const isAcronym = (s: string) => s.length <= 5 && s === s.toUpperCase() && /[A-Z]/.test(s);
 
-type Surface = { entry: GlossaryEntry; exact: boolean };
+/** `exactText` set means the hit counts only when written with exactly that capitalisation. */
+type Surface = { entry: GlossaryEntry; exactText?: string };
 const surfaces = new Map<string, Surface[]>();
-const add = (text: string, entry: GlossaryEntry) => {
+const add = (text: string, entry: GlossaryEntry, exactText?: string) => {
   const key = text.toLowerCase();
   const list = surfaces.get(key) ?? [];
-  if (!list.some((s) => s.entry === entry)) list.push({ entry, exact: isAcronym(text) });
+  if (!list.some((s) => s.entry === entry && s.exactText === exactText)) list.push({ entry, exactText });
   surfaces.set(key, list);
   return key;
 };
@@ -20,7 +21,8 @@ const add = (text: string, entry: GlossaryEntry) => {
 const keys = new Set<string>();
 for (const e of glossary) {
   if (!e.autoLink) continue;
-  for (const t of [e.term, ...e.aliases]) keys.add(add(t, e));
+  for (const t of [e.term, ...e.aliases]) keys.add(add(t, e, isAcronym(t) ? t : undefined));
+  for (const t of e.exact) keys.add(add(t, e, t));
 }
 
 // Longest first, so "Row Level Security" wins over "Security".
@@ -31,7 +33,7 @@ function lookup(raw: string): GlossaryEntry | undefined {
   const tries = [raw, raw.replace(/es$/i, ""), raw.replace(/s$/i, "")];
   for (const t of tries) {
     const list = surfaces.get(t.toLowerCase());
-    const hit = list?.find((s) => !s.exact || t === t.toUpperCase());
+    const hit = list?.find((s) => s.exactText === undefined || s.exactText === t);
     if (hit) return hit.entry;
   }
   return undefined;

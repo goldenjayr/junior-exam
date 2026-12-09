@@ -31,7 +31,7 @@ export const supabaseTrack: Track = {
         eli5: "Imagine your database is a filing cabinet on the sidewalk and the browser is allowed to open drawers. Without locks, anyone walking by can read everything. RLS puts a lock on each drawer, and a policy is the rule that says who may open it. A drawer with a lock but no rule stays shut for everyone.",
         steps: [
           { heading: "1. The key in the browser is public", body: "Your app ships the anon key inside its JavaScript, so anyone can copy it. That is by design. The key only says 'this request is for your project'. What stops strangers is RLS." },
-          { heading: "2. RLS off means wide open", body: "A table made with a plain create table has RLS off. Anyone with the anon key can read, change and delete every row through the API. This is the single most common Supabase leak." },
+          { heading: "2. RLS off means wide open", body: "A table made with a plain create table has RLS off. Anyone with the anon key can read, change and delete every row through the API. This is the single most common Supabase leak.", diagram: { key: "rls-gate", alt: "With RLS off the anon key reaches every row; with RLS on a policy limits Alice to her own", caption: "The same request, with and without RLS" } },
           { heading: "3. RLS on, no policy, no rows", body: "Once RLS is on, the default answer is no. A SELECT returns an empty list without any error, so a forgotten policy looks like missing data. The table owner and the service_role key still bypass it." },
           { heading: "4. Views can sneak around it", body: "A view runs with its owner's rights, and the owner skips RLS. Create it with security_invoker = true so it uses the caller's rights and the table's policies." },
           { heading: "5. A checklist for every new table", body: "Create it in a migration, enable RLS in the same file, add a policy per operation, then test as anon (should fail) and as a signed-in user (should work). Skipping the test with the service_role key proves nothing." },
@@ -63,9 +63,9 @@ export const supabaseTrack: Track = {
         eli5: "Every policy asks the database a yes-or-no question about a row. For reading, the question is 'may this person see this row?'. For writing, there is a second question: 'is the row they are saving allowed?'. Both must be yes.",
         steps: [
           { heading: "1. USING is about rows that already exist", body: "For select, update and delete, USING picks the rows the caller may see or change. If the test is false for a row, that row is simply invisible." },
-          { heading: "2. WITH CHECK is about rows being written", body: "For insert and update, WITH CHECK tests the new values. An insert has no existing row, so it takes only WITH CHECK. If an update policy leaves WITH CHECK out, PostgreSQL reuses USING for the new values." },
+          { heading: "2. WITH CHECK is about rows being written", body: "For insert and update, WITH CHECK tests the new values. An insert has no existing row, so it takes only WITH CHECK. If an update policy leaves WITH CHECK out, PostgreSQL reuses USING for the new values.", diagram: { key: "using-with-check", alt: "USING allows or hides existing rows; WITH CHECK allows or blocks the values being written", caption: "Two tests, two moments" } },
           { heading: "3. auth.uid() says who is calling", body: "auth.uid() reads the user id from the caller's JWT. 'user_id = auth.uid()' keeps each user to their own rows, and the same check in WITH CHECK stops them writing rows as someone else." },
-          { heading: "4. Team data needs a lookup", body: "To share rows within a team, ask which teams the caller belongs to and allow notes from those teams. A lookup that never mentions the caller lets everyone through." },
+          { heading: "4. Team data needs a lookup", body: "To share rows within a team, ask which teams the caller belongs to and allow notes from those teams. A lookup that never mentions the caller lets everyone through.", diagram: { key: "team-policy", alt: "A policy looks up Alice's teams, then shows only notes from those teams", caption: "Filter by the caller's own memberships" } },
           { heading: "5. Keep it fast", body: "Index the column the policy filters on, write (select auth.uid()) so it runs once per statement, and add 'to authenticated' so other roles skip the policy. Never make it fast by removing the check." },
         ],
         jargon: [
@@ -96,7 +96,7 @@ export const supabaseTrack: Track = {
         steps: [
           { heading: "1. The anon key is public", body: "It identifies your project and goes into the browser. It is safe only because RLS decides what it can reach." },
           { heading: "2. The user's JWT says who is calling", body: "After sign-in, requests carry the user's token. Policies read it with auth.uid(), so the same key behaves differently for different people." },
-          { heading: "3. The service_role key skips the rules", body: "It bypasses RLS completely. Use it only in trusted server code, from an environment variable that is never exposed to the browser." },
+          { heading: "3. The service_role key skips the rules", body: "It bypasses RLS completely. Use it only in trusted server code, from an environment variable that is never exposed to the browser.", diagram: { key: "supabase-keys", alt: "The anon key and the user's JWT pass through RLS; service_role and the database password skip it", caption: "Which credentials RLS actually limits" } },
           { heading: "4. NEXT_PUBLIC_ means public", body: "Next.js copies any variable with that prefix into the JavaScript it sends to every visitor. A secret there is published." },
           { heading: "5. If it leaks, rotate", body: "Removing the key from the code is not enough, because it was already served. Rotate it, then fix the real problem, usually a missing policy." },
         ],
@@ -128,7 +128,7 @@ export const supabaseTrack: Track = {
         steps: [
           { heading: "1. auth.users is off limits", body: "It holds credentials and is not exposed through the API. Do not add columns to it or copy its data out." },
           { heading: "2. Make your own profiles table", body: "Use id uuid references auth.users(id) on delete cascade. The foreign key ties each profile to a real user, and the cascade removes it when the user is deleted." },
-          { heading: "3. Fill it with a trigger", body: "A trigger on auth.users inserts a profile row at signup, so the app never has to remember to do it. Keep it simple, because an error in it blocks the signup itself." },
+          { heading: "3. Fill it with a trigger", body: "A trigger on auth.users inserts a profile row at signup, so the app never has to remember to do it. Keep it simple, because an error in it blocks the signup itself.", diagram: { key: "profiles-trigger", alt: "A signup trigger fills public.profiles; user_metadata is user-editable, app_metadata is server-only", caption: "Fill the profile by trigger; trust only what users cannot write" } },
           { heading: "4. A signed token is not all trustworthy", body: "The signature proves Supabase issued the token, not that the user did not write a claim. user_metadata is editable by the user, so a user can give themselves role: 'admin'." },
           { heading: "5. Put authority where users cannot write", body: "Use app_metadata, which only server code changes, or a roles table with no write policy for users. Policies then trust something users cannot forge." },
         ],
@@ -160,7 +160,7 @@ export const supabaseTrack: Track = {
         steps: [
           { heading: "1. Connections are limited", body: "Each connection uses real memory on the database server, so there is a cap. Hit it and new clients get 'too many clients already'." },
           { heading: "2. Serverless multiplies connections", body: "Each function instance opens its own connections. A traffic spike means many instances at once, far more connections than the database can hold." },
-          { heading: "3. A pooler shares them", body: "The pooler keeps a small set of real connections and lends one to your app for each transaction. Thousands of app connections can share a few dozen database ones." },
+          { heading: "3. A pooler shares them", body: "The pooler keeps a small set of real connections and lends one to your app for each transaction. Thousands of app connections can share a few dozen database ones.", diagram: { key: "pooler-modes", alt: "Many serverless functions share a few real Postgres connections through a pooler", caption: "Many clients, few real connections" } },
           { heading: "4. Session state does not survive", body: "Because your next transaction may run on a different real connection, session settings, session advisory locks and LISTEN subscriptions do not stay with you. A single BEGIN to COMMIT still works." },
           { heading: "5. Use the right URL for each job", body: "Runtime queries go through the pooler. Migrations use a direct connection, because they need session features." },
         ],

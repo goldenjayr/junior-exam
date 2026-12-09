@@ -1,4 +1,5 @@
 import { richEntries } from "./entries.ts";
+import { moreEntries } from "./entries-more.ts";
 import { harvested } from "./harvested.ts";
 import { slugify } from "./harvest.ts";
 import type { GlossaryEntry } from "./types.ts";
@@ -10,8 +11,11 @@ const generic = new Set(
     "proximity padding margin placeholder validation pending effect runtime edge failure fault convention revert formatter blocking " +
     "timeout pipeline artifact container kernel streaming handoff passage chunk rubric metering binding chain drain tick compile mutate " +
     "shallow partition isolation consistency availability retention bottleneck relation select include token worker decision happy " +
+    "bind burst cursor group map memo never peer this undefined finally typeof track shell spread spring inert grain jank easing drift " +
     "setter provider top level commit root cause pull request unit mock").split(" ")
 );
+
+for (const t of ["root cause", "top level"]) generic.add(t);
 
 const byTerm = new Map<string, GlossaryEntry>();
 
@@ -21,19 +25,21 @@ for (const h of harvested) {
     slug,
     term: h.term,
     aliases: h.aliases,
+    exact: [],
     short: h.short,
     lessons: h.lessons,
     autoLink: !generic.has(h.term.toLowerCase()),
   });
 }
 
-for (const r of richEntries) {
+for (const r of [...richEntries, ...moreEntries]) {
   const slug = slugify(r.term);
   const lessonsFrom = [...(byTerm.get(slug)?.lessons ?? [])];
   byTerm.set(slug, {
     slug,
     term: r.term,
     aliases: r.aliases ?? [],
+    exact: r.exact ?? [],
     short: r.short,
     eli5: r.eli5,
     analogy: r.analogy,
@@ -41,7 +47,7 @@ for (const r of richEntries) {
     mistakes: r.mistakes,
     related: (r.related ?? []).map(slugify),
     lessons: lessonsFrom,
-    autoLink: true,
+    autoLink: r.underline !== false,
   });
 }
 

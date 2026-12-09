@@ -71,6 +71,13 @@ import SkipLocked from "@/components/quiz/diagrams/SkipLocked";
 import TxnAbort from "@/components/quiz/diagrams/TxnAbort";
 import RelationOnDelete from "@/components/quiz/diagrams/RelationOnDelete";
 import CompositeUnique from "@/components/quiz/diagrams/CompositeUnique";
+import RlsGate from "@/components/quiz/diagrams/RlsGate";
+import UsingWithCheck from "@/components/quiz/diagrams/UsingWithCheck";
+import SupabaseKeys from "@/components/quiz/diagrams/SupabaseKeys";
+import PoolerModes from "@/components/quiz/diagrams/PoolerModes";
+import ProfilesTrigger from "@/components/quiz/diagrams/ProfilesTrigger";
+import TeamPolicy from "@/components/quiz/diagrams/TeamPolicy";
+import { PasswordHashing, TlsHandshake, ClickjackingFlow, PhishingFlow, LockfileInstall, OnConflict, SubqueryFlow, CronFlow, DebugLoop, TyposquatFlow, UtcTimes, FocusVisible, JsErrors, NanFlow, PrismaQueries, RegexFlow, RefactorSafety, IdorFlow, TenantIsolation, LeaseFencing, FloatVsDecimal, EvalLoop, SupabaseClientRows, SqlInjection, XssFlow, CsrfFlow, CorsFlow, OauthFlow, SessionCookie, WebhookFlow, OrmLayers, CacheAside, Failover, MigrateFlow, JwtAnatomy, PromiseStates, ServerlessScaling, CspAllowlist, HttpExchange, LatencyThroughput, DeliveryGuarantees, VmVsContainer } from "@/components/quiz/diagrams/GlossaryFlows";
 import PoolPileup from "@/components/quiz/diagrams/PoolPileup";
 import RenderTimeline from "@/components/quiz/diagrams/RenderTimeline";
 import HydrationTimeline from "@/components/quiz/diagrams/HydrationTimeline";
@@ -216,6 +223,54 @@ export const quizDiagrams: Record<
   "encoding-sizes": EncodingSizes,
   "schema-compat": SchemaCompat,
   "service-comms": ServiceComms,
+  "rls-gate": RlsGate,
+  "using-with-check": UsingWithCheck,
+  "supabase-keys": SupabaseKeys,
+  "pooler-modes": PoolerModes,
+  "profiles-trigger": ProfilesTrigger,
+  "team-policy": TeamPolicy,
+  "sql-injection": SqlInjection,
+  "xss-flow": XssFlow,
+  "csrf-flow": CsrfFlow,
+  "cors-flow": CorsFlow,
+  "oauth-flow": OauthFlow,
+  "session-cookie": SessionCookie,
+  "webhook-flow": WebhookFlow,
+  "orm-layers": OrmLayers,
+  "cache-aside": CacheAside,
+  "failover": Failover,
+  "migrate-flow": MigrateFlow,
+  "jwt-anatomy": JwtAnatomy,
+  "promise-states": PromiseStates,
+  "serverless-scaling": ServerlessScaling,
+  "csp-allowlist": CspAllowlist,
+  "http-exchange": HttpExchange,
+  "latency-throughput": LatencyThroughput,
+  "delivery-guarantees": DeliveryGuarantees,
+  "vm-vs-container": VmVsContainer,
+  "idor-flow": IdorFlow,
+  "tenant-isolation": TenantIsolation,
+  "lease-fencing": LeaseFencing,
+  "float-vs-decimal": FloatVsDecimal,
+  "eval-loop": EvalLoop,
+  "supabase-client-rows": SupabaseClientRows,
+  "password-hashing": PasswordHashing,
+  "tls-handshake": TlsHandshake,
+  "clickjacking-flow": ClickjackingFlow,
+  "phishing-flow": PhishingFlow,
+  "lockfile-install": LockfileInstall,
+  "on-conflict": OnConflict,
+  "subquery-flow": SubqueryFlow,
+  "cron-flow": CronFlow,
+  "debug-loop": DebugLoop,
+  "typosquat-flow": TyposquatFlow,
+  "utc-times": UtcTimes,
+  "focus-visible": FocusVisible,
+  "js-errors": JsErrors,
+  "nan-flow": NanFlow,
+  "prisma-queries": PrismaQueries,
+  "regex-flow": RegexFlow,
+  "refactor-safety": RefactorSafety,
 };
 
 export function getQuizDiagram(key: string) {

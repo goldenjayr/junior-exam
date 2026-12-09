@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { glossary, getEntry } from "@/lib/glossary";
 import { getLesson, getTrack } from "@/lib/learn";
+import { glossaryVisual } from "@/lib/glossary/visual";
+import QuizIllustration from "@/components/quiz/QuizIllustration";
 import { CopyBrief } from "@/components/learn/CopyBrief";
 
 type Params = Promise<{ slug: string }>;
@@ -27,6 +29,7 @@ export default async function GlossaryTermPage({ params }: { params: Params }) {
     const r = getEntry(s);
     return r ? [r] : [];
   });
+  const diagram = glossaryVisual(e);
   const prompt = `Explain "${e.term}" to a complete beginner, with a real-world analogy and one small example. Then ask me two questions to check I understood.`;
 
   return (
@@ -47,6 +50,12 @@ export default async function GlossaryTermPage({ params }: { params: Params }) {
             <p className="text-xs font-bold uppercase tracking-widest text-sky-700 dark:text-sky-300">In plain words</p>
             <p className="mt-2 max-w-[60ch] text-lg leading-relaxed text-pretty">{e.eli5}</p>
           </section>
+        )}
+
+        {diagram && (
+          <div className="mt-6">
+            <QuizIllustration illustration={diagram} />
+          </div>
         )}
 
         {e.analogy && (
