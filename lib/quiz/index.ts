@@ -19,6 +19,7 @@ import { nextjsQuestions } from "./bank/nextjs.ts";
 import { nodejsQuestions } from "./bank/nodejs.ts";
 import { postgresqlQuestions } from "./bank/postgresql.ts";
 import { prismaQuestions } from "./bank/prisma.ts";
+import { supabaseQuestions } from "./bank/supabase.ts";
 import { pythonQuestions } from "./bank/python.ts";
 import { reactQuestions } from "./bank/react.ts";
 import { tailwindQuestions } from "./bank/tailwind.ts";
@@ -40,6 +41,7 @@ export const quizTopics = [
   "nodejs",
   "postgresql",
   "prisma",
+  "supabase",
   "python",
   "architecture",
   "nextjs",
@@ -81,6 +83,7 @@ export const quizQuestions: QuizQuestion[] = [
   ...aiShippingQuestions,
   ...webSecurityQuestions,
   ...authFlowsQuestions,
+  ...supabaseQuestions,
 ].map((q) => {
   const explainIllustration = q.explainIllustration ?? explainDiagrams.get(q.id);
   return explainIllustration ? { ...q, explainIllustration } : q;

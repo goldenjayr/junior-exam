@@ -72,13 +72,31 @@ export const questionOverrides: Record<number, TagOverride> = {
   // postgresql
   213: o(undefined, "spot-the-flaw"),
   214: o(undefined, "spot-the-flaw"),
-  216: o(undefined, "spot-the-flaw"),
+  216: o(["data", "authn-authz"], "spot-the-flaw"),
   221: o(undefined, "spot-the-flaw"),
   223: o(["data", "queues-async"]),
   224: o(["data", "release-engineering"], "spot-the-flaw"),
   227: o(["data", "queues-async"]),
   234: o(undefined, "spot-the-flaw"),
   235: o(undefined, "spot-the-flaw"),
+  // cross-topic review: database, auth and reliability items that belong to more than one domain
+  241: o(["data", "architecture"]),
+  251: o(["data", "architecture"]),
+  253: o(["data", "multi-tenancy"]),
+  337: o(["architecture", "data"]),
+  341: o(["architecture", "authn-authz"]),
+  587: o(["architecture", "data"]),
+  434: o(["architecture", "data", "queues-async"]),
+  435: o(["architecture", "data", "queues-async"]),
+  466: o(["architecture", "queues-async"]),
+  467: o(["architecture", "queues-async", "observability"]),
+  538: o(["agentic-workflow", "data"]),
+  413: o(["agentic-workflow", "data"]),
+  560: o(["ai-systems", "security", "authn-authz"]),
+  572: o(["security", "authn-authz", "config-env"]),
+  510: o(["languages", "observability", "multi-tenancy"]),
+  511: o(["observability", "security", "queues-async"]),
+  503: o(["incident-response", "release-engineering", "data"]),
 };
 
 /** Keyed `track/lesson`. Level defaults to "mid"; the track decides the default domain. */
