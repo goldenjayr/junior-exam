@@ -1,7 +1,7 @@
 // Run with: npm test
 import assert from "node:assert";
 import test from "node:test";
-import { parseQuizPrompt } from "./prompt.ts";
+import { parseQuizPrompt, questionLine } from "./prompt.ts";
 
 test("parseQuizPrompt returns plain text when no fences", () => {
   assert.deepStrictEqual(parseQuizPrompt("Just a question?"), [
@@ -32,4 +32,10 @@ test("splitLead keeps the last paragraph as the question", async () => {
   assert.deepStrictEqual(s.question, "What runs out first?");
   assert.deepStrictEqual(bulletItems(s.context[1]), ["20 connections each", "40 ms per query"]);
   assert.strictEqual(bulletItems(s.context[0]), null);
+});
+
+test("questionLine keeps only the final question, past scenario and code", () => {
+  assert.equal(questionLine("Short question?"), "Short question?");
+  assert.equal(questionLine("A service runs 500 workers.\n\n- one\n- two\n\nWhat stops it?"), "What stops it?");
+  assert.equal(questionLine("Look:\n```js\nx()\n```\nWhy does it fail?"), "Why does it fail?");
 });
