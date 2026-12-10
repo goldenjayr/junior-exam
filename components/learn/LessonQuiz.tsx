@@ -6,8 +6,7 @@ import FeedbackBurst from "@/components/quiz/FeedbackBurst";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import { correctCount, hasAnswerValue, lockAnswer, setAnswer, type Answers } from "@/lib/quiz/session";
 import { formatCorrectAnswer } from "@/lib/quiz/reveal";
-import { splitLead } from "@/lib/quiz/prompt";
-import GlossaryText from "@/components/glossary/GlossaryText";
+import ResultList from "@/components/quiz/ResultList";
 import { withSessionShuffledChoices } from "@/lib/quiz/choice-order";
 import type { QuizQuestion } from "@/lib/quiz/types";
 
@@ -17,9 +16,6 @@ import type { QuizQuestion } from "@/lib/quiz/types";
  */
 // ponytail: in-memory only; persist per-question history when spaced review is built.
 const noop = () => () => {};
-
-/** The question line of a prompt, without its setup or any code, for the score list. */
-const shortQuestion = (q: QuizQuestion) => splitLead(q.prompt.replace(/```[\s\S]*?```/g, "")).question.split("\n")[0];
 
 export function LessonQuiz({
   questions: given,
@@ -88,30 +84,19 @@ export function LessonQuiz({
             ? "All correct. Come back in a few days and try again: remembering it later is what counts."
             : "Open the ones you missed to see why, then try again."}
         </p>
-        <ul className="mt-4 space-y-2 text-sm">
-          {questions.map((x) => {
-            const ok = Boolean(answers[x.id]?.graded?.correct);
-            return (
-              <li key={x.id} className="flex gap-2">
-                <span aria-hidden className={`font-bold ${ok ? "text-emerald-700 dark:text-emerald-400" : "text-red-700 dark:text-red-400"}`}>
-                  {ok ? "✓" : "✕"}
-                </span>
-                <span className="min-w-0 flex-1 text-pretty">
-                  <span className="sr-only">{ok ? "Right: " : "Missed: "}</span>
-                  <GlossaryText text={shortQuestion(x)} />
-                  {!ok && (
-                    <>
-                      {" "}
-                      <a href={`/understand/${x.id}`} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2 hover:text-foreground">
-                        See why<span className="sr-only"> (opens in a new tab)</span>
-                      </a>
-                    </>
-                  )}
-                </span>
-              </li>
-            );
-          })}
-        </ul>
+        <div className="mt-4">
+          <ResultList
+            questions={questions}
+            status={(x) => (answers[x.id]?.graded?.correct ? "right" : "missed")}
+            action={(x, st) =>
+              st === "missed" && (
+                <a href={`/understand/${x.id}`} target="_blank" rel="noopener" className="font-semibold underline underline-offset-2 hover:text-foreground">
+                  See why<span className="sr-only"> (opens in a new tab)</span>
+                </a>
+              )
+            }
+          />
+        </div>
         <div className="mt-4 flex flex-wrap gap-2">
           <button type="button" onClick={restart} className={secondary}>
             Try again
