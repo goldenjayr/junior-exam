@@ -64,3 +64,68 @@ the broader searches were fetched and inspected.
 - Rejected: gating the walkthrough until the check is answered (punishes skimmers and re-readers);
   saving results (belongs with spaced review, not built).
 - The one bold move: the quick check interrupting the walkthrough mid-way.
+
+## Live team quiz on /live and /live/join (2026-12-10)
+
+Extension of the incumbent system (Geist, neutral tokens, card/border style, foreground-filled
+primary buttons). Still no PRODUCT.md or DESIGN.md; Impeccable `context` allowed a scoped
+extension. Recommended follow-up remains Impeccable `init`.
+
+Brief: subject, a Kahoot-style live quiz over the existing question bank; audience, teammates
+practising engineering knowledge together, often on a video call; job, get everyone into one
+timed round fast and make "who got it right" obvious after each question.
+
+### References (Pablooo)
+
+| App / screen | Borrow | Don't copy |
+| --- | --- | --- |
+| XChat — set nickname | One field, one line of help saying who sees the name | Pill input, back-button chrome |
+| Aurascope — leaderboard | Rank, name, score in one row; score right-aligned in tabular figures | Monospace everything, coloured rank numbers, card per row |
+| Flouze — true/false feedback | Verdict word first and large, then the short "why" | Mascot hand, coins, swipe-to-continue, neon green |
+| Passporter — invite | The share link in a field with a copy action right beside it | Illustration circle, tinted panel around it |
+| Flouze — level complete | One big score, then the breakdown underneath | Sunburst background, stars |
+
+Pablooo was reachable; five screenshots from three unfiltered searches were fetched and inspected.
+
+### Decisions
+- The one bold move: the lobby PIN set huge in Geist Mono (clamp 3.5–8rem), split 3+3 so it
+  can be read aloud across a room or a video call.
+- Answer options carry a letter badge (A–D) on both the host screen and the phone, so remote
+  players can say "B" out loud; colour is never the only signal. No Kahoot shapes or colours.
+- Phones show the full question and option text (unlike Kahoot): teammates on a call may not
+  see the shared screen clearly.
+- Right answers: emerald border + the word "Correct"; vote counts as numbers plus a bar.
+- Segmented controls use `text-subtle` for unselected options: the shared `switcher-fg` grey is
+  3.97:1 on `switcher-bg` and failed axe.
+- Rejected: QR code on the lobby (needs a dependency; the copy-link + PIN covers it), streak
+  bonus (Kahoot classic doesn't award one), partial credit on multi-select (all-or-nothing via the
+  existing grader).
+
+### Critique runs (Impeccable, dual-agent)
+- Run 1: 26/40. Fixed: phone answers below the fold (sticky clock, collapsed long prompts), invisible
+  dark-mode vote bars, no End game / host-left state, small host type, flat verdict.
+- Run 2: 29/40. Fixed: reveal shows only the question line, multi-select % of voters not picks, lobby
+  "Cancel game", "Ended early, after N of M", stale countdown flash, white-on-emerald contrast
+  (now emerald-700), reveal heading overflow.
+- Run 3 (final): 29/40, detector clean. Fixed after: inline code rendered via GlossaryText on reveal,
+  options and explanations; collapsible code on the reveal; multi-select toggle race.
+- Open (follow-ups): ending celebration + "what we missed" recap + play again; larger host type and a
+  QR code for downscaled screen shares; fuller phone answer pad and hiding the footer mid-game;
+  removing a player from the lobby.
+
+### Game options (names reveal, scoring, order)
+- One three-way choice instead of two checkboxes: "show who picked what" only makes sense if names are shown,
+  so Off / Who got it right / Who picked what is a single radio group with a thumbnail of the reveal.
+- Picks show as letter badges on each name (visible on a screen share without hover); pointing or tapping links
+  a name to its answer and back. Tap pins, for touch and keyboard.
+- Players are told in the lobby what the host's screen will reveal about them, in every mode.
+- Rejected: remembering options between games (localStorage + hydration effect for little gain), auto-advance,
+  hiding the question text on phones, partial credit. Open: change options from the lobby; "hide names" mid-game.
+
+### All question types live
+- Reuse the practice answer inputs on the phone (controlled value/onChange) with one sticky Submit; no new input UIs.
+- One reveal board for every type: rows = options (choice), grouped typed answers (model answer first, 4 wrong
+  groups, "N other answers"), the right order (bars = placed this step), or the right pairs (bars = matched).
+- Order items and match targets are always shuffled, whatever the shuffle option; hotspot labels never leave the host.
+- Typing gets 1.5× time, ordering/matching 2×; a started-but-unsent answer is sent in the last second.
+- Open: hide wrong typed answers on the shared screen; larger host code; labelled match columns; partial credit.

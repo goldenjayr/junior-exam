@@ -8,7 +8,7 @@
     "start": "next start",
     "lint": "eslint",
     "check": "tsc --noEmit && eslint && npm test",
-    "test": "node --test lib/tags.test.ts lib/glossary/glossary.test.ts lib/quiz/bank-integrity.test.ts lib/learn/learn.test.ts lib/submit-email.test.ts lib/runner.test.ts lib/quiz/grade.test.ts lib/quiz/session.test.ts lib/quiz/prompt.test.ts lib/quiz/illustration.test.ts lib/quiz/diagrams.test.ts lib/quiz/choice-order.test.ts lib/time-attack.test.ts lib/shuffle.test.ts lib/cheat.test.ts lib/sql-runner.test.ts lib/sql-schema.test.ts lib/typescript-runner.test.ts lib/prisma-schema.test.ts lib/python-runner.test.ts lib/random-exam.test.ts lib/playground.test.ts lib/system-design/predicates.test.ts lib/system-design/validate.test.ts lib/system-design/challenges.test.ts lib/system-design/solutions.test.ts lib/system-design/soft-defaults.test.ts lib/system-design/explanations.test.ts lib/system-design/loopholes.test.ts lib/system-design/report.test.ts public/python-worker.test.js",
+    "test": "node --test lib/tags.test.ts lib/glossary/glossary.test.ts lib/quiz/bank-integrity.test.ts lib/learn/learn.test.ts lib/submit-email.test.ts lib/runner.test.ts lib/quiz/grade.test.ts lib/quiz/session.test.ts lib/quiz/prompt.test.ts lib/quiz/illustration.test.ts lib/quiz/diagrams.test.ts lib/quiz/choice-order.test.ts lib/time-attack.test.ts lib/shuffle.test.ts lib/cheat.test.ts lib/sql-runner.test.ts lib/sql-schema.test.ts lib/typescript-runner.test.ts lib/prisma-schema.test.ts lib/python-runner.test.ts lib/random-exam.test.ts lib/playground.test.ts lib/system-design/predicates.test.ts lib/system-design/validate.test.ts lib/system-design/challenges.test.ts lib/system-design/solutions.test.ts lib/system-design/soft-defaults.test.ts lib/system-design/explanations.test.ts lib/system-design/loopholes.test.ts lib/system-design/report.test.ts lib/live/game.test.ts public/python-worker.test.js",
     "glossary": "node --experimental-strip-types scripts/gen-glossary.ts",
     "postinstall": "node scripts/copy-pglite-assets.mjs"
   },
@@ -18,6 +18,7 @@
     "@codemirror/lang-sql": "^6.10.0",
     "@codemirror/language": "^6.12.4",
     "@electric-sql/pglite": "^0.5.4",
+    "@supabase/supabase-js": "^2.120.0",
     "@uiw/codemirror-theme-dracula": "^4.25.11",
     "@uiw/codemirror-theme-github": "^4.25.11",
     "@uiw/codemirror-theme-vscode": "^4.25.11",

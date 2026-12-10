@@ -100,6 +100,19 @@ export default function Home() {
             </p>
           </Link>
           <Link
+            href="/live"
+            className="group rounded-2xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-violet-400 hover:shadow-lg hover:shadow-[var(--violet-glow)]"
+          >
+            <span className="text-2xl">🏁</span>
+            <h2 className="mt-3 text-lg font-bold group-hover:text-violet-600">
+              Live Team Quiz →
+            </h2>
+            <p className="mt-1 text-sm text-muted">
+              Host a timed quiz on a shared screen. Teammates join with a PIN and
+              a nickname and race to answer.
+            </p>
+          </Link>
+          <Link
             href="/system-design"
             className="group rounded-2xl border border-border bg-card p-6 transition-all duration-200 hover:-translate-y-1 hover:border-cyan-400 hover:shadow-lg hover:shadow-cyan-500/15"
           >
