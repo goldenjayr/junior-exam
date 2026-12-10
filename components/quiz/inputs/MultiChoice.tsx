@@ -1,5 +1,4 @@
 "use client";
-import GlossaryText from "@/components/glossary/GlossaryText";
 import type { AnswerValue, Labeled } from "@/lib/quiz/types";
 
 export default function MultiChoice({
@@ -48,7 +47,8 @@ export default function MultiChoice({
             >
               {on ? "✓" : ""}
             </span>
-            <GlossaryText text={o.label} />
+            {/* Plain text: a glossary term here would be a control inside the answer button. */}
+            {o.label}
           </button>
         );
       })}

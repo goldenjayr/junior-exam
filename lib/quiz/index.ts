@@ -20,6 +20,7 @@ import { nodejsQuestions } from "./bank/nodejs.ts";
 import { postgresqlQuestions } from "./bank/postgresql.ts";
 import { prismaQuestions } from "./bank/prisma.ts";
 import { supabaseQuestions } from "./bank/supabase.ts";
+import { cloudQuestions } from "./bank/cloud.ts";
 import { pythonQuestions } from "./bank/python.ts";
 import { reactQuestions } from "./bank/react.ts";
 import { tailwindQuestions } from "./bank/tailwind.ts";
@@ -64,6 +65,7 @@ export const quizQuestions: QuizQuestion[] = [
   ...webSecurityQuestions,
   ...authFlowsQuestions,
   ...supabaseQuestions,
+  ...cloudQuestions,
 ].map((q) => {
   if (q.explainIllustration && explainDiagrams.has(q.id))
     throw new Error(`q${q.id} has an inline explain diagram and one in explain-diagrams.ts`);

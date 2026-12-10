@@ -1,9 +1,42 @@
+import type { ReactNode } from "react";
 import GlossaryText from "@/components/glossary/GlossaryText";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import type { Explainer } from "@/lib/learn/types";
 
 /** Beginner-first walkthrough: plain-words summary, numbered steps with pictures, jargon, mistakes. */
-export function ExplainerView({ explainer: e }: { explainer: Explainer }) {
+export function ExplainerView({
+  explainer: e,
+  checkpoint,
+}: {
+  explainer: Explainer;
+  /** Shown between steps: after step `afterStep` (1-based), before the next one. */
+  checkpoint?: { afterStep: number; node: ReactNode };
+}) {
+  const split = checkpoint && checkpoint.afterStep < e.steps.length ? checkpoint.afterStep : e.steps.length;
+  const step = (s: Explainer["steps"][number], i: number) => (
+    <li key={s.heading} id={`step-${i + 1}`} className="scroll-mt-6 rounded-2xl border border-border bg-card p-5">
+      <div className="flex items-start gap-3">
+        <span
+          aria-hidden
+          className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background"
+        >
+          {i + 1}
+        </span>
+        <div className="min-w-0 flex-1">
+          <h3 className="text-lg font-bold text-balance">{s.heading.replace(/^\d+\.\s*/, "")}</h3>
+          <p className="mt-2 max-w-[62ch] leading-relaxed text-pretty"><GlossaryText text={s.body} /></p>
+        </div>
+      </div>
+      {s.diagram && (
+        <div className="mt-4">
+          <QuizIllustration
+            bleed="card"
+            illustration={{ kind: "svg", diagram: s.diagram.key, alt: s.diagram.alt, caption: s.diagram.caption }}
+          />
+        </div>
+      )}
+    </li>
+  );
   return (
     <div className="space-y-8">
       <div className="rounded-2xl border border-sky-300/60 bg-sky-500/10 p-5 dark:border-sky-700/60">
@@ -11,32 +44,16 @@ export function ExplainerView({ explainer: e }: { explainer: Explainer }) {
         <p className="mt-2 max-w-[60ch] text-lg leading-relaxed text-pretty"><GlossaryText text={e.eli5} /></p>
       </div>
 
-      <ol className="space-y-6">
-        {e.steps.map((s, i) => (
-          <li key={s.heading} className="rounded-2xl border border-border bg-card p-5">
-            <div className="flex items-start gap-3">
-              <span
-                aria-hidden
-                className="mt-0.5 flex size-7 shrink-0 items-center justify-center rounded-full bg-foreground text-sm font-bold text-background"
-              >
-                {i + 1}
-              </span>
-              <div className="min-w-0 flex-1">
-                <h3 className="text-lg font-bold text-balance">{s.heading.replace(/^\d+\.\s*/, "")}</h3>
-                <p className="mt-2 max-w-[62ch] leading-relaxed text-pretty"><GlossaryText text={s.body} /></p>
-              </div>
-            </div>
-            {s.diagram && (
-              <div className="mt-4">
-                <QuizIllustration
-                  bleed="card"
-                  illustration={{ kind: "svg", diagram: s.diagram.key, alt: s.diagram.alt, caption: s.diagram.caption }}
-                />
-              </div>
-            )}
-          </li>
-        ))}
-      </ol>
+      <ol className="space-y-6">{e.steps.slice(0, split).map(step)}</ol>
+
+      {checkpoint && split < e.steps.length && (
+        <>
+          {checkpoint.node}
+          <ol start={split + 1} className="space-y-6">
+            {e.steps.slice(split).map((s, i) => step(s, i + split))}
+          </ol>
+        </>
+      )}
 
       <section>
         <h3 className="text-sm font-bold uppercase tracking-widest text-muted">Jargon, decoded</h3>

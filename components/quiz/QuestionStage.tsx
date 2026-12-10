@@ -32,6 +32,7 @@ export default function QuestionStage({
   showHint,
   tagsVisible,
   session = [],
+  bare = false,
 }: {
   question: QuizQuestion;
   index: number;
@@ -44,11 +45,13 @@ export default function QuestionStage({
   tagsVisible?: boolean;
   /** The questions in this run, so a case study can say "part k of n". */
   session?: QuizQuestion[];
+  /** Hide the counter and difficulty/topic/type chips, for a lone question embedded in a page. */
+  bare?: boolean;
 }) {
   const part = scenarioPart(question, session);
   return (
     <div className="animate-fade-up rounded-2xl border border-border bg-card p-6 sm:p-8">
-      <div className="mb-4 flex flex-wrap items-center gap-2">
+      {!bare && <div className="mb-4 flex flex-wrap items-center gap-2">
         <span className="text-xs font-bold uppercase tracking-widest text-muted-fg">
           Question {index + 1} / {total}
         </span>
@@ -63,8 +66,8 @@ export default function QuestionStage({
         <span className="rounded-full bg-background px-2.5 py-0.5 text-[11px] font-bold uppercase text-muted">
           {question.type}
         </span>
-      </div>
-      <TagChips tags={questionTags(question)} visible={tagsVisible} reserve className="mb-3" />
+      </div>}
+      {!bare && <TagChips tags={questionTags(question)} visible={tagsVisible} reserve className="mb-3" />}
       {question.scenario && scenarios[question.scenario] ? (
         <section aria-label="Case study" className="mb-5 mt-2 border-b border-border pb-4">
           <p className="text-xs font-semibold text-muted-fg">

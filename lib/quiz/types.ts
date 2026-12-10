@@ -17,6 +17,7 @@ export const quizTopics = [
   "architecture",
   "nextjs",
   "devops",
+  "cloud",
   "rendering",
   "uiux",
   "ai",

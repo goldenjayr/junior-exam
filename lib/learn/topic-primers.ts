@@ -185,6 +185,18 @@ export const topicPrimers: Record<QuizTopic, TopicPrimer> = {
     ],
     practice: "Write down how you would undo your last deploy in under two minutes.",
   },
+  cloud: {
+    title: "Cloud fundamentals",
+    eli5: "The cloud is renting computers, storage and ready-made services from a provider instead of buying your own. The provider keeps the machines running; you decide what runs on them and who may use it.",
+    analogy: "Renting a flat: the landlord keeps the building standing, but locking your own door is up to you.",
+    ideas: [
+      { heading: "Shared responsibility", body: "The provider secures the data centers and its services. Your data, settings and permissions are yours to secure." },
+      { heading: "Identity and least privilege", body: "Every person and program gets an identity with only the permissions it needs, ideally through short-lived credentials rather than stored keys." },
+      { heading: "Private by default", body: "Buckets, databases and servers stay private. Networks, security groups and signed URLs let in only what is needed." },
+      { heading: "Scale and survive", body: "Run copies in more than one availability zone, scale on the real bottleneck, and remember that idle resources still cost money." },
+    ],
+    practice: "Draw your app's request path from the browser to the database, and mark which pieces face the internet and which permissions each one holds.",
+  },
   rendering: {
     title: "Rendering strategies",
     eli5: "Rendering is when and where a page's HTML is made: ahead of time, on each request, or in the browser. The choice decides speed, freshness and cost.",

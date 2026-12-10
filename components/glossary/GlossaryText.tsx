@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { segment } from "@/lib/glossary/match";
 import type { GlossaryEntry } from "@/lib/glossary/types";
 
@@ -23,7 +23,7 @@ function Term({ entry, children }: { entry: GlossaryEntry; children: string }) {
     };
   }, [shown]);
 
-  // A span, not a button: terms also sit inside answer buttons, and buttons cannot nest.
+  // A span, not a button: terms can sit inside draggable rows and other non-button containers.
   const act = (e: { stopPropagation(): void; preventDefault(): void }, fn: () => void) => {
     e.stopPropagation();
     e.preventDefault();
@@ -66,8 +66,10 @@ function Term({ entry, children }: { entry: GlossaryEntry; children: string }) {
   );
 }
 
-/** Text with glossary words made clickable. Plain strings only; code stays untouched. */
-export default function GlossaryText({ text }: { text: string }) {
+/** `code` and ``code with ` inside``, as in the bank's text. Every string has balanced backticks. */
+const INLINE_CODE = /``\s?([\s\S]+?)\s?``|`([^`]+)`/g;
+
+function Linked({ text }: { text: string }) {
   return (
     <>
       {segment(text).map((p, i) =>
@@ -81,4 +83,21 @@ export default function GlossaryText({ text }: { text: string }) {
       )}
     </>
   );
+}
+
+/** Text with glossary words made clickable and backticked spans shown as code (never linked). */
+export default function GlossaryText({ text }: { text: string }) {
+  const parts: ReactNode[] = [];
+  let at = 0;
+  for (const m of text.matchAll(INLINE_CODE)) {
+    if (m.index > at) parts.push(<Linked key={at} text={text.slice(at, m.index)} />);
+    parts.push(
+      <code key={m.index} className="rounded bg-chip px-1 py-0.5 font-mono text-[0.9em]">
+        {m[1] ?? m[2]}
+      </code>
+    );
+    at = m.index + m[0].length;
+  }
+  if (at < text.length) parts.push(<Linked key={at} text={text.slice(at)} />);
+  return <>{parts}</>;
 }

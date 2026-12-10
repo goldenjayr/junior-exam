@@ -5,6 +5,8 @@ import { tracks, getTrack, getLesson, lessonKey, practiceHref } from "@/lib/lear
 import { CopyBrief } from "@/components/learn/CopyBrief";
 import { LearnedToggle } from "@/components/learn/progress";
 import { ExplainerView } from "@/components/learn/ExplainerView";
+import { LessonQuiz } from "@/components/learn/LessonQuiz";
+import { lessonPractice } from "@/lib/learn/practice";
 import QuizIllustration from "@/components/quiz/QuizIllustration";
 import { lessonDiagram } from "@/lib/learn/diagrams";
 import { TagChips } from "@/components/tags/TagChips";
@@ -53,6 +55,7 @@ export default async function LessonPage({ params }: { params: Params }) {
   const next = t.lessons[idx + 1];
   const diagram = lessonDiagram(t.slug, l.slug);
   const related = (l.related ?? []).map((s) => getLesson(t.slug, s)).filter((x) => x !== undefined);
+  const practice = lessonPractice(l);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
@@ -85,7 +88,25 @@ export default async function LessonPage({ params }: { params: Params }) {
         {l.explainer && (
           <section className="mt-10">
             <h2 className="mb-4 text-xl font-bold">Start here: the beginner walkthrough</h2>
-            <ExplainerView explainer={l.explainer} />
+            <ExplainerView
+              explainer={l.explainer}
+              checkpoint={
+                practice.check
+                  ? {
+                      afterStep: practice.checkAfterStep,
+                      node: (
+                        <section aria-labelledby="quick-check" className="border-l-2 border-blue-500 pl-4 sm:pl-5">
+                          <h3 id="quick-check" className="text-lg font-bold">Quick check</h3>
+                          <p className="mb-4 mt-1 text-sm text-pretty text-muted">
+                            Try this before reading on. Getting it wrong now is fine: it makes the next steps stick.
+                          </p>
+                          <LessonQuiz questions={[practice.check]} continueHref={`#step-${practice.checkAfterStep + 1}`} />
+                        </section>
+                      ),
+                    }
+                  : undefined
+              }
+            />
           </section>
         )}
 
@@ -129,24 +150,21 @@ export default async function LessonPage({ params }: { params: Params }) {
           </ul>
         </section>
 
-        <section className="mt-10 flex flex-wrap items-center gap-3 rounded-2xl border border-border bg-card p-5">
-          <div className="mr-auto">
-            <h2 className="font-bold">Check yourself</h2>
-            <p className="text-sm text-muted">
-              {l.quizIds?.length
-                ? `${l.quizIds.length} practice question${l.quizIds.length > 1 ? "s" : ""} — instant feedback, no signup.`
-                : "Explain this concept to a teammate in two sentences."}
-            </p>
+        <section aria-labelledby="check-yourself" className="mt-12">
+          <h2 id="check-yourself" className="text-xl font-bold">Check yourself</h2>
+          <p className="mt-1 text-sm text-pretty text-muted">
+            {practice.quiz.length
+              ? `${practice.quiz.length} question${practice.quiz.length > 1 ? "s" : ""} on this lesson. Answer from memory, then check.`
+              : "Explain this concept to a teammate in two sentences."}
+          </p>
+          {practice.quiz.length > 0 && (
+            <div className="mt-4">
+              <LessonQuiz questions={practice.quiz} fullQuizHref={l.quizIds?.length ? practiceHref(l.quizIds) : undefined} />
+            </div>
+          )}
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <LearnedToggle id={lessonKey(t.slug, l.slug)} />
           </div>
-          {l.quizIds?.length ? (
-            <Link
-              href={practiceHref(l.quizIds)}
-              className="rounded-xl bg-foreground px-4 py-2 text-sm font-semibold text-background hover:opacity-90"
-            >
-              Practice →
-            </Link>
-          ) : null}
-          <LearnedToggle id={lessonKey(t.slug, l.slug)} />
         </section>
 
         {related.length > 0 && (

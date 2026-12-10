@@ -84,3 +84,18 @@ test("practice quiz links point at real questions and their counts are true", ()
       }
     }
 });
+
+test("in-lesson practice uses every linked question once, with the quick check mid-walkthrough", async () => {
+  const { lessonPractice } = await import("./practice.ts");
+  const rank = { easy: 0, medium: 1, hard: 2 };
+  for (const t of tracks)
+    for (const l of t.lessons) {
+      const p = lessonPractice(l);
+      const ids = [...(p.check ? [p.check.id] : []), ...p.quiz.map((q) => q.id)];
+      assert.deepEqual([...ids].sort(), [...(l.quizIds ?? [])].sort(), `${t.slug}/${l.slug}`);
+      if (!p.check) continue;
+      const steps = l.explainer!.steps.length;
+      assert.ok(p.checkAfterStep >= 1 && p.checkAfterStep < steps, `${t.slug}/${l.slug} check placement`);
+      for (const q of p.quiz) assert.ok(rank[p.check.difficulty] <= rank[q.difficulty], `${t.slug}/${l.slug} check is easiest`);
+    }
+});
