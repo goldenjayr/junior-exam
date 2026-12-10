@@ -37,6 +37,13 @@ export function splitLead(text: string): { context: string[]; question: string }
   return { context: paras.slice(0, -1), question: paras.at(-1) ?? "" };
 }
 
+/** The last paragraph of a prompt: the question itself, without the scenario or code. */
+export function questionLine(prompt: string): string {
+  const texts = parseQuizPrompt(prompt).flatMap((part) => (part.type === "code" || !part.text.trim() ? [] : [part.text]));
+  const last = texts.at(-1);
+  return last ? splitLead(last).question : prompt;
+}
+
 /** A paragraph whose every line starts with "- " is a bullet list. */
 export function bulletItems(paragraph: string): string[] | null {
   const lines = paragraph.split("\n").map((l) => l.trim());
