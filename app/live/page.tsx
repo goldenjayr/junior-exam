@@ -20,7 +20,7 @@ import {
 } from "@/components/live/parts";
 import { getQuizById } from "@/lib/quiz/index";
 import { questionLine } from "@/lib/quiz/prompt";
-import { quizPresets } from "@/lib/quiz/presets";
+import { presetCategories, quizPresets, type PresetCategory } from "@/lib/quiz/presets";
 import { shuffleArray, shuffleOrderIds } from "@/lib/shuffle";
 import {
   cleanName,
@@ -341,23 +341,10 @@ export default function LiveHostPage() {
             question against the clock, then sees who got it right.
           </p>
           <form onSubmit={createGame} className="mt-8 space-y-6">
-            <div>
-              <label htmlFor="preset" className="block font-medium">
-                Question set
-              </label>
-              <select
-                id="preset"
-                value={presetName}
-                onChange={(e) => setPresetName(e.target.value)}
-                className="mt-2 min-h-11 w-full rounded-lg border border-border-strong bg-card px-3"
-              >
-                {livePresets.map((p) => (
-                  <option key={p.name} value={p.name}>
-                    {p.name} ({p.live.length} questions)
-                  </option>
-                ))}
-              </select>
-            </div>
+            <fieldset>
+              <legend className="font-medium">Question set</legend>
+              <PresetPicker value={presetName} onChange={setPresetName} />
+            </fieldset>
             <fieldset>
               <legend className="font-medium">Questions</legend>
               <Segmented
@@ -577,6 +564,169 @@ export default function LiveHostPage() {
         </section>
       )}
     </main>
+  );
+}
+
+/** Same look as the admin "Quiz presets" dialog, but picks one set. */
+function PresetPicker({ value, onChange }: { value: string; onChange: (name: string) => void }) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const search = useRef<HTMLInputElement>(null);
+  const [query, setQuery] = useState("");
+  const [category, setCategory] = useState<PresetCategory | "all">("all");
+  const words = query.toLowerCase().split(/\s+/).filter(Boolean);
+  const shown = livePresets.filter((p) => {
+    const text = `${p.name} ${p.description} ${p.category}`.toLowerCase();
+    return (category === "all" || p.category === category) && words.every((w) => text.includes(w));
+  });
+  const current = livePresets.find((p) => p.name === value);
+  const pill = (active: boolean) =>
+    `shrink-0 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
+      active ? "bg-foreground text-background" : "border border-border-strong hover:bg-hover"
+    }`;
+
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          setQuery("");
+          setCategory("all");
+          dialog.current?.showModal();
+          search.current?.focus();
+        }}
+        className="mt-2 flex w-full items-center gap-4 rounded-xl border border-border bg-card p-4 text-left transition-colors hover:border-blue-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent"
+      >
+        <span className="min-w-0 flex-1">
+          <span className="block font-semibold">{current?.name ?? "Pick a question set"}</span>
+          {current && (
+            <>
+              <span className="mt-1 block text-pretty text-sm text-muted">{current.description}</span>
+              <span className="mt-2 block text-xs text-muted-fg">
+                {current.category} · {current.live.length} questions
+              </span>
+            </>
+          )}
+        </span>
+        <span className="shrink-0 text-sm font-semibold text-blue-600 dark:text-blue-400">Change</span>
+      </button>
+
+      <dialog
+        ref={dialog}
+        closedby="any"
+        aria-labelledby="live-preset-title"
+        className="mx-auto mt-[3vh] max-h-[94vh] w-[min(80rem,calc(100vw-2rem))] flex-col overflow-hidden rounded-2xl p-0 shadow-2xl backdrop:bg-slate-900/40 backdrop:backdrop-blur-sm open:flex open:animate-pop"
+      >
+        <div className="px-6 pt-6 sm:px-8 sm:pt-8">
+          <div className="mb-4 flex items-start justify-between">
+            <div>
+              <h2 id="live-preset-title" className="text-xl font-bold">
+                Question sets
+              </h2>
+              <p className="text-sm text-muted">Pick one for this game.</p>
+            </div>
+            <button
+              type="button"
+              aria-label="Close"
+              onClick={() => dialog.current?.close()}
+              className="grid h-8 w-8 place-items-center rounded-full text-muted-fg hover:bg-background"
+            >
+              ×
+            </button>
+          </div>
+          <div className="mb-3 flex flex-wrap items-center gap-3">
+            <label htmlFor="live-preset-search" className="sr-only">
+              Search question sets
+            </label>
+            <input
+              id="live-preset-search"
+              ref={search}
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              onKeyDown={(e) => e.key === "Enter" && e.preventDefault()}
+              placeholder="Search, e.g. senior, react"
+              className="min-w-0 flex-1 rounded-lg border border-border-strong bg-card px-3 py-2 text-sm outline-none placeholder:text-muted-fg focus:border-blue-400"
+            />
+            <span aria-live="polite" className="text-xs text-muted-fg">
+              {shown.length} of {livePresets.length}
+            </span>
+          </div>
+          <div
+            role="group"
+            aria-label="Category"
+            className="-mx-6 mb-4 flex gap-1.5 overflow-x-auto px-6 pb-1 sm:mx-0 sm:flex-wrap sm:px-0"
+          >
+            {(["all", ...presetCategories] as const).map((c) => (
+              <button key={c} type="button" aria-pressed={category === c} onClick={() => setCategory(c)} className={pill(category === c)}>
+                {c === "all" ? "All" : c}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="min-h-0 flex-1 overflow-y-auto px-6 pb-6 sm:px-8">
+          {shown.length === 0 && (
+            <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted">
+              No question set matches{query ? ` “${query}”` : ""}
+              {category !== "all" ? ` in ${category}` : ""}.{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setQuery("");
+                  setCategory("all");
+                  search.current?.focus();
+                }}
+                className="font-semibold text-blue-600 hover:underline dark:text-blue-400"
+              >
+                Show all
+              </button>
+            </p>
+          )}
+          {presetCategories.map((cat) => {
+            const inCat = shown.filter((p) => p.category === cat);
+            if (inCat.length === 0) return null;
+            return (
+              <section key={cat} aria-labelledby={`live-cat-${cat}`} className="mb-6 last:mb-0">
+                <h3 id={`live-cat-${cat}`} className="mb-2 text-sm font-bold text-subtle">
+                  {cat}
+                </h3>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+                  {inCat.map((p) => {
+                    const on = p.name === value;
+                    return (
+                      <button
+                        key={p.name}
+                        type="button"
+                        aria-pressed={on}
+                        onClick={() => {
+                          onChange(p.name);
+                          dialog.current?.close();
+                        }}
+                        className={`relative flex flex-col items-start rounded-xl border p-4 pr-10 text-left transition-colors ${
+                          on ? "border-blue-500 bg-blue-500/10 ring-1 ring-blue-500" : "border-border hover:border-blue-400"
+                        }`}
+                      >
+                        <span
+                          aria-hidden
+                          className={`absolute right-3 top-3 grid h-5 w-5 place-items-center rounded-full border text-xs font-bold ${
+                            on ? "border-blue-600 bg-blue-600 text-white" : "border-border-strong"
+                          }`}
+                        >
+                          {on ? "✓" : ""}
+                        </span>
+                        <span className="block font-semibold">{p.name}</span>
+                        <span className="mt-1 block text-sm text-muted">{p.description}</span>
+                        <span className="mt-2 block text-xs text-muted-fg">{p.live.length} questions</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
+      </dialog>
+    </>
   );
 }
 
