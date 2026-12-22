@@ -15,7 +15,10 @@ const eslintConfig = defineConfig([
     // Local git worktrees + vendored browser assets (not app source)
     ".worktrees/**",
     "public/pglite/**",
-    "public/python-worker.test.js",
+    "public/python-worker.test.cjs",
+    "dist/**",
+    ".vinext/**",
+    ".wrangler/**",
   ]),
 ]);
 

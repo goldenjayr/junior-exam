@@ -47,3 +47,6 @@ next-env.d.ts
 
 # UI QA screenshots (generated)
 qa/
+/dist/
+.vinext/
+.wrangler/

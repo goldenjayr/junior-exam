@@ -29,6 +29,34 @@ To learn more about Next.js, take a look at the following resources:
 
 You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
 
+## Deploy on Cloudflare Workers
+
+This app deploys to Cloudflare Workers (`*.workers.dev`) with [vinext](https://github.com/cloudflare/vinext). Existing Next.js scripts (`npm run dev`, `npm run build`) still work.
+
+```bash
+npm run build:vinext   # copies PGlite assets, then builds the Worker
+npm run preview        # local Workers preview of the production build
+npx wrangler deploy    # after a vinext build; Wrangler uses dist/server/wrangler.json
+```
+
+### Workers Builds
+
+Connect the GitHub repo to a Worker named `junior-exam` and use:
+
+| Setting | Value |
+| --- | --- |
+| Build command | `npm run build:vinext` |
+| Deploy command | `npx wrangler deploy` |
+| Preview command | `npx wrangler preview` |
+| Root directory | `/` |
+
+Add these **build** variables (they are inlined into the browser bundle):
+
+- `NEXT_PUBLIC_SUPABASE_URL`
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY`
+
+Email sending is unchanged (`/api/submit` still uses Gmail). Runtime secrets `GMAIL_USER` and `GMAIL_APP_PASSWORD` can be added later under Worker Variables and Secrets.
+
 ## Deploy on Vercel
 
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
