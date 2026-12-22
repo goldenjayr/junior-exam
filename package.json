@@ -8,9 +8,15 @@
     "start": "next start",
     "lint": "eslint",
     "check": "tsc --noEmit && eslint && npm test",
-    "test": "node --test lib/tags.test.ts lib/glossary/glossary.test.ts lib/quiz/bank-integrity.test.ts lib/learn/learn.test.ts lib/submit-email.test.ts lib/runner.test.ts lib/quiz/grade.test.ts lib/quiz/session.test.ts lib/quiz/prompt.test.ts lib/quiz/illustration.test.ts lib/quiz/diagrams.test.ts lib/quiz/choice-order.test.ts lib/time-attack.test.ts lib/shuffle.test.ts lib/cheat.test.ts lib/sql-runner.test.ts lib/sql-schema.test.ts lib/typescript-runner.test.ts lib/prisma-schema.test.ts lib/python-runner.test.ts lib/random-exam.test.ts lib/playground.test.ts lib/system-design/predicates.test.ts lib/system-design/validate.test.ts lib/system-design/challenges.test.ts lib/system-design/solutions.test.ts lib/system-design/soft-defaults.test.ts lib/system-design/explanations.test.ts lib/system-design/loopholes.test.ts lib/system-design/report.test.ts lib/live/game.test.ts public/python-worker.test.js",
+    "test": "node --test lib/tags.test.ts lib/glossary/glossary.test.ts lib/quiz/bank-integrity.test.ts lib/learn/learn.test.ts lib/submit-email.test.ts lib/runner.test.ts lib/quiz/grade.test.ts lib/quiz/session.test.ts lib/quiz/prompt.test.ts lib/quiz/illustration.test.ts lib/quiz/diagrams.test.ts lib/quiz/choice-order.test.ts lib/time-attack.test.ts lib/shuffle.test.ts lib/cheat.test.ts lib/sql-runner.test.ts lib/sql-schema.test.ts lib/typescript-runner.test.ts lib/prisma-schema.test.ts lib/python-runner.test.ts lib/random-exam.test.ts lib/playground.test.ts lib/system-design/predicates.test.ts lib/system-design/validate.test.ts lib/system-design/challenges.test.ts lib/system-design/solutions.test.ts lib/system-design/soft-defaults.test.ts lib/system-design/explanations.test.ts lib/system-design/loopholes.test.ts lib/system-design/report.test.ts lib/live/game.test.ts public/python-worker.test.cjs",
     "glossary": "node --experimental-strip-types scripts/gen-glossary.ts",
-    "postinstall": "node scripts/copy-pglite-assets.mjs"
+    "postinstall": "node scripts/copy-pglite-assets.mjs",
+    "dev:vinext": "node scripts/copy-pglite-assets.mjs && vite dev --port 3001",
+    "build:vinext": "node scripts/copy-pglite-assets.mjs && vite build",
+    "start:vinext": "wrangler dev --config dist/server/wrangler.json",
+    "preview": "npm run build:vinext && wrangler dev --config dist/server/wrangler.json",
+    "deploy:vinext": "vinext-cloudflare deploy --config dist/server/wrangler.json",
+    "deploy": "npm run build:vinext && wrangler deploy --config dist/server/wrangler.json"
   },
   "dependencies": {
     "@codemirror/lang-javascript": "^6.2.5",
@@ -23,25 +29,34 @@
     "@uiw/codemirror-theme-github": "^4.25.11",
     "@uiw/codemirror-theme-vscode": "^4.25.11",
     "@uiw/react-codemirror": "^4.25.11",
+    "@vinext/cloudflare": "^1.5.1",
     "@xyflow/react": "^12.11.2",
     "motion": "^12.43.0",
     "next": "16.2.10",
     "next-themes": "^0.4.6",
     "nodemailer": "^9.0.3",
     "pyodide": "^0.27.7",
-    "react": "19.2.4",
-    "react-dom": "19.2.4",
-    "sucrase": "^3.35.1"
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "react-server-dom-webpack": "^19.3.1",
+    "sucrase": "^3.35.1",
+    "vinext": "^1.4.9"
   },
   "devDependencies": {
+    "@cloudflare/vite-plugin": "^1.72.3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@vitejs/plugin-react": "^6.4.0",
+    "@vitejs/plugin-rsc": "^0.5.41",
     "eslint": "^9",
     "eslint-config-next": "16.2.10",
     "tailwindcss": "^4",
-    "typescript": "^5"
-  }
+    "typescript": "^5",
+    "vite": "^8.4.5",
+    "wrangler": "^4.177.0"
+  },
+  "type": "module"
 }

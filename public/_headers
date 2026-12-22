@@ -1,0 +1,10 @@
+# PGlite needs SharedArrayBuffer, which browsers only expose on
+# cross-origin-isolated documents. Apply COOP/COEP to every path,
+# including static assets served without invoking the Worker.
+/*
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+
+# Cache content-hashed assets immutably (same rule vinext generates).
+/_next/static/*
+  Cache-Control: public, max-age=31536000, immutable
