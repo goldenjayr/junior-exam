@@ -1,4 +1,4 @@
-import nodemailer from "nodemailer";
+import { createGmailTransport } from "@/lib/gmail-transport";
 import {
   buildEmail,
   createRateLimiter,
@@ -56,12 +56,9 @@ export async function POST(request: Request) {
     : EXAMINERS[DEFAULT_EXAMINER];
 
   try {
-    const transport = nodemailer.createTransport({
-      service: "gmail",
-      auth: {
-        user: process.env.GMAIL_USER,
-        pass: process.env.GMAIL_APP_PASSWORD,
-      },
+    const transport = createGmailTransport({
+      user: process.env.GMAIL_USER,
+      pass: process.env.GMAIL_APP_PASSWORD,
     });
     await transport.sendMail({
       from: process.env.GMAIL_USER,
