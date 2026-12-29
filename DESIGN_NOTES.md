@@ -129,3 +129,34 @@ Pablooo was reachable; five screenshots from three unfiltered searches were fetc
 - Order items and match targets are always shuffled, whatever the shuffle option; hotspot labels never leave the host.
 - Typing gets 1.5× time, ordering/matching 2×; a started-but-unsent answer is sent in the last second.
 - Open: hide wrong typed answers on the shared screen; larger host code; labelled match columns; partial credit.
+
+## Mac popup and its settings (2026-12-29)
+
+Brief: subject, one question from the quiz bank; audience, the repo owner at work on their Mac; job,
+answer it, learn why, and get back to work. Extension of the incumbent system: reuses QuestionStage,
+QuizIllustration and FeedbackBurst.
+
+### References (Pablooo)
+
+| App / screen | Borrow | Don't copy |
+| --- | --- | --- |
+| Pool — quiz | One question owns the window; the chosen answer is unmistakable | Serif display type, speckled background, glowing round buttons |
+| Flouze — quiz feedback | Question stays visible above the verdict and the reason | Coins, mascot hand, swipe to continue |
+| Mailchimp — popup frequency | "How often" as plain-language choices, not numbers of minutes | Rule builder, "use with caution" badge |
+| Intent — general settings | Label and consequence on the left, control on the right, thin dividers | Sidebar navigation; one short page needs none |
+| Nocal — preferences | Descriptions that say when a setting helps | Upsell row, tinted sidebar icons |
+
+The filtered `quiz` search returned nothing, so the unfiltered results were used.
+
+### Decisions
+
+- Motion: feeling is "tap on the shoulder". The only entrance is the system's own alert animation on the
+  window. The verdict keeps its existing pop.
+- "Nothing picked" means "everything", so topic and difficulty filters cannot reach an empty state.
+- System font instead of Geist, because the popup sits among native windows.
+- Critique (two isolated reviews, first pass 29/40): Return and Escape could throw away the explanation or a
+  half-finished answer, unfinished matches could be submitted, and number keys had no visible numbers. All fixed.
+- Left alone because the website shares them: marking the right option inside the list, and True/False turning
+  green or red before checking.
+- "On a call" means one app is both listening and playing sound. The microphone alone is held all day by
+  "Hey Siri" and similar apps, which would have silenced every question.

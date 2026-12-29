@@ -1,0 +1,44 @@
+@import "../../app/globals.css";
+
+:root {
+  --font-geist-sans: -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-geist-mono: ui-monospace, Menlo, monospace;
+}
+
+body {
+  background: var(--card);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: color-mix(in srgb, var(--accent) 25%, transparent);
+}
+
+/* The window is the card, so drop QuestionStage's own frame. */
+.stage > div {
+  border: 0;
+  padding: 0;
+  background: none;
+  animation: none;
+}
+
+/* Number the choices, since the popup answers to number keys. */
+.stage:is([data-type="single"], [data-type="multi"], [data-type="snippet"]) {
+  counter-reset: choice;
+}
+.stage:is([data-type="single"], [data-type="multi"], [data-type="snippet"]) button[aria-pressed]::before {
+  counter-increment: choice;
+  content: counter(choice);
+  margin-right: 0.75rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.stage[data-type="multi"] button[aria-pressed]::before {
+  margin-right: 0;
+}
+.stage[data-type="snippet"] button[aria-pressed]::before {
+  font-size: 0.75rem;
+}
+.stage[data-type="snippet"] button[aria-pressed="false"]::before {
+  color: #94a3b8;
+}
