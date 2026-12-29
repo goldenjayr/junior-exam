@@ -20,6 +20,17 @@ You can start editing the page by modifying `app/page.tsx`. The page auto-update
 
 This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
 
+## Quiz Pop for Mac
+
+A menu bar app that surprises you with a question from the bank while you work. It runs offline.
+
+```bash
+npm run mac
+```
+
+This builds it and installs it in `~/Applications`. It needs the Xcode command line tools and macOS 14.2 or later.
+Run it again to pick up new questions.
+
 ## Learn More
 
 To learn more about Next.js, take a look at the following resources:

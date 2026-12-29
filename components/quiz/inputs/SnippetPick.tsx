@@ -21,6 +21,7 @@ export default function SnippetPick({
           <button
             key={s.id}
             type="button"
+            aria-pressed={on}
             disabled={disabled}
             onClick={() => onChange({ type: "snippet", id: s.id })}
             className={`rounded-xl border p-3 text-left transition-all disabled:cursor-not-allowed ${

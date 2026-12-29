@@ -45,6 +45,7 @@ export default function HotspotCode({
               key={i}
               type="button"
               disabled={disabled || !region}
+              aria-pressed={region ? on : undefined}
               onClick={() =>
                 region && onChange({ type: "hotspot", regionId: region.id })
               }

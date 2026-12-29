@@ -73,7 +73,7 @@ export default function MatchPairs({
     <div className="grid gap-4">
       {/* Answer bank: chips stay available, an answer may fit more than one row. */}
       <div className="rounded-xl border border-dashed border-border-strong bg-card-muted p-3">
-        <p className="mb-2 text-xs font-semibold text-muted">
+        <p className="mb-2 text-xs font-semibold text-subtle">
           {disabled ? "Answers" : "Drag an answer onto a row, or tap one then tap a row"}
         </p>
         <div className="flex flex-wrap gap-2">
