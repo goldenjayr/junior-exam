@@ -67,9 +67,3 @@ Add these **build** variables (they are inlined into the browser bundle):
 - `NEXT_PUBLIC_SUPABASE_ANON_KEY`
 
 Email sending is unchanged (`/api/submit` still uses Gmail). Runtime secrets `GMAIL_USER` and `GMAIL_APP_PASSWORD` can be added later under Worker Variables and Secrets.
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
