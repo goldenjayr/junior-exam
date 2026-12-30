@@ -83,8 +83,9 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
     var waiting: String?  // asked for before the page finished loading
     var opening = false
 
-    /// Seconds of active work left before the next question.
+    /// Seconds of time at the Mac left before the next question.
     var remaining: Double = 0
+    var lastStep = ProcessInfo.processInfo.systemUptime
     var range: ClosedRange<Double> = 75 * 60...165 * 60
     var skipCalls = true
     var pausedUntil: Date? {
@@ -143,19 +144,27 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         defaults.set(remaining, forKey: "remaining")
     }
 
-    /// Counts down only while someone is using the Mac, then waits for a polite moment.
+    /// Counts down while someone is at the Mac, then waits for a polite moment.
     func step() {
+        // Measured, because macOS may delay ticks. This clock stops while the Mac sleeps.
+        let now = ProcessInfo.processInfo.systemUptime
+        let elapsed = now - lastStep
+        lastStep = now
         if let until = pausedUntil {
             if until > Date() { return }
             pausedUntil = nil
         }
-        guard !panel.isVisible, !opening, !screenIsLocked(),
-              secondsSince(CGEventType(rawValue: ~0)!) < 60 else { return }
+        // Reading or watching something run is still work, so a few quiet minutes count.
+        let idle = secondsSince(CGEventType(rawValue: ~0)!)
+        guard !panel.isVisible, !opening, !screenIsLocked(), idle < 5 * 60 else { return }
         if remaining > 0 {
-            remaining -= tick
-            if Int(remaining) % 60 < Int(tick) { defaults.set(remaining, forKey: "remaining") }
+            let minute = Int(remaining / 60)
+            remaining -= elapsed
+            if Int(remaining / 60) != minute { defaults.set(remaining, forKey: "remaining") }
             return
         }
+        // Due: ask once you're clearly there.
+        if idle > 60 { return }
         let midSentence = secondsSince(.keyDown) < 3
         if midSentence || NSEvent.pressedMouseButtons != 0 || (skipCalls && onCall()) { return }
         show("ask")
@@ -197,7 +206,8 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate, WKScriptMessag
         opening = false
         panel.orderOut(nil)
         NSApp.hide(nil)  // hands the keyboard back to whatever you were doing
-        reschedule()
+        // Opening it yourself, or its settings, doesn't restart the wait. It only keeps the next one from following too soon.
+        if remaining > 0 { remaining = max(remaining, 15 * 60) } else { reschedule() }
     }
 
     func userContentController(_ controller: WKUserContentController, didReceive message: WKScriptMessage) {
