@@ -5,7 +5,7 @@ import UniformTypeIdentifiers
 import WebKit
 
 /// Where "Understand this" and glossary links go. The popup itself never needs the network.
-let site = URL(string: "https://junior-exam.goldenjayr.workers.dev")!
+let site = URL(string: "https://code.dongje.app")!
 
 /// Serves the bundled web page. file:// would block its module scripts.
 final class Assets: NSObject, WKURLSchemeHandler {
