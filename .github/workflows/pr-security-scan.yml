@@ -143,10 +143,10 @@ jobs:
           set -euo pipefail
           VER=8.30.1
           BASE="https://github.com/gitleaks/gitleaks/releases/download/v${VER}"
-          curl -sSfL -o gitleaks.tgz "${BASE}/gitleaks_${VER}_linux_x64.tar.gz"
+          curl -sSfL -o "gitleaks_${VER}_linux_x64.tar.gz" "${BASE}/gitleaks_${VER}_linux_x64.tar.gz"
           curl -sSfL -o gitleaks_checksums.txt "${BASE}/gitleaks_${VER}_checksums.txt"
           grep " gitleaks_${VER}_linux_x64.tar.gz\$" gitleaks_checksums.txt | sha256sum -c -
-          tar -xzf gitleaks.tgz gitleaks
+          tar -xzf "gitleaks_${VER}_linux_x64.tar.gz" gitleaks
           ./gitleaks version
       - name: Run gitleaks
         env:
