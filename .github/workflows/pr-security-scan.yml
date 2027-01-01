@@ -1,0 +1,203 @@
+name: PR security scan
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  malware-scan:
+    name: Malware pattern scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan for hidden payloads
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          python3 - <<'PY'
+          import os, re, subprocess, sys, json
+
+          def git(*args):
+              return subprocess.run(["git", *args], check=True, capture_output=True).stdout
+
+          event = os.environ.get("EVENT_NAME", "")
+          files = []
+          if event == "pull_request":
+              base = os.environ["BASE_SHA"]
+              head = os.environ["HEAD_SHA"]
+              out = git("diff", "--name-only", "--diff-filter=ACMR", "-z", base + "..." + head)
+              files = [f.decode("utf-8", "replace") for f in out.split(b"\0") if f]
+          else:
+              out = git("ls-tree", "-r", "--name-only", "-z", "HEAD")
+              exts = (".js", ".ts", ".mjs", ".cjs", ".jsx", ".tsx", ".json")
+              for f in out.split(b"\0"):
+                  if not f:
+                      continue
+                  p = f.decode("utf-8", "replace")
+                  low = p.lower()
+                  if low.endswith(exts):
+                      files.append(p)
+
+          ws_then_code = re.compile(r"[ \t]{200,}\S")
+          global_o = re.compile(r"global\.o\s*=|global\s*\[\s*['\"]o['\"]\s*\]")
+          eval_call = re.compile(r"\b(?:eval|Function)\s*\(")
+          encoded_hint = re.compile(r"atob|unescape|fromCharCode|\\x[0-9a-fA-F]{2}|\\u[0-9a-fA-F]{4}|[A-Za-z0-9+/=]{80,}")
+          long_string = re.compile(r"(['\"])(?:\\.|(?!\1).){80,}\1")
+          from_char = re.compile(r"String\.fromCharCode\s*\(([^)]*)\)")
+          hex_run = re.compile(r"(?:\\x[0-9a-fA-F]{2}){50,}")
+          config_name = re.compile(r"(^|/)[^/]*\.config\.(js|mjs|cjs|ts)$")
+          pkg_cmd = re.compile(r"\b(?:curl|wget)\b|\bnode\s+-e\b")
+
+          findings = []
+
+          def report(path, lineno, reason, line):
+              snippet = re.sub(r"[ \t]{4,}", " ", line.strip())
+              if reason.startswith("200+"):
+                  m = ws_then_code.search(line)
+                  snippet = line[:m.start()].strip() + " [long whitespace] " + line[m.start():].strip()
+                  snippet = re.sub(r"[ \t]{4,}", " ", snippet)
+              snippet = snippet[:120]
+              findings.append((path, lineno, reason, snippet))
+
+          def scan_text(path, text):
+              is_config = bool(config_name.search(path))
+              is_pkg = os.path.basename(path) == "package.json"
+              for i, line in enumerate(text.splitlines(), 1):
+                  if ws_then_code.search(line):
+                      report(path, i, "200+ spaces/tabs followed by code", line)
+                  if global_o.search(line):
+                      report(path, i, "global.o assignment", line)
+                  for m in eval_call.finditer(line):
+                      window = line[m.start(): m.start() + 2000]
+                      if encoded_hint.search(window) or long_string.search(window):
+                          report(path, i, "eval/Function on encoded or long string", line)
+                          break
+                  for m in from_char.finditer(line):
+                      args = [a for a in m.group(1).split(",") if a.strip()]
+                      if len(args) >= 20:
+                          report(path, i, "String.fromCharCode chain of 20+ args", line)
+                          break
+                  if hex_run.search(line):
+                      report(path, i, "run of 50+ hex escapes", line)
+                  if is_config and len(line) > 5000:
+                      report(path, i, "config line longer than 5000 chars", line)
+              if is_pkg:
+                  try:
+                      data = json.loads(text)
+                  except Exception:
+                      data = None
+                  scripts = data.get("scripts") if isinstance(data, dict) else None
+                  if isinstance(scripts, dict):
+                      for name, val in scripts.items():
+                          if isinstance(val, str) and pkg_cmd.search(val):
+                              report(path, 1, "package.json script %r runs curl/wget/node -e" % name, val)
+
+          scanned = 0
+          for path in files:
+              if not os.path.isfile(path):
+                  continue
+              try:
+                  if os.path.getsize(path) > 20 * 1024 * 1024:
+                      continue
+                  with open(path, "rb") as fh:
+                      raw = fh.read()
+              except OSError:
+                  continue
+              if b"\0" in raw[:8192]:
+                  continue
+              text = raw.decode("utf-8", "replace")
+              scanned += 1
+              scan_text(path, text)
+
+          print("Scanned %d file(s) (%s)." % (scanned, event or "local"))
+          if findings:
+              for path, lineno, reason, snippet in findings:
+                  print("%s:%d: %s: %s" % (path, lineno, reason, snippet))
+              print("Malware scan failed: %d finding(s)." % len(findings))
+              sys.exit(1)
+          print("Malware scan passed.")
+          PY
+
+  secrets-scan:
+    name: Secrets scan (gitleaks)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Install pinned gitleaks
+        run: |
+          set -euo pipefail
+          VER=8.30.1
+          BASE="https://github.com/gitleaks/gitleaks/releases/download/v${VER}"
+          curl -sSfL -o "gitleaks_${VER}_linux_x64.tar.gz" "${BASE}/gitleaks_${VER}_linux_x64.tar.gz"
+          curl -sSfL -o gitleaks_checksums.txt "${BASE}/gitleaks_${VER}_checksums.txt"
+          grep " gitleaks_${VER}_linux_x64.tar.gz\$" gitleaks_checksums.txt | sha256sum -c -
+          tar -xzf "gitleaks_${VER}_linux_x64.tar.gz" gitleaks
+          ./gitleaks version
+      - name: Run gitleaks
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          set -euo pipefail
+          if [ "${EVENT_NAME}" = "pull_request" ]; then
+            ./gitleaks detect --redact --source . --log-opts="${BASE_SHA}..${HEAD_SHA}"
+          else
+            ./gitleaks detect --redact --source . --log-opts="-1"
+          fi
+
+  main-push-tripwire:
+    name: Main push tripwire
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+    steps:
+      - name: Fail if the default-branch commit did not come from a merged PR
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ github.sha }}
+          DELETED: ${{ github.event.deleted }}
+          REF: ${{ github.ref }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+        run: |
+          set -euo pipefail
+          if [ "${DELETED}" = "true" ]; then
+            echo "Branch deletion event; nothing to check."
+            exit 0
+          fi
+          if [ "${REF}" != "refs/heads/${DEFAULT_BRANCH}" ]; then
+            echo "Push is not on the default branch; nothing to check."
+            exit 0
+          fi
+          body=$(curl -sSf \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            -H "X-GitHub-Api-Version: 2022-11-28" \
+            "https://api.github.com/repos/${REPO}/commits/${SHA}/pulls")
+          merged=$(printf '%s' "${body}" | python3 -c 'import json,sys; prs=json.load(sys.stdin); print(sum(1 for p in prs if p.get("merged_at")))')
+          if [ "${merged}" -ge 1 ]; then
+            echo "Commit ${SHA} is associated with a merged pull request."
+            exit 0
+          fi
+          echo "Direct push to main without a PR"
+          echo "Commit ${SHA} on ${DEFAULT_BRANCH} is not associated with any merged pull request."
+          exit 1
